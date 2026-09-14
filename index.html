@@ -1952,7 +1952,7 @@
       <div class="dry-run-header">
         <div>
           <div class="dry-run-title" id="dryRunTitle">Dry Run · Upcoming Eligible Courses</div>
-          <div class="dry-run-subtitle" id="dryRunSubtitle">Only currently eligible, unpassed courses with timetable data are shown. Choose up to 1 lecture and 1 tutorial per course. For grouped courses, the lecture and tutorial must use the same group unless the course has group-independent tutorials. Overlapping selections are blocked.</div>
+          <div class="dry-run-subtitle" id="dryRunSubtitle">Currently eligible courses and Failed courses with timetable data are shown. Failed courses can be registered again as retakes. Choose up to 1 lecture and 1 tutorial per course. For grouped courses, the lecture and tutorial must use the same group unless the course has group-independent tutorials. Overlapping selections are blocked.</div>
         </div>
         <div class="dry-run-header-actions">
           <button class="dry-run-icon-btn" id="dryRunAdminBtn" type="button" title="Update Dry Run Catalog (Moderator)"><span class="icon" data-lucide="upload"></span></button>
@@ -5078,13 +5078,23 @@
 
     function getDryRunEligibleCodes() {
       const catalog = getFullActiveCatalog();
-      const eligible = new Set(catalog.filter(c => getStatus(c) === "ready").map(c => c.code));
 
-      // Include every currently eligible elective in the official elective pools,
-      // not just electives already picked in the planner. A timetable block still
-      // has to exist in DRY_RUN_SCHEDULE, so courses without timetable data never appear.
+      // Dry Run should show currently eligible courses and Failed courses,
+      // allowing a failed course to be registered again as a retake.
+      const eligible = new Set(
+        catalog
+          .filter(c => {
+            const status = getStatus(c);
+            return status === "ready" || status === "failed";
+          })
+          .map(c => c.code)
+      );
+
+      // Apply the same rule to elective-pool courses. Timetable data still has
+      // to exist in DRY_RUN_SCHEDULE before a course can actually be displayed.
       getAllElectivePoolCourses().forEach(course => {
-        if (isEligible(course)) eligible.add(course.code);
+        const status = getStatus(course);
+        if (status === "ready" || status === "failed") eligible.add(course.code);
       });
 
       return eligible;
