@@ -795,7 +795,21 @@
     .account-user-chip button { border: 0; border-radius: 999px; padding: 6px 10px; background: var(--surface-2, var(--bg)); color: var(--muted); font-size: 11px; font-weight: 700; }
     @media (max-width: 520px) { .account-card { padding: 25px 20px; border-radius: 20px; } #accountGate { padding: 14px; } }
 
-  </style>
+  
+    .prereq-course-badge {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px;
+      max-width: 100%;
+      white-space: normal;
+    }
+    .prereq-course-name {
+      font-weight: 400;
+      opacity: 0.82;
+    }
+
+</style>
 
 </head>
 
@@ -2360,6 +2374,16 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
       const currentCompleted = getCompletedCredits();
       const reqText = course.reqDesc || (course.minCredits ? `${course.minCredits} Credits + AA Approval` : 'None');
+      const prerequisiteBadges = course.prereqs.map(p => {
+        const prerequisiteCourse = map[p] ||
+          (typeof getAllElectivePoolCourses === "function"
+            ? getAllElectivePoolCourses().find(c => c.code === p)
+            : null);
+        const prerequisiteName = prerequisiteCourse
+          ? (prerequisiteCourse.title || prerequisiteCourse.name || "")
+          : "";
+        return `<span class="course-badge prereq-course-badge"><strong>${escapePdfHtml(p)}</strong>${prerequisiteName ? `<span class="prereq-course-name"> · ${escapePdfHtml(prerequisiteName)}</span>` : ""}</span>`;
+      }).join("");
 
       let extraTrainingNote = "";
       if (code === "MEES281") {
@@ -2401,7 +2425,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           <div class="drawer-section-title">Requirements &amp; Prerequisites</div>
           <div class="prereq-list">
             ${course.minCredits ? `<span class="course-badge" style="border-color:rgba(245,158,11,0.5); color:#fde68a;">${reqText}</span>` : ''}
-            ${course.prereqs.length === 0 && !course.minCredits ? '<span class="drawer-note">No prerequisites.</span>' : course.prereqs.map(p => `<span class="course-badge">${p}</span>`).join('')}
+            ${course.prereqs.length === 0 && !course.minCredits ? '<span class="drawer-note">No prerequisites.</span>' : prerequisiteBadges}
           </div>
           ${course.minCredits ? `<div class="drawer-note" style="margin-top:6px; color:${currentCompleted >= course.minCredits ? '#34d399' : '#fb7185'};">Current Completed Credits: ${currentCompleted} / ${course.minCredits} CH required. <em>Requires Academic Advisor (AA) approval to register under threshold.</em></div>` : ''}
           ${extraTrainingNote}
@@ -2920,6 +2944,22 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
     }
 
+    function formatElectiveRequirements(course) {
+      if (course.prereqs && course.prereqs.length) {
+        const courseMap = getCourseMap();
+        const electiveCourses = getAllElectivePoolCourses();
+        return course.prereqs.map(code => {
+          const prerequisite = courseMap[code] || electiveCourses.find(item => item.code === code);
+          const name = prerequisite ? (prerequisite.title || prerequisite.name || "") : "";
+          return name ? `${code} · ${name}` : code;
+        }).join(", ");
+      }
+      if (course.minCredits) {
+        return course.reqDesc || `${course.minCredits} Credits + AA Approval`;
+      }
+      return course.reqDesc || "None";
+    }
+
     function renderElectiveModal() {
       const e1Grid = document.getElementById("e1Grid");
       const e2Grid = document.getElementById("e2Grid");
@@ -2935,7 +2975,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
               <div style="flex:1;">
                 <div style="display:flex; justify-content:space-between;"><span class="elective-code">${c.code} · ${c.ch} CH</span><span style="font-size:7px; font-weight:800; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}</span></div>
                 <div class="elective-name">${c.title}</div>
-                <div class="elective-prereqs">Requirements: None</div>
+                <div class="elective-prereqs">Requirements: ${formatElectiveRequirements(c)}</div>
               </div>
             </div>
           </label>
@@ -2946,7 +2986,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const sel = state.selectedElectives.E2.includes(c.code);
         const st = getStatus(c);
         const statusBadge = st === 'passed' ? '✓ Passed' : (st === 'ready' ? '⚡ Eligible/Unlocked' : '🔒 Locked');
-        const reqStr = c.reqDesc || (c.minCredits ? `${c.minCredits} Credits + AA Approval` : (c.prereqs.length ? c.prereqs.join(', ') : 'None'));
+        const reqStr = formatElectiveRequirements(c);
         return `
           <label class="elective-item ${sel ? 'selected' : ''}">
             <div class="elective-top">
@@ -2965,7 +3005,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const sel = state.selectedElectives.E3.includes(c.code);
         const st = getStatus(c);
         const statusBadge = st === 'passed' ? '✓ Passed' : (st === 'ready' ? '⚡ Eligible/Unlocked' : '🔒 Locked');
-        const reqStr = c.reqDesc || (c.minCredits ? `${c.minCredits} Credits + AA Approval` : (c.prereqs.length ? c.prereqs.join(', ') : 'None'));
+        const reqStr = formatElectiveRequirements(c);
         return `
           <label class="elective-item ${sel ? 'selected' : ''}">
             <div class="elective-top">
