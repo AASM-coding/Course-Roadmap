@@ -2433,7 +2433,16 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         <div class="drawer-section">
           <div class="drawer-section-title">Unlocks Downstream</div>
           <div class="prereq-list">
-            ${downstream.length === 0 ? '<span class="drawer-note">No downstream courses.</span>' : downstream.map(d => `<span class="course-badge">${d}</span>`).join('')}
+            ${downstream.length === 0 ? '<span class="drawer-note">No downstream courses.</span>' : downstream.map(d => {
+              const downstreamCourse = map[d] ||
+                (typeof getAllElectivePoolCourses === "function"
+                  ? getAllElectivePoolCourses().find(c => c.code === d)
+                  : null);
+              const downstreamName = downstreamCourse
+                ? (downstreamCourse.title || downstreamCourse.name || "")
+                : "";
+              return `<span class="course-badge prereq-course-badge"><strong>${d}</strong>${downstreamName ? `<span class="prereq-course-name"> · ${downstreamName}</span>` : ""}</span>`;
+            }).join('')}
           </div>
         </div>
       `;
