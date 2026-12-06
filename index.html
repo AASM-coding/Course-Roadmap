@@ -464,6 +464,10 @@
     .modal .control { background: var(--surface); }
     .modal select.control[multiple] { width: 100%; }
 
+    .elective-filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 0 0 14px; }
+    .elective-filter-field { display: flex; flex: 1 1 190px; flex-direction: column; gap: 5px; min-width: 0; }
+    .elective-filter-field span { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .elective-filter-field .control { width: 100%; }
     .elective-group { border-radius: var(--radius); background: var(--surface); margin-bottom: 14px; overflow: hidden; }
     .elective-group-header { padding: 12px 14px; border-bottom: 0.5px solid var(--separator); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .elective-group-title { font-size: 14px; font-weight: 600; }
@@ -809,6 +813,168 @@
       opacity: 0.82;
     }
 
+
+    /* ===== GRADUATION JOURNEY ===== */
+    .graduation-backdrop { position:fixed; inset:0; z-index:180; display:none; align-items:stretch; justify-content:center; background:var(--bg); }
+    .graduation-backdrop.open { display:flex; }
+    .graduation-sheet { width:min(100%,1100px); height:100%; display:flex; flex-direction:column; overflow:hidden; background:var(--bg); color:var(--text); }
+    .graduation-header { flex:0 0 auto; display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding:calc(env(safe-area-inset-top, 0px) + 22px) 24px 18px; border-bottom:1px solid var(--separator); background:var(--glass); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
+    .graduation-eyebrow { color:var(--tint); font-size:10px; font-weight:750; letter-spacing:1.15px; }
+    .graduation-header h2 { margin:5px 0 3px; font-size:clamp(23px,4vw,30px); letter-spacing:-.7px; }
+    .graduation-header p { margin:0; color:var(--muted); font-size:13px; }
+    .graduation-close { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:var(--surface-2); color:var(--text); flex:0 0 auto; }
+    .graduation-close svg { width:18px; height:18px; }
+    .graduation-content { flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; padding:22px 24px calc(28px + env(safe-area-inset-bottom,0px)); }
+    .grad-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr); gap:22px; padding:22px; border:1px solid var(--border); border-radius:24px; background:linear-gradient(135deg,var(--surface),var(--surface-2)); box-shadow:var(--shadow); }
+    .grad-hero-main { display:flex; align-items:center; gap:22px; min-width:0; }
+    .grad-ring { --progress:0%; width:150px; height:150px; flex:0 0 150px; display:grid; place-items:center; border-radius:50%; background:conic-gradient(var(--tint) var(--progress),var(--surface-3) 0); position:relative; }
+    .grad-ring:before { content:""; position:absolute; inset:10px; border-radius:50%; background:var(--surface); }
+    .grad-ring-inner { position:relative; z-index:1; text-align:center; }
+    .grad-ring-value { font-size:30px; line-height:1.1; font-weight:750; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+    .grad-ring-label { margin-top:4px; color:var(--muted); font-size:11px; }
+    .grad-hero-copy h3 { margin:0 0 5px; font-size:19px; letter-spacing:-.3px; }
+    .grad-hero-copy p { margin:0; color:var(--muted); font-size:13px; }
+    .grad-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:center; }
+    .grad-stat { padding:15px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
+    .grad-stat-value { font-size:25px; line-height:1.15; font-weight:750; font-variant-numeric:tabular-nums; }
+    .grad-stat-value.earned { color:var(--success); }
+    .grad-stat-label { margin-top:5px; color:var(--muted); font-size:11px; }
+    .grad-section-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:25px 2px 12px; }
+    .grad-section-heading h3 { margin:0; font-size:17px; letter-spacing:-.2px; }
+    .grad-section-heading span { color:var(--muted); font-size:12px; }
+    .grad-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .grad-group { min-width:0; padding:16px; border-radius:18px; background:var(--surface); border:1px solid var(--border); }
+    .grad-group-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .grad-group-name { font-size:13px; font-weight:650; }
+    .grad-group-percent { font-size:14px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .grad-track { height:7px; margin:12px 0 8px; border-radius:99px; background:var(--surface-3); overflow:hidden; }
+    .grad-fill { height:100%; border-radius:inherit; background:var(--success); transition:width .45s ease; }
+    .grad-group.program .grad-fill, .grad-group.elective .grad-fill { background:var(--tint); }
+    .grad-group-meta { color:var(--muted); font-size:11px; }
+    .grad-remaining { margin-top:16px; padding:15px 17px; display:flex; justify-content:space-between; align-items:center; gap:14px; border-radius:16px; background:var(--accent-soft); }
+    .grad-remaining strong { font-size:13px; }
+    .grad-remaining span { color:var(--muted); font-size:12px; }
+    .grad-courses { margin-top:22px; }
+    .grad-course-group { margin-top:12px; border:1px solid var(--border); border-radius:17px; overflow:hidden; background:var(--surface); }
+    .grad-course-toggle { width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:15px 16px; text-align:left; background:transparent; color:var(--text); }
+    .grad-course-toggle-left { min-width:0; }
+    .grad-course-toggle-title { font-size:14px; font-weight:700; }
+    .grad-course-toggle-sub { margin-top:3px; color:var(--muted); font-size:11px; }
+    .grad-course-toggle-right { display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+    .grad-course-toggle-right strong { color:var(--success); font-size:12px; }
+    .grad-course-list { display:none; border-top:1px solid var(--separator); }
+    .grad-course-group.expanded .grad-course-list { display:block; }
+    .grad-course-group.expanded .grad-chevron { transform:rotate(180deg); }
+    .grad-table-wrap { width:100%; overflow-x:auto; }
+    .grad-table { width:100%; min-width:650px; border-collapse:separate; border-spacing:0; font-size:12px; font-variant-numeric:tabular-nums; }
+    .grad-table th { padding:11px 9px; background:var(--surface-2); color:var(--text); font-weight:700; text-align:center; white-space:nowrap; border-bottom:1px solid var(--border); }
+    .grad-table td { padding:10px 9px; text-align:center; border-bottom:1px solid var(--separator); white-space:nowrap; }
+    .grad-table td:nth-child(2) { text-align:left; white-space:normal; min-width:190px; }
+    .grad-table td:first-child { font-weight:650; }
+    .grad-table tbody tr.passed-row { background:rgba(52,199,89,.09); }
+    .grad-table tbody tr.failed-row { background:rgba(255,59,48,.08); }
+    .grad-table tbody tr.pending-row { background:rgba(255,204,0,.09); }
+    .grad-table tfoot td { background:var(--surface-2); border-bottom:0; border-top:2px solid var(--border); font-weight:800; }
+    .grad-table tfoot td:first-child { text-align:left; }
+    .grad-empty { padding:14px 16px; color:var(--muted); font-size:12px; }
+    @media(max-width:700px) { .grad-table { min-width:610px; } }
+    @media(max-width:700px) {
+      .graduation-header { padding-left:17px; padding-right:17px; }
+      .graduation-content { padding:15px 14px calc(24px + env(safe-area-inset-bottom,0px)); }
+      .grad-hero { grid-template-columns:1fr; padding:17px; gap:15px; }
+      .grad-hero-main { justify-content:center; gap:16px; }
+      .grad-ring { width:126px; height:126px; flex-basis:126px; }
+      .grad-ring-value { font-size:26px; }
+      .grad-stats { grid-template-columns:1fr 1fr; }
+      .grad-groups { grid-template-columns:1fr; gap:9px; }
+      .grad-group { padding:14px; }
+      .grad-section-heading { margin-top:21px; }
+    }
+    @media(min-width:701px) {
+      .graduation-sheet { border-left:1px solid var(--border); border-right:1px solid var(--border); box-shadow:var(--shadow-lg); }
+    }
+
+    /* ===== ELECTIVES: FULL-PAGE LAYOUT ===== */
+    #electiveModal { padding: 0; align-items: stretch; justify-content: stretch; background: var(--bg); }
+    #electiveModal .modal { width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; box-shadow: none; background: var(--bg); }
+    #electiveModal .modal::before { display: none; }
+    #electiveModal .modal-header { flex: 0 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 20px) 28px 16px; }
+    #electiveModal .modal-title { font-size: 26px; letter-spacing: -0.5px; }
+    #electiveModal .modal-subtitle { max-width: 920px; font-size: 14px; }
+    #electiveModal .modal-body { flex: 1 1 auto; min-height: 0; padding: 0 28px 28px; }
+    #electiveModal .elective-filter-bar { position: sticky; top: 0; z-index: 5; margin: 0; padding: 14px 0; background: var(--bg); }
+    #electiveModal .elective-columns { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    #electiveModal .elective-group { margin: 0; min-width: 0; }
+    #electiveModal .elective-group-header { padding: 14px 16px; }
+    #electiveModal .elective-group-title { font-size: 14px; line-height: 1.3; }
+    #electiveModal .elective-item { padding: 12px 16px; }
+    #electiveModal .elective-code { font-size: 14px; }
+    #electiveModal .elective-name { font-size: 13px; }
+    #electiveModal .modal-footer { flex: 0 0 auto; padding: 14px 28px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    @media (max-width: 1040px) {
+      #electiveModal .elective-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      #electiveModal .modal-header { padding-left: 16px; padding-right: 16px; }
+      #electiveModal .modal-body { padding: 0 14px 20px; }
+      #electiveModal .modal-footer { padding-left: 14px; padding-right: 14px; }
+      #electiveModal .elective-columns { grid-template-columns: 1fr; gap: 14px; }
+    }
+    /* ===== DRY RUN: FULL-PAGE LAYOUT ===== */
+    #dryRunModal { padding: 0; align-items: stretch; justify-content: stretch; }
+    #dryRunModal .dry-run-modal { width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+    #dryRunModal .dry-run-header { flex: 0 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 18px) 24px 14px; }
+    #dryRunModal .dry-run-content { flex: 1 1 auto; min-height: 0; padding: 16px 24px 14px; }
+    #dryRunModal .dry-run-footer { flex: 0 0 auto; padding-left: 24px; padding-right: 24px; }
+    @media (max-width: 680px) {
+      #dryRunModal .dry-run-header { padding-left: 14px; padding-right: 14px; }
+      #dryRunModal .dry-run-content { padding: 12px 10px 12px; }
+      #dryRunModal .dry-run-footer { padding-left: 12px; padding-right: 12px; }
+    }
+    #electiveModal .elective-code-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    #electiveModal .elective-code { font-size: 14px; font-weight: 800; color: var(--text); }
+    #electiveModal .elective-code-line .elective-name { margin-top: 0; font-size: 14px; font-weight: 800; color: var(--text); }
+    /* ===== COMPACT DESCRIPTIONS (all pages) ===== */
+    .modal-subtitle, .dry-run-subtitle, .graduation-header p { font-size: 12px !important; line-height: 1.3 !important; margin-top: 2px !important; max-width: 640px; }
+    .dry-run-subtitle { max-width: 900px; }
+    #electiveModal .modal-subtitle { max-width: 760px; font-size: 12px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #electiveModal .modal-header { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 10px; }
+    #electiveModal .modal-title { font-size: 20px; letter-spacing: -0.3px; }
+    #electiveModal .elective-filter-bar { padding: 8px 0; }
+    #electiveModal .modal-body { padding-top: 0; }
+    #electiveModal .elective-group-header { padding: 10px 14px; }
+    /* ===== ACCOUNT NAME: PROMINENT BADGE ===== */
+    .account-user-chip { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; padding: 5px 5px 5px 5px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #007aff, #5856d6); color: #ffffff; box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28); }
+    .account-avatar { width: 30px; height: 30px; flex: 0 0 30px; border: 0; padding: 0; overflow: hidden; cursor: pointer; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: inline-flex; align-items: center; justify-content: center; }
+    .account-avatar .icon, .account-avatar svg { width: 16px; height: 16px; color: #ffffff; }
+    .account-name-text { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; padding-right: 4px; }
+    .account-user-chip button { background: rgba(255, 255, 255, 0.22); color: #ffffff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+    .account-user-chip button:hover { background: rgba(255, 255, 255, 0.32); }
+    /* Photo button inside the account badge: keep its own round shape, not the Log Out button style */
+    .account-user-chip .account-avatar { padding: 0; min-width: 0; border-radius: 50%; font-size: 0; background: rgba(255, 255, 255, 0.22); }
+    .account-user-chip .account-avatar:hover { background: rgba(255, 255, 255, 0.32); }
+    .account-user-chip .account-avatar .icon { width: 16px; height: 16px; }
+    /* ===== ACCOUNT BADGE: LARGER ===== */
+    .account-user-chip { gap: 14px; padding: 8px 8px 8px 8px; box-shadow: 0 6px 18px rgba(0, 122, 255, 0.32); }
+    .account-user-chip .account-avatar, .account-user-chip .account-avatar.account-avatar { width: 48px; height: 48px; flex: 0 0 48px; }
+    .account-user-chip .account-avatar .icon { width: 24px; height: 24px; }
+    .account-user-chip .account-name-text { font-size: 18px; font-weight: 800; padding-right: 6px; }
+    .account-user-chip button.account-logout, #accountLogoutBtn { font-size: 14px; padding: 9px 16px; }
+    /* ===== ACCOUNT BADGE: LARGER BUT KEEPS THE TOP BAR HEIGHT ===== */
+    .account-user-chip { gap: 10px; padding: 4px 4px 4px 4px; }
+    .account-user-chip .account-avatar, .account-user-chip .account-avatar.account-avatar { width: 40px; height: 40px; flex: 0 0 40px; }
+    .account-user-chip .account-avatar .icon { width: 20px; height: 20px; }
+    .account-user-chip .account-name-text { font-size: 16px; font-weight: 800; padding-right: 4px; }
+    .account-user-chip button.account-logout, #accountLogoutBtn { font-size: 13px; padding: 7px 14px; }
+    .brand-row { align-items: center; }
+    /* ===== ACCOUNT BADGE: COLORLESS ===== */
+    .account-user-chip { background: var(--surface); color: var(--text); border: 0.5px solid var(--border); box-shadow: var(--shadow); }
+    .account-user-chip .account-avatar, .account-user-chip .account-avatar.account-avatar { background: var(--surface-3); }
+    .account-user-chip .account-avatar:hover { background: var(--surface-3); opacity: 0.85; }
+    .account-user-chip .account-avatar .icon, .account-user-chip .account-avatar svg { color: var(--text); }
+    .account-user-chip .account-name-text { color: var(--text); }
+    .account-user-chip #accountLogoutBtn, .account-user-chip button#accountLogoutBtn { background: var(--surface-2); color: var(--text); }
+    .account-user-chip #accountLogoutBtn:hover { background: var(--surface-3); }
 </style>
 
 </head>
@@ -864,7 +1030,7 @@
             </div>
           </div>
           <div class="account-user-chip" id="accountUserChip" style="display:none">
-            <span id="accountUserName"></span>
+            <button class="account-avatar" id="accountAvatarBtn" type="button" title="Change profile photo" aria-label="Change profile photo"><span class="icon" data-lucide="user-round"></span></button><input type="file" id="accountPhotoFile" accept="image/*" hidden><span class="account-name-text" id="accountUserName"></span>
             <button id="accountLogoutBtn" type="button">Log Out</button>
           </div>
         </div>
@@ -885,6 +1051,12 @@
           <button class="action-button" id="willingBtn" type="button">
             <span class="icon" data-lucide="list-plus"></span>My term list
           </button>
+          <button class="action-button" id="graduationReportBtn" type="button">
+            <span class="icon" data-lucide="graduation-cap"></span>Graduation Journey
+          </button>
+          <button class="action-button icon-only" id="fitMapBtn" type="button" title="Fit map to screen" aria-label="Fit map to screen">
+            <span class="icon" data-lucide="maximize"></span>
+          </button>
           <button class="action-button icon-only" id="mainThemeBtn" type="button" title="Switch to dark mode" aria-label="Switch to dark mode">
             <span class="icon" data-lucide="moon" id="mainThemeIcon"></span>
           </button>
@@ -902,20 +1074,9 @@
                 <span class="icon" data-lucide="git-branch"></span>
                 <span id="linksBtnText">Hide links</span>
               </button>
-              <button class="more-item" id="compactToggleBtn" type="button" role="menuitem">
-                <span class="icon" data-lucide="rows-3"></span>
-                <span id="compactBtnText">Compact slots</span>
+              <button class="more-item" id="removePhotoBtn" type="button" role="menuitem">
+                <span class="icon" data-lucide="image-off"></span>Remove profile photo
               </button>
-              <button class="more-item" id="timetableBtn" type="button" role="menuitem">
-                <span class="icon" data-lucide="table"></span>Load timetable (CSV)
-              </button>
-              <button class="more-item" id="exportBtn" type="button" role="menuitem">
-                <span class="icon" data-lucide="download"></span>Export backup
-              </button>
-              <button class="more-item" id="importBackupBtn" type="button" role="menuitem">
-                <span class="icon" data-lucide="upload"></span>Import backup
-              </button>
-              <input type="file" id="backupFile" accept="application/json,.json" hidden>
               <button class="more-item danger" id="resetBtn" type="button" role="menuitem">
                 <span class="icon" data-lucide="rotate-ccw"></span>Reset all
               </button>
@@ -1021,6 +1182,21 @@
     </main>
   </div>
 
+  <!-- GRADUATION JOURNEY -->
+  <div class="graduation-backdrop" id="graduationModal" aria-hidden="true">
+    <section class="graduation-sheet" role="dialog" aria-modal="true" aria-labelledby="graduationTitle">
+      <header class="graduation-header">
+        <div>
+          <div class="graduation-eyebrow">YOUR ACADEMIC OVERVIEW</div>
+          <h2 id="graduationTitle">Graduation Journey</h2>
+          <p>One clear view of your progress toward the degree.</p>
+        </div>
+        <button class="graduation-close" id="closeGraduationBtn" type="button" aria-label="Close graduation report"><span data-lucide="x"></span></button>
+      </header>
+      <div class="graduation-content" id="graduationContent"></div>
+    </section>
+  </div>
+
   <!-- IMPORT GRADES -->
   <div class="modal-backdrop" id="pasteModal">
     <div class="modal" style="max-width: 580px;">
@@ -1056,27 +1232,6 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     </div>
   </div>
 
-  <!-- TIMETABLE -->
-  <div class="modal-backdrop" id="timetableModal">
-    <div class="modal" style="max-width: 580px;">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title">Load timetable</div>
-          <div class="modal-subtitle">Pick the timetable as a CSV file. In Excel, use File &gt; Save As &gt; CSV on the sheet with the sessions. It replaces the Dry Run timetable on this device.</div>
-        </div>
-        <button class="drawer-close" id="closeTimetableModal" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
-      </div>
-      <div class="modal-body">
-        <input type="file" id="timetableFile" accept=".csv,text/csv">
-        <p class="modal-subtitle" style="margin:10px 0;">Needed columns: Course Code, Course Name, Day, Start, End, Session Type, Group. Times like 08:00 or 8:00 AM are accepted.</p>
-        <div id="timetableStatus" class="drawer-note"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="action-button" id="restoreTimetableBtn" type="button">Use built-in timetable</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ELECTIVE PLANNER -->
   <div class="modal-backdrop" id="electiveModal">
     <div class="modal">
@@ -1084,13 +1239,34 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         <div>
           <div class="modal-title">Elective selection</div>
           <div class="modal-subtitle">
-            Choose electives under the CUFE 2023 bylaws: Group 1 (2 CH), Group 2 (15 CH), Group 3 (6 CH). Selected electives appear on the course map with their prerequisite arrows.
+            Choose electives under the CUFE 2023 bylaws: Group 1 (2 CH), Group 2 (15 CH), Group 3 (6 CH). You can save your choices at any time and complete the remaining slots later. The status beside each course shows whether it is available next term. Selected electives appear on the course map with their prerequisite arrows.
           </div>
         </div>
         <button class="drawer-close" id="closeElectiveModal" type="button" title="Close" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
       </div>
 
       <div class="modal-body">
+        <div class="elective-filter-bar">
+          <label class="elective-filter-field">
+            <span>Eligibility</span>
+            <select id="electiveEligibilityFilter" class="control">
+              <option value="all">All courses</option>
+              <option value="unlocked">Available / Unlocked</option>
+              <option value="locked">Locked</option>
+              <option value="passed">Passed</option>
+            </select>
+          </label>
+          <label class="elective-filter-field">
+            <span>Next-term availability</span>
+            <select id="electiveNextTermFilter" class="control">
+              <option value="all">All courses</option>
+              <option value="available">Available next term</option>
+              <option value="unavailable">Not available next term</option>
+            </select>
+          </label>
+          <button class="action-button" id="resetElectiveFiltersBtn" type="button">Clear filters</button>
+        </div>
+        <div class="elective-columns">
         <section class="elective-group">
           <div class="elective-group-header">
             <div class="elective-group-title">Group 1 · Humanities &amp; general · choose 1 (2 CH)</div>
@@ -1101,7 +1277,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
         <section class="elective-group">
           <div class="elective-group-header">
-            <div class="elective-group-title">Group 2 · Mechatronics &amp; computing · choose 5 (15 CH)</div>
+            <div class="elective-group-title">Group 2 · Mechatronics &amp; computing · up to 5 (15 CH)</div>
             <div class="elective-count" id="e2Count">0 / 5 selected</div>
           </div>
           <div class="elective-grid" id="e2Grid"></div>
@@ -1109,11 +1285,12 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
         <section class="elective-group">
           <div class="elective-group-header">
-            <div class="elective-group-title">Group 3 · Manufacturing &amp; energy · choose 2 (6 CH)</div>
+            <div class="elective-group-title">Group 3 · Manufacturing &amp; energy · up to 2 (6 CH)</div>
             <div class="elective-count" id="e3Count">0 / 2 selected</div>
           </div>
           <div class="elective-grid" id="e3Grid"></div>
         </section>
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -1197,6 +1374,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           <div id="willingTotalLabel" style="font-size:12px; color: var(--muted);">0 / 18 CH selected</div>
         </div>
         <div class="willing-cap-bar"><div class="willing-cap-fill" id="willingCapFill" style="width:0%;"></div></div>
+        <div style="display:flex; gap:12px; align-items:flex-end; margin-top:12px; flex-wrap:wrap;"><label class="elective-filter-field" style="flex:0 1 260px;"><span>Show</span><select id="willingAvailabilityFilter" class="control"><option value="all">All eligible courses</option><option value="available">Available next term</option><option value="unavailable">Not available next term</option><option value="selected">Selected only</option></select></label></div>
         <div class="willing-panel" id="willingList" style="margin-top:12px;"></div>
       </div>
       <div class="modal-footer">
@@ -1222,6 +1400,22 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       </div>
       <div class="dry-run-content" id="dryRunContent"></div>
       <div class="dry-run-footer" id="dryRunFooter"></div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION -->
+  <div class="modal-backdrop" id="resetConfirmModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Reset all data?</div>
+          <div class="modal-subtitle">This clears your grades, course placements, electives, term list and Dry Run choices on this account. It cannot be undone.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-button" id="cancelResetBtn" type="button">Cancel</button>
+        <button class="action-button" id="confirmResetBtn" type="button" style="background:var(--destructive);color:#fff;">Reset all</button>
+      </div>
     </div>
   </div>
 
@@ -1416,6 +1610,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       dryRunFocusCourseCode: null,
       pinnedCode: null,
       hoveredCode: null,
+      compactSlots: true,
       zoom: 0.62,
       panX: 25,
       panY: 18
@@ -2518,6 +2713,135 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       updateMS("projectMilestone", isPassed("MEES481"), completed >= 110, "PROJECT · 110 CH + AA");
     }
 
+    function graduationEscape(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+    }
+
+    function getGraduationReportData() {
+      const catalog = getFullActiveCatalog();
+      // Split the faculty report into six buckets. Elective credits are removed
+      // from their parent category before being shown separately, avoiding double counting.
+      const groups = [
+        { key:"University", title:"University requirements", courses:[], required:0, earned:0 },
+        { key:"Faculty", title:"Faculty requirements", courses:[], required:0, earned:0 },
+        { key:"Program", title:"Program requirements", courses:[], required:0, earned:0, color:"program" },
+        { key:"E1", title:"Elective Group (1)", courses:[], required:2, earned:0, color:"elective" },
+        { key:"E2", title:"Elective Group (2)", courses:[], required:15, earned:0, color:"elective" },
+        { key:"E3", title:"Elective Group (3)", courses:[], required:6, earned:0, color:"elective" }
+      ];
+      const byKey = Object.fromEntries(groups.map(g => [g.key,g]));
+      catalog.forEach(course => {
+        const electiveKey = ["E1","E2","E3"].includes(course.group) ? course.group : null;
+        const key = electiveKey || (course.cat === "University" ? "University" : course.cat === "Faculty" ? "Faculty" : "Program");
+        const group = byKey[key];
+        group.courses.push(course);
+        const credits = Number(course.ch) || 0;
+        if (electiveKey) {
+          if (isPassed(course.code)) group.earned += credits;
+        } else {
+          group.required += credits;
+          if (isPassed(course.code)) group.earned += credits;
+        }
+      });
+      const selectedE2 = catalog.filter(c => c.group === "E2").length;
+      const selectedE3 = catalog.filter(c => c.group === "E3").length;
+      const unselectedElectiveCredits = {
+        E1: Math.max(0, byKey.E1.required - byKey.E1.courses.reduce((n,c) => n + (Number(c.ch)||0), 0)),
+        E2: Math.max(0, 5 - selectedE2) * 3,
+        E3: Math.max(0, 2 - selectedE3) * 3
+      };
+      groups.forEach(group => {
+        group.earned = Math.min(group.earned, group.required);
+        group.unselectedCredits = unselectedElectiveCredits[group.key] || 0;
+      });
+      const completed = groups.reduce((sum,g) => sum + g.earned, 0);
+      const required = TOTAL_DEGREE_CREDITS;
+      const remaining = Math.max(0, required - completed);
+      return { groups, completed, required, remaining, percent: required ? Math.min(100, completed / required * 100) : 0, unselectedElectiveCredits };
+    }
+
+    function renderGraduationReport() {
+      const data = getGraduationReportData();
+      const content = document.getElementById("graduationContent");
+      const percent = data.percent.toFixed(1);
+      const groupCards = data.groups.map((group,index) => {
+        const pct = group.required ? Math.min(100, group.earned / group.required * 100) : 0;
+        const remaining = Math.max(0, group.required - group.earned);
+        return `<article class="grad-group ${index === 2 ? "program" : (group.key.startsWith("E") ? "elective" : "")}">
+          <div class="grad-group-top"><div class="grad-group-name">${group.title}</div><div class="grad-group-percent">${pct.toFixed(1)}%</div></div>
+          <div class="grad-track"><div class="grad-fill" style="width:${pct}%"></div></div>
+          <div class="grad-group-meta">${group.earned} / ${group.required} credits · ${remaining} remaining</div>
+        </article>`;
+      }).join("");
+      const courseSections = data.groups.map((group,index) => {
+        const sorted = group.courses.slice().sort((a,b) => a.code.localeCompare(b.code));
+        let totalCredits = 0;
+        let totalActualCredits = 0;
+        let totalPoints = 0;
+        const rows = sorted.map(course => {
+          const credits = Number(course.ch) || 0;
+          const grade = getGrade(course.code);
+          const passed = isPassed(course.code);
+          const failed = isFailed(course.code);
+          const actualCredits = passed ? credits : 0;
+          const hasGradePoints = Object.prototype.hasOwnProperty.call(LETTER_POINTS, grade);
+          const points = hasGradePoints ? LETTER_POINTS[grade] * credits : null;
+          totalCredits += credits;
+          totalActualCredits += actualCredits;
+          if (points !== null) totalPoints += points;
+          const rowClass = passed ? "passed-row" : failed ? "failed-row" : "pending-row";
+          return `<tr class="${rowClass}">
+            <td>${graduationEscape(course.code)}</td>
+            <td>${graduationEscape(course.title)}</td>
+            <td>${credits}</td>
+            <td>${graduationEscape(grade || "-")}</td>
+            <td>${actualCredits}</td>
+            <td>${points === null ? "-" : points.toFixed(2)}</td>
+          </tr>`;
+        }).join("");
+        const extra = group.unselectedCredits ? `<tr class="pending-row">
+          <td>—</td><td>Unselected elective slots (${graduationEscape(group.key)})</td>
+          <td>${group.unselectedCredits}</td><td>—</td><td>0</td><td>—</td>
+        </tr>` : "";
+        totalCredits += Number(group.unselectedCredits) || 0;
+        return `<section class="grad-course-group" data-grad-group="${group.key}">
+          <button class="grad-course-toggle" type="button" aria-expanded="false"><span class="grad-course-toggle-left"><span class="grad-course-toggle-title">${group.title}</span><span class="grad-course-toggle-sub">${group.earned} of ${group.required} credits completed</span></span><span class="grad-course-toggle-right"><strong>${group.required ? (group.earned/group.required*100).toFixed(1) : "0.0"}%</strong><i class="grad-chevron" data-lucide="chevron-down"></i></span></button>
+          <div class="grad-course-list">
+            ${sorted.length || extra ? `<div class="grad-table-wrap"><table class="grad-table">
+              <thead><tr><th>Code</th><th>Subject Name</th><th>Credits</th><th>Grade</th><th>Actual Credits</th><th>Points</th></tr></thead>
+              <tbody>${rows}${extra}</tbody>
+              <tfoot><tr><td colspan="2">Total</td><td>${totalCredits}</td><td>—</td><td>${totalActualCredits}</td><td>${totalPoints.toFixed(2)}</td></tr></tfoot>
+            </table></div>` : "<div class='grad-empty'>No courses in this requirement group.</div>"}
+          </div>
+        </section>`;
+      }).join("");
+      content.innerHTML = `
+        <section class="grad-hero">
+          <div class="grad-hero-main"><div class="grad-ring" style="--progress:${percent}%"><div class="grad-ring-inner"><div class="grad-ring-value">${percent}%</div><div class="grad-ring-label">Completed</div></div></div><div class="grad-hero-copy"><h3>${data.remaining === 0 ? "Degree requirements completed" : "You're making progress!"}</h3><p>${data.completed} of ${data.required} required credits earned</p></div></div>
+          <div class="grad-stats"><div class="grad-stat"><div class="grad-stat-value earned">${data.completed}</div><div class="grad-stat-label">Earned credits</div></div><div class="grad-stat"><div class="grad-stat-value">${data.remaining}</div><div class="grad-stat-label">Remaining credits</div></div></div>
+        </section>
+        <div class="grad-section-heading"><h3>Graduation requirements</h3><span>Progress by requirement group</span></div>
+        <section class="grad-groups">${groupCards}</section>
+        <div class="grad-remaining"><div><strong>What's left</strong><br><span>${data.remaining} credits remaining toward your degree</span></div><strong>${data.remaining} CH</strong></div>
+        <section class="grad-courses"><div class="grad-section-heading"><h3>Course details</h3><span>Tap a group to expand</span></div>${courseSections}</section>`;
+      if (window.lucide) window.lucide.createIcons();
+      content.querySelectorAll(".grad-course-toggle").forEach(button => button.addEventListener("click", () => {
+        const section = button.closest(".grad-course-group");
+        const expanded = section.classList.toggle("expanded");
+        button.setAttribute("aria-expanded", String(expanded));
+      }));
+    }
+
+    function setupGraduationUI() {
+      const modal = document.getElementById("graduationModal");
+      const open = () => { renderGraduationReport(); modal.classList.add("open"); modal.setAttribute("aria-hidden","false"); };
+      const close = () => { modal.classList.remove("open"); modal.setAttribute("aria-hidden","true"); };
+      document.getElementById("graduationReportBtn").addEventListener("click", open);
+      document.getElementById("closeGraduationBtn").addEventListener("click", close);
+      modal.addEventListener("click", e => { if (e.target === modal) close(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) close(); });
+    }
+
     function renderAll() {
       updateMetrics();
       renderSemesterHeaders();
@@ -2646,6 +2970,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         dryRunSchedule: dryRunOverrideSchedule,
         dryRunHidden: Array.isArray(state.dryRunHidden) ? state.dryRunHidden : [],
         dryRunRetakes: Array.isArray(state.dryRunRetakes) ? state.dryRunRetakes : [],
+        profilePhoto: state.profilePhoto || null,
       };
     }
 
@@ -2691,6 +3016,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
     function loadState() {
       resetStateToDefaults();
+      state.profilePhoto = null;
       const key = userStorageKey();
       if (!key) return;
       try {
@@ -2730,6 +3056,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           state.willingTermCap = Number(saved.willingTermCap) || 18;
           state.dryRunSelections = Array.isArray(saved.dryRunSelections) ? saved.dryRunSelections : [];
           state.dryRunSubmitted = !!saved.dryRunSubmitted;
+          state.profilePhoto = typeof saved.profilePhoto === "string" && saved.profilePhoto.startsWith("data:image/") ? saved.profilePhoto : null;
         }
       } catch (e) {}
     }
@@ -2796,6 +3123,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.getElementById("accountGate").classList.add("hidden");
       document.getElementById("accountUserChip").style.display = "inline-flex";
       document.getElementById("accountUserName").textContent = currentUser.username;
+      renderAccountAvatar();
     }
 
     const PASSWORD_KDF_ITERATIONS = 310000;
@@ -2946,6 +3274,57 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       }
     }
 
+    function renderAccountAvatar() {
+      const btn = document.getElementById("accountAvatarBtn");
+      if (!btn) return;
+      if (state.profilePhoto) {
+        btn.innerHTML = `<img src="${state.profilePhoto}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      } else {
+        btn.innerHTML = `<span class="icon" data-lucide="user-round"></span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // Crops the chosen picture to a 160px square and stores it as a small JPEG.
+    function setupAccountPhoto() {
+      const avatar = document.getElementById("accountAvatarBtn");
+      const input = document.getElementById("accountPhotoFile");
+      const removeBtn = document.getElementById("removePhotoBtn");
+      if (!avatar || !input) return;
+      avatar.addEventListener("click", () => input.click());
+      input.addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        if (!file.type.startsWith("image/")) { showToast("Please choose an image file."); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 160;
+            const side = Math.min(img.width, img.height);
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+            state.profilePhoto = canvas.toDataURL("image/jpeg", 0.85);
+            saveState();
+            renderAccountAvatar();
+            showToast("Profile photo updated.");
+          };
+          img.onerror = () => showToast("That image could not be read.");
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      if (removeBtn) removeBtn.addEventListener("click", () => {
+        state.profilePhoto = null;
+        saveState();
+        renderAccountAvatar();
+        showToast("Profile photo removed.");
+      });
+    }
+
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add("show");
@@ -2969,65 +3348,122 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return course.reqDesc || "None";
     }
 
+    const electiveExpandedGroups = { E1: false, E2: false, E3: false };
+
     function renderElectiveModal() {
+      const eligibilityFilter = document.getElementById("electiveEligibilityFilter");
+      const nextTermFilter = document.getElementById("electiveNextTermFilter");
+      const resetFiltersButton = document.getElementById("resetElectiveFiltersBtn");
+
+      if (eligibilityFilter) eligibilityFilter.onchange = () => renderElectiveModal();
+      if (nextTermFilter) nextTermFilter.onchange = () => renderElectiveModal();
+      if (resetFiltersButton) resetFiltersButton.onclick = () => {
+        eligibilityFilter.value = "all";
+        nextTermFilter.value = "all";
+        renderElectiveModal();
+      };
+
+      const filterElectivePool = pool => pool.filter(course => {
+        const status = getStatus(course);
+        const inNextTerm = isElectiveListedInDryRun(course.code);
+        const eligibility = eligibilityFilter ? eligibilityFilter.value : "all";
+        const availability = nextTermFilter ? nextTermFilter.value : "all";
+
+        if (eligibility === "unlocked" && status !== "ready") return false;
+        if (eligibility === "locked" && status !== "locked") return false;
+        if (eligibility === "passed" && status !== "passed") return false;
+        if (availability === "available" && !inNextTerm) return false;
+        if (availability === "unavailable" && inNextTerm) return false;
+        return true;
+      });
+
       const e1Grid = document.getElementById("e1Grid");
       const e2Grid = document.getElementById("e2Grid");
       const e3Grid = document.getElementById("e3Grid");
 
-      e1Grid.innerHTML = ELECTIVES_E1_POOL.map(c => {
+      const groupComplete = {
+        E1: !!state.selectedElectives.E1,
+        E2: state.selectedElectives.E2.length >= 5,
+        E3: state.selectedElectives.E3.length >= 2
+      };
+      const groupPool = {
+        E1: ELECTIVES_E1_POOL,
+        E2: ELECTIVES_E2_POOL,
+        E3: ELECTIVES_E3_POOL
+      };
+      const visiblePool = group => {
+        if (groupComplete[group] && !electiveExpandedGroups[group]) {
+          const selected = group === "E1"
+            ? [state.selectedElectives.E1]
+            : state.selectedElectives[group];
+          return groupPool[group].filter(course => selected.includes(course.code));
+        }
+        return filterElectivePool(groupPool[group]);
+      };
+
+      e1Grid.innerHTML = visiblePool("E1").map(c => {
         const st = getStatus(c);
         const statusBadge = st === 'passed' ? '✓ Passed' : (st === 'ready' ? '⚡ Eligible/Unlocked' : '🔒 Locked');
+        const dryRunBadge = isElectiveListedInDryRun(c.code) ? '📅 Available next term' : '— Not available next term';
         return `
           <label class="elective-item ${state.selectedElectives.E1 === c.code ? 'selected' : ''}">
             <div class="elective-top">
               <input type="radio" name="e1Choice" class="elective-checkbox" value="${c.code}" ${state.selectedElectives.E1 === c.code ? 'checked' : ''}>
               <div style="flex:1;">
-                <div style="display:flex; justify-content:space-between;"><span class="elective-code">${c.code} · ${c.ch} CH</span><span style="font-size:7px; font-weight:800; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}</span></div>
-                <div class="elective-name">${c.title}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="elective-code-line"><span class="elective-code">${c.code} · ${c.ch} CH</span> <span class="elective-name">${c.title}</span></span><span style="font-size:7px; font-weight:800; line-height:1.5; text-align:right; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}<br><span style="color:${isElectiveListedInDryRun(c.code) ? '#34d399' : '#f59e0b'}">${dryRunBadge}</span></span></div>
                 <div class="elective-prereqs">Requirements: ${formatElectiveRequirements(c)}</div>
               </div>
             </div>
           </label>
         `;
       }).join('');
+      if (!e1Grid.innerHTML) {
+        e1Grid.innerHTML = '<div class="elective-prereqs" style="padding:12px 14px;">No electives match the selected filters.</div>';
+      }
 
-      e2Grid.innerHTML = ELECTIVES_E2_POOL.map(c => {
+      e2Grid.innerHTML = visiblePool("E2").map(c => {
         const sel = state.selectedElectives.E2.includes(c.code);
         const st = getStatus(c);
         const statusBadge = st === 'passed' ? '✓ Passed' : (st === 'ready' ? '⚡ Eligible/Unlocked' : '🔒 Locked');
+        const dryRunBadge = isElectiveListedInDryRun(c.code) ? '📅 Available next term' : '— Not available next term';
         const reqStr = formatElectiveRequirements(c);
         return `
           <label class="elective-item ${sel ? 'selected' : ''}">
             <div class="elective-top">
               <input type="checkbox" class="elective-checkbox e2-cb" value="${c.code}" ${sel ? 'checked' : ''}>
               <div style="flex:1;">
-                <div style="display:flex; justify-content:space-between;"><span class="elective-code">${c.code} · ${c.ch} CH</span><span style="font-size:7px; font-weight:800; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}</span></div>
-                <div class="elective-name">${c.title}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="elective-code-line"><span class="elective-code">${c.code} · ${c.ch} CH</span> <span class="elective-name">${c.title}</span></span><span style="font-size:7px; font-weight:800; line-height:1.5; text-align:right; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}<br><span style="color:${isElectiveListedInDryRun(c.code) ? '#34d399' : '#f59e0b'}">${dryRunBadge}</span></span></div>
                 <div class="elective-prereqs">Requirements: ${reqStr}</div>
               </div>
             </div>
           </label>
         `;
       }).join('');
+      if (!e2Grid.innerHTML) {
+        e2Grid.innerHTML = '<div class="elective-prereqs" style="padding:12px 14px;">No electives match the selected filters.</div>';
+      }
 
-      e3Grid.innerHTML = ELECTIVES_E3_POOL.map(c => {
+      e3Grid.innerHTML = visiblePool("E3").map(c => {
         const sel = state.selectedElectives.E3.includes(c.code);
         const st = getStatus(c);
         const statusBadge = st === 'passed' ? '✓ Passed' : (st === 'ready' ? '⚡ Eligible/Unlocked' : '🔒 Locked');
+        const dryRunBadge = isElectiveListedInDryRun(c.code) ? '📅 Available next term' : '— Not available next term';
         const reqStr = formatElectiveRequirements(c);
         return `
           <label class="elective-item ${sel ? 'selected' : ''}">
             <div class="elective-top">
               <input type="checkbox" class="elective-checkbox e3-cb" value="${c.code}" ${sel ? 'checked' : ''}>
               <div style="flex:1;">
-                <div style="display:flex; justify-content:space-between;"><span class="elective-code">${c.code} · ${c.ch} CH</span><span style="font-size:7px; font-weight:800; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}</span></div>
-                <div class="elective-name">${c.title}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="elective-code-line"><span class="elective-code">${c.code} · ${c.ch} CH</span> <span class="elective-name">${c.title}</span></span><span style="font-size:7px; font-weight:800; line-height:1.5; text-align:right; color:${st==='ready'?'#38bdf8':'var(--muted)'}">${statusBadge}<br><span style="color:${isElectiveListedInDryRun(c.code) ? '#34d399' : '#f59e0b'}">${dryRunBadge}</span></span></div>
                 <div class="elective-prereqs">Requirements: ${reqStr}</div>
               </div>
             </div>
           </label>
         `;
       }).join('');
+      if (!e3Grid.innerHTML) {
+        e3Grid.innerHTML = '<div class="elective-prereqs" style="padding:12px 14px;">No electives match the selected filters.</div>';
+      }
 
       e1Grid.querySelectorAll("input[type=radio]").forEach(r => {
         r.addEventListener("change", (e) => {
@@ -3068,6 +3504,25 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           }
           renderElectiveModal();
         });
+      });
+
+      ["E1", "E2", "E3"].forEach(group => {
+        const grid = document.getElementById(group.toLowerCase() + "Grid");
+        const existing = document.getElementById(group + "ExpandToggle");
+        if (existing) existing.remove();
+        if (groupComplete[group]) {
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.id = group + "ExpandToggle";
+          toggle.className = "action-button";
+          toggle.style.cssText = "margin:8px 14px 12px; font-size:12px; padding:6px 10px;";
+          toggle.textContent = electiveExpandedGroups[group] ? "Show selected course only" : "Change selection";
+          toggle.addEventListener("click", () => {
+            electiveExpandedGroups[group] = !electiveExpandedGroups[group];
+            renderElectiveModal();
+          });
+          grid.insertAdjacentElement("afterend", toggle);
+        }
       });
 
       document.getElementById("e1Count").textContent = state.selectedElectives.E1 ? "1 selected (2 CH)" : "0 selected";
@@ -3176,8 +3631,24 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       window.addEventListener("resize", () => { cachedViewportRect = null; updateGraphScrollbars(); });
     }
 
+    // Zooms the whole course map so it fits inside the visible area.
+    function fitMapToScreen() {
+      const rect = graphViewport.getBoundingClientRect();
+      const w = GRAPH_WORLD_WIDTH;
+      const h = GRAPH_WORLD_HEIGHT;
+      if (!w || !h || !rect.width || !rect.height) return;
+      const margin = 16;
+      const z = Math.min((rect.width - margin * 2) / w, (rect.height - margin * 2) / h);
+      state.zoom = Math.max(0.30, Math.min(1.50, z));
+      state.panX = 0;
+      state.panY = 0;
+      cachedViewportRect = null;
+      setTransform();
+    }
+
     function init() {
       setupAccountGate();
+      setupAccountPhoto();
     }
 
     async function initApp() {
@@ -3354,13 +3825,14 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.getElementById("closeElectiveModal").addEventListener("click", () => document.getElementById("electiveModal").classList.remove("open"));
       document.getElementById("cancelElectivesBtn").addEventListener("click", () => document.getElementById("electiveModal").classList.remove("open"));
       document.getElementById("saveElectivesBtn").addEventListener("click", () => {
-        if (state.selectedElectives.E2.length !== 5) { showToast("Please select exactly 5 E2 electives (15 CH)."); return; }
-        if (state.selectedElectives.E3.length !== 2) { showToast("Please select exactly 2 E3 electives (6 CH)."); return; }
+        // Save any progress, even when the user has not filled every elective slot yet.
         state.electivePlannerConfigured = true;
         saveState();
         document.getElementById("electiveModal").classList.remove("open");
         renderAll();
-        showToast("Electives locked & graph updated.");
+        const selectedCount = (state.selectedElectives.E1 ? 1 : 0) +
+          state.selectedElectives.E2.length + state.selectedElectives.E3.length;
+        showToast(`Elective selections saved (${selectedCount} selected). You can complete the remaining slots later.`);
       });
 
       document.getElementById("yearsFilter").addEventListener("change", (e) => {
@@ -3438,53 +3910,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         if (e.target.closest("button")) document.getElementById("moreMenu").classList.remove("open");
       });
 
-      document.getElementById("compactToggleBtn").addEventListener("click", () => {
-        state.compactSlots = !state.compactSlots;
-        renderAll();
-      });
 
       document.getElementById("linksToggleBtn").addEventListener("click", () => {
         try { localStorage.setItem(linksKey(), linksHidden() ? "0" : "1"); } catch (e) {}
         renderAll();
-      });
-
-      document.getElementById("exportBtn").addEventListener("click", () => {
-        const payload = { app: "mechatronics-compass", exportedAt: new Date().toISOString(), data: buildAccountSnapshot() };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `mechatronics-compass-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("Backup downloaded.");
-      });
-
-      document.getElementById("importBackupBtn").addEventListener("click", () => {
-        document.getElementById("backupFile").click();
-      });
-      document.getElementById("backupFile").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = "";
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          let payload = null;
-          try { payload = JSON.parse(reader.result); } catch (err) { payload = null; }
-          const data = payload && payload.app === "mechatronics-compass" ? payload.data : null;
-          if (!data || typeof data !== "object" || !data.grades) {
-            showToast("That file is not a MEE-Roadmap backup.");
-            return;
-          }
-          try {
-            localStorage.setItem(undoKey(), JSON.stringify(buildAccountSnapshot()));
-            localStorage.setItem(userStorageKey(), JSON.stringify(data));
-          } catch (err) { showToast("Could not save the backup on this device."); return; }
-          location.reload();
-        };
-        reader.readAsText(file);
       });
 
       function parseCsvText(text) {
@@ -3543,49 +3972,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         return { schedule, skipped };
       }
 
-      document.getElementById("timetableBtn").addEventListener("click", () => {
-        document.getElementById("timetableStatus").textContent = "";
-        document.getElementById("timetableModal").classList.add("open");
-      });
-      document.getElementById("closeTimetableModal").addEventListener("click", () => {
-        document.getElementById("timetableModal").classList.remove("open");
-      });
-      document.getElementById("timetableFile").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const status = document.getElementById("timetableStatus");
-          try {
-            const result = parseTimetableCsv(String(reader.result));
-            if (!result.schedule.length) { status.textContent = "No sessions found in that file."; return; }
-            dryRunOverrideSchedule = result.schedule;
-            DRY_RUN_SCHEDULE = result.schedule;
-            state.dryRunSelections = [];
-            saveState();
-            renderAll();
-            document.getElementById("timetableModal").classList.remove("open");
-            const skipNote = result.skipped.length ? ` ${result.skipped.length} row(s) skipped (missing day or time).` : "";
-            showToast(`Loaded ${result.schedule.length} timetable sessions.${skipNote}`);
-          } catch (err) {
-            status.textContent = `Could not read that file: ${err.message}`;
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = "";
-      });
-      document.getElementById("restoreTimetableBtn").addEventListener("click", () => {
-        if (!dryRunOverrideSchedule) {
-          document.getElementById("timetableModal").classList.remove("open");
-          showToast("The built-in timetable is already in use.");
-          return;
-        }
-        dryRunOverrideSchedule = null;
-        saveState();
-        location.reload();
-      });
-
-      document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("resetBtn").addEventListener("click", () => document.getElementById("resetConfirmModal").classList.add("open"));
+      document.getElementById("cancelResetBtn").addEventListener("click", () => document.getElementById("resetConfirmModal").classList.remove("open"));
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        document.getElementById("resetConfirmModal").classList.remove("open");
         // Avoid window.confirm here because some embedded/local preview windows
         // block or ignore native dialogs. Reset immediately and visibly.
         if (dryRunOverrideSchedule) { dryRunOverrideSchedule = null; saveState(); location.reload(); return; }
@@ -3905,6 +4295,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         requestAnimationFrame(() => openDrawer(code));
       }, true);
 
+      const fitBtn = document.getElementById("fitMapBtn");
+      if (fitBtn) fitBtn.addEventListener("click", fitMapToScreen);
       graphViewport.style.touchAction = "none";
       graphViewport.style.userSelect = "none";
       graphViewport.style.webkitUserSelect = "none";
@@ -3965,6 +4357,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
       setupPathwayUI();
       setupWillingUI();
+      setupGraduationUI();
       setupGraphScrollbarDrag();
 
       // The academic roadmap is the primary UI. Render it before the optional
@@ -3991,21 +4384,16 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       activePathwayCodesSet.clear();
     }
 
+    // Every eligible course that is offered next term (has timetable data), including
+    // electives whether or not they were picked in the Elective planner.
     function getPathwayEligibleCourses() {
-      const catalog = getFullActiveCatalog();
-      const selectedElectiveCodes = new Set([
-        state.selectedElectives?.E1,
-        ...(Array.isArray(state.selectedElectives?.E2) ? state.selectedElectives.E2 : []),
-        ...(Array.isArray(state.selectedElectives?.E3) ? state.selectedElectives.E3 : []),
-        ...(Array.isArray(state.importedElectiveCodes) ? state.importedElectiveCodes : [])
-      ].filter(Boolean));
-
-      return catalog.filter(course => {
+      const offered = new Set(DRY_RUN_SCHEDULE.map(entry => entry.code));
+      const blocked = blockedElectiveCodes();
+      return getWillingPool().filter(course => {
         if (!course || isPassed(course.code)) return false;
-        if (course.cat === "Elective" && !selectedElectiveCodes.has(course.code)) return false;
-        if (blockedElectiveCodes().has(course.code)) return false;
+        if (blocked.has(course.code)) return false;
         if (!isEligible(course)) return false;
-        return DRY_RUN_SCHEDULE.some(entry => entry.code === course.code);
+        return offered.has(course.code);
       });
     }
 
@@ -4013,26 +4401,96 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return courses.map(c => c.code).sort().join("|");
     }
 
+    // Every lecture/tutorial pairing a course can use. Grouped courses keep the
+    // lecture and tutorial in the same group, except group-independent courses.
+    function dryRunPairOptions(course) {
+      const entries = DRY_RUN_SCHEDULE.filter(e => e.code === course.code && !dryRunIsClosed(e));
+      const lectures = entries.filter(e => dryRunNormalizedSession(e) === "lecture");
+      const tutorials = entries.filter(e => dryRunNormalizedSession(e) === "tutorial");
+      const pairs = [];
+      if (lectures.length && tutorials.length) {
+        lectures.forEach(l => tutorials.forEach(t => {
+          if (dryRunOverlap(l, t)) return;
+          if (!dryRunIsCMPS(course.code) && !DRY_RUN_GROUP_INDEPENDENT_TUTORIAL_CODES.has(course.code) && dryRunCourseHasGroups(course.code)) {
+            if (String(l.group ?? "").trim() !== String(t.group ?? "").trim()) return;
+          }
+          pairs.push([l, t]);
+        }));
+      } else if (lectures.length) {
+        lectures.forEach(l => pairs.push([l, null]));
+      } else if (tutorials.length) {
+        tutorials.forEach(t => pairs.push([null, t]));
+      }
+      return pairs;
+    }
+
+    const PATHWAY_ARRANGEMENT_LIMIT = 300;
+
+    // Lists non-overlapping timetable arrangements for a set of courses (capped).
+    function enumerateOpenArrangements(courses) {
+      const options = courses.map(dryRunPairOptions);
+      if (options.some(p => p.length === 0)) return [];
+      const found = [];
+      const chosen = [];
+      function conflicts(entry) { return chosen.some(other => dryRunOverlap(entry, other)); }
+      function walk(index) {
+        if (found.length >= PATHWAY_ARRANGEMENT_LIMIT) return;
+        if (index === options.length) { found.push([...chosen]); return; }
+        for (const pair of options[index]) {
+          const additions = pair.filter(Boolean);
+          if (additions.some(conflicts)) continue;
+          chosen.push(...additions);
+          walk(index + 1);
+          chosen.splice(chosen.length - additions.length, additions.length);
+          if (found.length >= PATHWAY_ARRANGEMENT_LIMIT) return;
+        }
+      }
+      walk(0);
+      return found;
+    }
+
+    // Timetable quality: campus days used, then idle minutes between classes on each day.
+    function timetableQuality(entries) {
+      const byDay = new Map();
+      entries.forEach(e => {
+        if (!byDay.has(e.day)) byDay.set(e.day, []);
+        byDay.get(e.day).push(e);
+      });
+      let idleMinutes = 0;
+      byDay.forEach(list => {
+        list.sort((a, b) => a.start - b.start);
+        for (let i = 1; i < list.length; i++) {
+          idleMinutes += Math.max(0, list[i].start - list[i - 1].end);
+        }
+      });
+      return { campusDays: byDay.size, idleMinutes };
+    }
+
+    // The most efficient arrangement: fewest campus days, then fewest idle minutes.
+    function bestOpenArrangement(courses) {
+      let best = null;
+      enumerateOpenArrangements(courses).forEach(entries => {
+        const q = timetableQuality(entries);
+        if (!best ||
+            q.campusDays < best.quality.campusDays ||
+            (q.campusDays === best.quality.campusDays && q.idleMinutes < best.quality.idleMinutes)) {
+          best = { entries, quality: q };
+        }
+      });
+      return best;
+    }
+
+    function chooseOpenDryRunEntriesForCourses(courses) {
+      const best = bestOpenArrangement(courses);
+      return best ? best.entries : [];
+    }
+
     function buildPathwayCombinationPool(courses, targetCH, capCH, maxResults, mustHaveCodes = [], eliminateCodes = []) {
       const mustSet = new Set(mustHaveCodes || []);
       const eliminateSet = new Set(eliminateCodes || []);
-      const usable = [...courses]
-        .filter(c => (Number(c.ch) || 0) > 0 && (Number(c.ch) || 0) <= capCH)
-        .sort((a, b) => {
-          const aMust = mustSet.has(a.code) ? 0 : 1;
-          const bMust = mustSet.has(b.code) ? 0 : 1;
-          if (aMust !== bMust) return aMust - bMust;
-          const aAvoid = eliminateSet.has(a.code) ? 1 : 0;
-          const bAvoid = eliminateSet.has(b.code) ? 1 : 0;
-          if (aAvoid !== bAvoid) return aAvoid - bAvoid;
-          return String(a.defaultTerm || '').localeCompare(String(b.defaultTerm || '')) || a.code.localeCompare(b.code);
-        });
-
-      const requestedResults = Math.max(1, Math.min(8, Number(maxResults) || 8));
-      const results = [];
-      const seen = new Set();
-      const rejectedTimetable = new Set();
       const maxNeed = Math.min(Number(targetCH) || 0, Number(capCH) || 21);
+      const requestedResults = Math.max(1, Math.min(8, Number(maxResults) || 8));
+      const usable = courses.filter(c => (Number(c.ch) || 0) > 0 && (Number(c.ch) || 0) <= (Number(capCH) || 21));
 
       const mustCourses = usable.filter(c => mustSet.has(c.code));
       const missingMust = [...mustSet].filter(code => !courses.some(c => c.code === code));
@@ -4048,45 +4506,11 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         };
       }
 
-      function score(combo, ch) {
-        const avoidCount = combo.reduce((n, c) => n + (eliminateSet.has(c.code) ? 1 : 0), 0);
-        const gap = maxNeed - ch;
-        return [gap, avoidCount, combo.length, pathwayCombinationSignature(combo)];
-      }
-
-      function pushCandidate(combo, ch) {
-        if (!combo.length || ch > maxNeed || ch < mustCH) return false;
-        if (!mustCourses.every(c => combo.some(x => x.code === c.code))) return false;
-        const sig = pathwayCombinationSignature(combo);
-        if (seen.has(sig)) return false;
-        seen.add(sig);
-
-        const openArrangement = chooseOpenDryRunEntriesForCourses(combo);
-        if (!openArrangement.length) {
-          rejectedTimetable.add(sig);
-          return false;
-        }
-
-        const avoidCount = combo.reduce((n, c) => n + (eliminateSet.has(c.code) ? 1 : 0), 0);
-        results.push({
-          courses: [...combo],
-          ch,
-          gap: maxNeed - ch,
-          avoidCount,
-          timetableEntries: openArrangement
-        });
-        return false;
-      }
-
       const initialPassed = new Set(getFullActiveCatalog().filter(c => isPassed(c.code)).map(c => c.code));
-
-      // Must-have courses are seeded first. Their prerequisites still need to be
-      // satisfied by the user's current transcript; the generator never invents
-      // prerequisite courses just to satisfy a must-have request.
-      if (mustCourses.some(c => (c.prereqs || []).some(p => !initialPassed.has(p)))) {
-        const invalidMust = mustCourses
-          .filter(c => (c.prereqs || []).some(p => !initialPassed.has(p)))
-          .map(c => c.code);
+      const invalidMust = mustCourses
+        .filter(c => (c.prereqs || []).some(p => !initialPassed.has(p)))
+        .map(c => c.code);
+      if (invalidMust.length) {
         return {
           combinations: [],
           rejectedTimetableCount: 0,
@@ -4097,92 +4521,87 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         };
       }
 
-      const seed = [];
-      let seedCH = 0;
-      const seedPassed = new Set(initialPassed);
-      for (const c of mustCourses) {
-        seed.push(c);
-        seedCH += Number(c.ch) || 0;
-        seedPassed.add(c.code);
-      }
+      // Every eligible course is already fully passed-prerequisite, so the pool needs no further prereq check.
+      const pool = usable.filter(c => !mustSet.has(c.code));
 
-      function dfs(start, combo, ch, simPassed) {
-        pushCandidate(combo, ch);
-        if (results.length >= requestedResults) return;
-        for (let i = start; i < usable.length && results.length < requestedResults; i++) {
-          const c = usable[i];
-          if (combo.some(x => x.code === c.code)) continue;
-          const cCH = Number(c.ch) || 0;
+      // Collect every subset that fits under the target (bounded).
+      const SUBSET_LIMIT = 200000;
+      const subsets = [];
+      const chosen = [...mustCourses];
+      function collect(start, ch) {
+        if (subsets.length >= SUBSET_LIMIT) return;
+        subsets.push({ courses: [...chosen], ch });
+        for (let i = start; i < pool.length; i++) {
+          const cCH = Number(pool[i].ch) || 0;
           if (ch + cCH > maxNeed) continue;
-          if ((c.prereqs || []).some(p => !simPassed.has(p))) continue;
-          combo.push(c);
-          const nextPassed = new Set(simPassed);
-          nextPassed.add(c.code);
-          dfs(i + 1, combo, ch + cCH, nextPassed);
-          combo.pop();
+          chosen.push(pool[i]);
+          collect(i + 1, ch + cCH);
+          chosen.pop();
+          if (subsets.length >= SUBSET_LIMIT) return;
+        }
+      }
+      collect(0, mustCH);
+
+      // Group by credit gap. Evaluate the closest-to-target gap first, and finish each
+      // gap level completely before moving on, so the timetable ranking inside a level is exact.
+      const byGap = new Map();
+      subsets.forEach(s => {
+        if (!s.courses.length) return;
+        const g = maxNeed - s.ch;
+        if (!byGap.has(g)) byGap.set(g, []);
+        byGap.get(g).push(s);
+      });
+
+      const results = [];
+      const seen = new Set();
+      let rejectedTimetable = 0;
+      let evaluated = 0;
+      const EVAL_BUDGET = 6000;
+      const gaps = [...byGap.keys()].sort((a, b) => a - b);
+
+      for (const g of gaps) {
+        if (results.length >= requestedResults || evaluated >= EVAL_BUDGET) break;
+        for (const s of byGap.get(g)) {
+          if (evaluated >= EVAL_BUDGET) break;
+          const sig = pathwayCombinationSignature(s.courses);
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          evaluated++;
+          const best = bestOpenArrangement(s.courses);
+          if (!best) { rejectedTimetable++; continue; }
+          results.push({
+            courses: s.courses,
+            ch: s.ch,
+            gap: g,
+            avoidCount: s.courses.reduce((n, c) => n + (eliminateSet.has(c.code) ? 1 : 0), 0),
+            campusDays: best.quality.campusDays,
+            idleMinutes: best.quality.idleMinutes,
+            timetableEntries: best.entries,
+            signature: sig
+          });
         }
       }
 
-      dfs(0, seed, seedCH, seedPassed);
-
-      results.sort((a, b) => {
-        const sa = score(a.courses, a.ch);
-        const sb = score(b.courses, b.ch);
-        for (let i = 0; i < 3; i++) if (sa[i] !== sb[i]) return sa[i] - sb[i];
-        return sa[3].localeCompare(sb[3]);
-      });
+      results.sort((a, b) =>
+        a.gap - b.gap ||
+        a.campusDays - b.campusDays ||
+        a.idleMinutes - b.idleMinutes ||
+        a.avoidCount - b.avoidCount ||
+        a.courses.length - b.courses.length ||
+        a.signature.localeCompare(b.signature));
 
       return {
         combinations: results.slice(0, requestedResults),
-        rejectedTimetableCount: rejectedTimetable.size,
+        rejectedTimetableCount: rejectedTimetable,
         missingMustCodes: [],
+        invalidMustPrereqCodes: [],
         mustCH,
         impossibleMustCH: false
       };
     }
 
-    function chooseOpenDryRunEntriesForCourses(courses) {
-      const options = courses.map(course => {
-        const entries = DRY_RUN_SCHEDULE.filter(e => e.code === course.code && !dryRunIsClosed(e));
-        const lectures = entries.filter(e => dryRunNormalizedSession(e) === "lecture");
-        const tutorials = entries.filter(e => dryRunNormalizedSession(e) === "tutorial");
-        const pairs = [];
-
-        if (lectures.length && tutorials.length) {
-          lectures.forEach(l => tutorials.forEach(t => {
-            if (dryRunOverlap(l, t)) return;
-            if (!dryRunIsCMPS(course.code) && !DRY_RUN_GROUP_INDEPENDENT_TUTORIAL_CODES.has(course.code) && dryRunCourseHasGroups(course.code)) {
-              if (String(l.group ?? "").trim() !== String(t.group ?? "").trim()) return;
-            }
-            pairs.push([l, t]);
-          }));
-        } else if (lectures.length) {
-          lectures.forEach(l => pairs.push([l, null]));
-        } else if (tutorials.length) {
-          tutorials.forEach(t => pairs.push([null, t]));
-        }
-        return pairs;
-      });
-
-      if (options.some(p => p.length === 0)) return [];
-      const chosen = [];
-      function conflicts(entry) { return chosen.some(other => dryRunOverlap(entry, other)); }
-      function dfs(index) {
-        if (index === options.length) return true;
-        for (const pair of options[index]) {
-          const additions = pair.filter(Boolean);
-          if (additions.some(conflicts)) continue;
-          chosen.push(...additions);
-          if (dfs(index + 1)) return true;
-          chosen.splice(chosen.length - additions.length, additions.length);
-        }
-        return false;
-      }
-      return dfs(0) ? [...chosen] : [];
-    }
-
     function autoApplyPathwayCombination(combination) {
-      const entries = chooseOpenDryRunEntriesForCourses(combination.courses);
+      const entries = combination.timetableEntries || chooseOpenDryRunEntriesForCourses(combination.courses);
       if (!entries.length && combination.courses.length) {
         showToast("No non-overlapping open timetable arrangement was found for that combination.");
         return false;
@@ -4225,46 +4644,6 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         mustCH: pool.mustCH || 0,
         impossibleMustCH: !!pool.impossibleMustCH
       };
-    }
-
-    function renderPathwayResults(result) {
-      const el = document.getElementById("pathwayResults");
-      let html = `<div class="pathway-term-block"><div class="pathway-term-title"><span>Auto-selection results</span><span>${result.combinations.length} combination${result.combinations.length === 1 ? "" : "s"}</span></div>`;
-      html += `<div class="drawer-note" style="margin-top:6px;">Target: ${result.targetCH} CH · Term cap: ${result.capCH} CH · ${result.eligibleCount} eligible/open courses considered.</div>`;
-      if (result.rejectedTimetableCount > 0) {
-        html += `<div class="drawer-note" style="margin-top:6px;">Disclaimer: ${result.rejectedTimetableCount} otherwise-eligible combination${result.rejectedTimetableCount === 1 ? " was" : "s were"} automatically removed because no non-overlapping open timetable arrangement exists for all courses in that combination. Closed <strong>*</strong> groups are excluded.</div>`;
-      }
-      html += `</div>`;
-      if (!result.combinations.length) {
-        html += `<div class="pathway-term-block"><div class="drawer-note">No valid combination could fill up to ${result.targetCH} CH from the currently eligible/open courses. Combinations with timetable overlaps were automatically eliminated, and closed-group entries were excluded.</div></div>`;
-      } else {
-        result.combinations.forEach((combo, index) => {
-          html += `<div class="pathway-term-block">`;
-          html += `<div class="pathway-term-title"><span>Combination ${index + 1}</span><span>${combo.ch} / ${result.targetCH} CH · ${combo.courses.length} courses</span></div>`;
-          html += `<div class="pathway-term-courses">${combo.courses.map(c => `<span class="course-badge">${c.code} · ${c.ch} CH</span>`).join("")}</div>`;
-          html += `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">`;
-          html += `<button class="action-button primary pathway-use-combo-btn" data-pathway-combo="${index}" type="button"><span class="icon" data-lucide="check-circle-2"></span>Use & Auto-Fill Dry Run</button>`;
-          html += `<button class="action-button pathway-highlight-combo-btn" data-pathway-combo="${index}" type="button"><span class="icon" data-lucide="map"></span>Highlight Courses</button>`;
-          html += `</div></div>`;
-        });
-      }
-      el.innerHTML = html;
-      clearPathwayHighlight();
-      if (result.combinations[0]) result.combinations[0].courses.forEach(c => activePathwayCodesSet.add(c.code));
-
-      el.querySelectorAll(".pathway-use-combo-btn").forEach(btn => btn.addEventListener("click", () => {
-        const combo = result.combinations[Number(btn.dataset.pathwayCombo)];
-        if (combo) autoApplyPathwayCombination(combo);
-      }));
-      el.querySelectorAll(".pathway-highlight-combo-btn").forEach(btn => btn.addEventListener("click", () => {
-        const combo = result.combinations[Number(btn.dataset.pathwayCombo)];
-        if (!combo) return;
-        clearPathwayHighlight();
-        combo.courses.forEach(c => activePathwayCodesSet.add(c.code));
-        renderNodes();
-      }));
-      if (window.lucide) lucide.createIcons();
-      renderNodes();
     }
 
     function pathwayPopulateCourseSelectors(courses) {
@@ -4386,20 +4765,27 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.getElementById("willingCapInput").value = cap;
 
       const courses = getEligibleUnplannedCourses();
+      const filterMode = document.getElementById("willingAvailabilityFilter")?.value || "all";
+      const shown = courses.filter(c => {
+        if (filterMode === "available") return isElectiveListedInDryRun(c.code);
+        if (filterMode === "unavailable") return !isElectiveListedInDryRun(c.code);
+        if (filterMode === "selected") return state.willingList.includes(c.code);
+        return true;
+      });
       const listEl = document.getElementById("willingList");
       let totalCH = state.willingList.reduce((sum, code) => {
         const c = courses.find(x => x.code === code) || getWillingCourseMap()[code];
         return sum + (c ? Number(c.ch) : 0);
       }, 0);
 
-      listEl.innerHTML = courses.map(c => {
+      listEl.innerHTML = shown.map(c => {
         const sel = state.willingList.includes(c.code);
         const reqStr = c.reqDesc || (c.minCredits ? `${c.minCredits} Credits + AA Approval` : (c.prereqs.length ? c.prereqs.join(', ') : 'None'));
         return `
           <label class="willing-item ${sel ? 'selected' : ''}">
             <input type="checkbox" class="willing-cb" value="${c.code}" data-ch="${c.ch}" ${sel ? 'checked' : ''}>
             <div style="flex:1;">
-              <div class="elective-code">${c.code} · ${c.ch} CH</div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><div class="elective-code">${c.code} · ${c.ch} CH</div><span style="font-size:11px; font-weight:700; white-space:nowrap; color:${isElectiveListedInDryRun(c.code) ? '#34c759' : '#ff9500'};">${isElectiveListedInDryRun(c.code) ? 'Available next term' : 'Not available next term'}</span></div>
               <div class="elective-name">${c.title}</div>
               <div class="elective-prereqs" style="font-size:7.5px; color:var(--muted);">Requirements: ${reqStr}</div>
             </div>
@@ -4554,6 +4940,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         renderWillingList();
       });
       document.getElementById("printWillingBtn").addEventListener("click", printWillingTermList);
+      document.getElementById("willingAvailabilityFilter").addEventListener("change", renderWillingList);
       document.getElementById("clearWillingBtn").addEventListener("click", () => {
         state.willingList = [];
         renderWillingList();
@@ -4578,6 +4965,13 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
     function getAllElectivePoolCourses() {
       return [...ELECTIVES_E1_POOL, ...ELECTIVES_E2_POOL, ...ELECTIVES_E3_POOL];
+    }
+
+    function isElectiveListedInDryRun(code) {
+      const normalizedCode = String(code || "").trim().toUpperCase();
+      return Array.isArray(DRY_RUN_SCHEDULE) && DRY_RUN_SCHEDULE.some(entry =>
+        String(entry && entry.code || "").trim().toUpperCase() === normalizedCode
+      );
     }
 
     function getDryRunElectiveCodes() {
