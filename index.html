@@ -1989,6 +1989,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       for (let i = 0; i < catalog.length; i++) {
         if (catalog[i].prereqs.includes(code)) res.push(catalog[i].code);
       }
+      // Include every elective in the pool, even ones not picked in the planner.
+      getAllElectivePoolCourses().forEach(c => {
+        if ((c.prereqs || []).includes(code) && !res.includes(c.code)) res.push(c.code);
+      });
       if (code === "MEES281" && !res.includes("MEES381")) res.push("MEES381");
       return res;
     }
