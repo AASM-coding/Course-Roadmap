@@ -3381,10 +3381,12 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const e2Grid = document.getElementById("e2Grid");
       const e3Grid = document.getElementById("e3Grid");
 
+      // A group counts as complete only when enough of its electives are PASSED.
+      const passedIn = key => electivePoolList(key).filter(c => isPassed(c.code)).length;
       const groupComplete = {
-        E1: !!state.selectedElectives.E1,
-        E2: state.selectedElectives.E2.length >= 5,
-        E3: state.selectedElectives.E3.length >= 2
+        E1: passedIn("E1") >= electiveGroupLimit("E1"),
+        E2: passedIn("E2") >= electiveGroupLimit("E2"),
+        E3: passedIn("E3") >= electiveGroupLimit("E3")
       };
       const groupPool = {
         E1: ELECTIVES_E1_POOL,
@@ -3393,9 +3395,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       };
       const visiblePool = group => {
         if (groupComplete[group] && !electiveExpandedGroups[group]) {
-          const selected = group === "E1"
-            ? [state.selectedElectives.E1]
-            : state.selectedElectives[group];
+          const selected = electivePoolList(group).filter(c => isPassed(c.code)).map(c => c.code);
           return groupPool[group].filter(course => selected.includes(course.code));
         }
         return filterElectivePool(groupPool[group]);
