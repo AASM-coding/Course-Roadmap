@@ -1374,7 +1374,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           <div id="willingTotalLabel" style="font-size:12px; color: var(--muted);">0 / 18 CH selected</div>
         </div>
         <div class="willing-cap-bar"><div class="willing-cap-fill" id="willingCapFill" style="width:0%;"></div></div>
-        <div style="display:flex; gap:12px; align-items:flex-end; margin-top:12px; flex-wrap:wrap;"><label class="elective-filter-field" style="flex:0 1 260px;"><span>Show</span><select id="willingAvailabilityFilter" class="control"><option value="all">All eligible courses</option><option value="available">Available next term</option><option value="unavailable">Not available next term</option><option value="selected">Selected only</option></select></label></div>
+        <div class="drawer-note" style="margin-top:12px;">Only eligible courses offered next term appear in this list.</div>
         <div class="willing-panel" id="willingList" style="margin-top:12px;"></div>
       </div>
       <div class="modal-footer">
@@ -4801,33 +4801,45 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const cap = state.willingTermCap;
       document.getElementById("willingCapInput").value = cap;
 
-      const courses = getEligibleUnplannedCourses();
-      const filterMode = document.getElementById("willingAvailabilityFilter")?.value || "all";
-      const shown = courses.filter(c => {
-        if (filterMode === "available") return isElectiveListedInDryRun(c.code);
-        if (filterMode === "unavailable") return !isElectiveListedInDryRun(c.code);
-        if (filterMode === "selected") return state.willingList.includes(c.code);
-        return true;
-      });
+      // Only courses offered next term (present in the Dry Run timetable).
+      const courses = getEligibleUnplannedCourses().filter(c => isElectiveListedInDryRun(c.code));
+      const coreCourses = courses.filter(c => !c.group);
+      const electiveCourses = courses.filter(c => !!c.group);
       const listEl = document.getElementById("willingList");
+
       let totalCH = state.willingList.reduce((sum, code) => {
-        const c = courses.find(x => x.code === code) || getWillingCourseMap()[code];
+        const c = getWillingCourseMap()[code];
         return sum + (c ? Number(c.ch) : 0);
       }, 0);
 
-      listEl.innerHTML = shown.map(c => {
+      const rowHtml = c => {
         const sel = state.willingList.includes(c.code);
-        const reqStr = c.reqDesc || (c.minCredits ? `${c.minCredits} Credits + AA Approval` : (c.prereqs.length ? c.prereqs.join(', ') : 'None'));
-        return `
-          <label class="willing-item ${sel ? 'selected' : ''}">
-            <input type="checkbox" class="willing-cb" value="${c.code}" data-ch="${c.ch}" ${sel ? 'checked' : ''}>
-            <div style="flex:1;">
-              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><div class="elective-code">${c.code} · ${c.ch} CH</div><span style="font-size:11px; font-weight:700; white-space:nowrap; color:${isElectiveListedInDryRun(c.code) ? '#34c759' : '#ff9500'};">${isElectiveListedInDryRun(c.code) ? 'Available next term' : 'Not available next term'}</span></div>
-              <div class="elective-name">${c.title}</div>
-              <div class="elective-prereqs" style="font-size:7.5px; color:var(--muted);">Requirements: ${reqStr}</div>
-            </div>
-          </label>`;
-      }).join('') || '<span class="drawer-note">No eligible courses right now — mark more prerequisites as passed first.</span>';
+        const unlocks = getDirectDependents(c.code);
+        return `<tr class="${sel ? 'selected' : ''}" style="${sel ? 'background:var(--accent-soft);' : ''}">
+          <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator);"><input type="checkbox" class="willing-cb" value="${c.code}" data-ch="${c.ch}" ${sel ? 'checked' : ''}></td>
+          <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); font-weight:600; white-space:nowrap;">${c.code}</td>
+          <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator);">${c.title}</td>
+          <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); text-align:center;">${c.ch}</td>
+          <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); color:var(--muted); font-size:12px;">${unlocks.length ? unlocks.join(', ') : 'None'}</td>
+        </tr>`;
+      };
+
+      const tableHtml = (title, list) => `
+        <div class="filter-label" style="margin:14px 0 6px;">${title} (${list.length})</div>
+        <div style="background:var(--surface); border-radius:12px; overflow:hidden;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead><tr style="background:var(--surface-2); color:var(--muted); font-size:12px; text-align:left;">
+              <th style="padding:8px 10px; width:32px;"></th>
+              <th style="padding:8px 10px;">Code</th>
+              <th style="padding:8px 10px;">Title</th>
+              <th style="padding:8px 10px; text-align:center;">CH</th>
+              <th style="padding:8px 10px;">Unlocks Downstream</th>
+            </tr></thead>
+            <tbody>${list.length ? list.map(rowHtml).join('') : `<tr><td colspan="5" style="padding:10px; color:var(--muted);">No courses available next term in this group.</td></tr>`}</tbody>
+          </table>
+        </div>`;
+
+      listEl.innerHTML = tableHtml("Core courses", coreCourses) + tableHtml("Electives", electiveCourses);
 
       document.getElementById("willingTotalLabel").textContent = `${totalCH} / ${cap} CH selected`;
       const fill = document.getElementById("willingCapFill");
@@ -4977,7 +4989,6 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         renderWillingList();
       });
       document.getElementById("printWillingBtn").addEventListener("click", printWillingTermList);
-      document.getElementById("willingAvailabilityFilter").addEventListener("change", renderWillingList);
       document.getElementById("clearWillingBtn").addEventListener("click", () => {
         state.willingList = [];
         renderWillingList();
