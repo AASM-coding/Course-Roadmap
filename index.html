@@ -1909,11 +1909,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return { gpa: stats.cgpa, gradedCredits: stats.totalGradedCH };
     }
 
-    function getRegistrationLimitForTerm(termIndex) {
-      const stats = getTermStatsUpToTerm(termIndex);
-      const gpa = stats.totalGradedCH > 0 ? stats.cgpa : getGpaData().gpa;
-      const gradedCh = stats.totalGradedCH > 0 ? stats.totalGradedCH : getGpaData().gradedCredits;
-
+    // Base cGPA-based limit. Uses the cGPA of the term BEFORE termIndex
+    // (the current term's own grades are not counted).
+    function getBaseRegistrationLimit(termIndex) {
       const termDefs = getTermDefinitionList();
       const tId = termDefs[termIndex] ? termDefs[termIndex].id : "";
       const catalog = getFullActiveCatalog();
@@ -1921,6 +1919,12 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const hasIT1 = termCourses.some(c => c.code === "MEES281");
       const hasIT2 = termCourses.some(c => c.code === "MEES381");
       const isSummer = tId.endsWith("U");
+
+      const prior = termIndex > 0
+        ? getTermStatsUpToTerm(termIndex - 1)
+        : { cgpa: 0, totalGradedCH: 0 };
+      const gpa = prior.cgpa;
+      const gradedCh = prior.totalGradedCH;
 
       let baseLimit = 21;
       let desc = "Default Standing (Max 21 CH)";
@@ -1944,7 +1948,36 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         }
       }
 
-      return { maxCh: baseLimit, maxCourses: 99, desc };
+      return { maxCh: baseLimit, desc };
+    }
+
+    // Final-year regular terms may exceed the base limit by 2 CH in total
+    // across the year (1 + 1, or 2 in one term).
+    function getRegistrationLimitForTerm(termIndex) {
+      const base = getBaseRegistrationLimit(termIndex);
+      const termDefs = getTermDefinitionList();
+      const def = termDefs[termIndex];
+
+      if (!def || def.isSummer || def.year !== Number(state.totalYears)) {
+        return { maxCh: base.maxCh, maxCourses: 99, desc: base.desc };
+      }
+
+      const catalog = getFullActiveCatalog();
+      let extraUsed = 0;
+      termDefs.forEach((t, i) => {
+        if (i === termIndex || t.isSummer || t.year !== def.year) return;
+        const ch = catalog
+          .filter(c => c.term === t.id)
+          .reduce((sum, c) => sum + (Number(c.ch) || 0), 0);
+        extraUsed += Math.max(0, ch - getBaseRegistrationLimit(i).maxCh);
+      });
+
+      const extraAllowed = Math.max(0, 2 - extraUsed);
+      const desc = extraAllowed > 0
+        ? base.desc + ` + up to ${extraAllowed} extra CH (final year)`
+        : base.desc + " (final-year extra already used)";
+
+      return { maxCh: base.maxCh + extraAllowed, maxCourses: 99, desc };
     }
 
     function isEligible(course) {
