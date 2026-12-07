@@ -1214,6 +1214,7 @@
           • Pass/fail courses: <code>MEES280: P, MEES281: P</code> (P or F only)<br>
           • Plain list of passed codes: <code>MTHS002, PHYS001, GENS001</code>
         </p>
+        <p class="modal-subtitle" style="margin-bottom:10px;">Start year and duration are set automatically from the terms you paste.</p>
         <textarea id="gradePasteArea" rows="8" placeholder="Fall-2026
 CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         <div id="importPreview" class="import-preview" hidden></div>
@@ -1665,8 +1666,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return list;
     }
 
-    function transcriptTermId(season, year) {
-      const startYear = Number(state.startYear) || 2024;
+    function transcriptTermId(season, year, startYearOverride) {
+      const startYear = Number(startYearOverride ?? state.startYear) || 2024;
       const s = String(season).toLowerCase();
       const y = s === "fall" ? year - startYear + 1 : year - startYear;
       if (y < 1) return null;
@@ -1676,7 +1677,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     function getTermIndex(termId) {
       const defs = getTermDefinitionList();
       const found = defs.find(t => t.id === termId);
-      return found ? found.index : 0;
+      return found ? found.index : null;
     }
 
     // After a transcript import, move every planned (not yet taken) course that
@@ -2084,6 +2085,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
     function validateTermMove(code, targetTerm) {
       const targetIndex = getTermIndex(targetTerm);
+      if (targetIndex === null) return { valid: false, reason: `${targetTerm} is not in your plan.` };
       const catalog = getFullActiveCatalog();
       const currentCourse = catalog.find(c => c.code === code);
       if (!currentCourse) return { valid: true };
@@ -2094,7 +2096,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           const prereqObj = catalog.find(c => c.code === prereqCode);
           if (prereqObj) {
             const prereqIndex = getTermIndex(prereqObj.term);
-            if (targetIndex <= prereqIndex && !IT1_PREREQS.includes(prereqCode) && !IT2_PREREQS.includes(prereqCode)) {
+            if (prereqIndex !== null && targetIndex <= prereqIndex && !IT1_PREREQS.includes(prereqCode) && !IT2_PREREQS.includes(prereqCode)) {
               return {
                 valid: false,
                 reason: `Prerequisite Violation: ${code} requires ${prereqCode} (placed in ${prereqObj.term}). You must register ${code} in a subsequent semester!`
@@ -2110,7 +2112,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const downObj = catalog.find(c => c.code === downCode);
         if (downObj) {
           const downIndex = getTermIndex(downObj.term);
-          if (targetIndex >= downIndex && !isPassed(code)) {
+          if (downIndex !== null && targetIndex >= downIndex && !isPassed(code)) {
             return {
               valid: false,
               reason: `Dependency Violation: ${downCode} in ${downObj.term} depends on ${code}. You cannot move ${code} to or past ${downObj.term}!`
@@ -3714,6 +3716,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       });
 
       document.getElementById("quickPasteBtn").addEventListener("click", () => {
+        pendingImportSettings = null;
+        pendingTranscriptEntries = null;
+        document.getElementById("confirmImportBtn").hidden = true;
+        document.getElementById("importPreview").hidden = true;
         document.getElementById("pasteModal").classList.add("open");
       });
 
@@ -3723,18 +3729,43 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
       const TRANSCRIPT_PATTERN = /(?:\b(Fall|Spring|Summer)\s*-?\s*(\d{4}))|([A-Z]{4}\d{3})(?:\s*[:=]\s*([A-FP][+-]?|UNKNOWN)(?![A-Za-z]))?/gi;
       let pendingTranscriptEntries = null;
+      let pendingImportSettings = null;
 
       function termLabel(id) {
         const t = getTermDefinitionList().find(x => x.id === id);
         return t ? t.title : (id || "");
       }
 
-      function parseTranscriptText(rawText) {
+      // Works out the plan's start year and duration from the term headers in the paste.
+      // Fall YYYY starts a plan year; Spring/Summer YYYY belongs to the plan year that began the year before.
+      function detectTranscriptSettings(rawText) {
+        const headers = [];
+        for (const m of rawText.matchAll(TRANSCRIPT_PATTERN)) {
+          if (m[1]) headers.push({ season: m[1].toLowerCase(), year: Number(m[2]) });
+        }
+        if (!headers.length) return null;
+        const startYear = Math.min(...headers.map(h => h.season === "fall" ? h.year : h.year - 1));
+        const termNo = h => h.season === "fall" ? h.year - startYear + 1 : h.year - startYear;
+        const planYears = Math.max(...headers.map(termNo));
+        return { startYear, totalYears: Math.min(10, Math.max(4, planYears)) };
+      }
+
+      function parseTranscriptText(rawText, startYear, totalYears) {
         const entries = [];
         let currentTerm = null;
+        let currentTermError = "";
         for (const match of rawText.matchAll(TRANSCRIPT_PATTERN)) {
           if (match[1]) {
-            currentTerm = transcriptTermId(match[1], Number(match[2]));
+            const season = match[1][0].toUpperCase() + match[1].slice(1).toLowerCase();
+            const year = Number(match[2]);
+            currentTerm = transcriptTermId(match[1], year, startYear);
+            currentTermError = "";
+            if (!currentTerm) {
+              currentTermError = `${season} ${year} is before the start year ${startYear}`;
+            } else {
+              const termNo = Number(currentTerm.match(/^Y(\d+)/)[1]);
+              if (termNo > totalYears) currentTermError = `${season} ${year} is beyond the ${totalYears}-year duration`;
+            }
             continue;
           }
           const code = match[3].toUpperCase();
@@ -3747,22 +3778,24 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             if (courseObj && courseObj.isNonGpa) grade = rawGrade === "F" ? "F" : "P";
             else grade = STANDARD_GRADE_OPTIONS.includes(rawGrade) ? rawGrade : "P";
           }
-          entries.push({ code, term: currentTerm, grade, inProgress, isElective: !!electiveObj, exists: !!courseObj });
+          entries.push({ code, term: currentTerm, termError: currentTermError, grade, inProgress, isElective: !!electiveObj, exists: !!courseObj });
         }
         return entries;
       }
 
-      function renderImportPreview(entries) {
+      function renderImportPreview(entries, settings) {
         const box = document.getElementById("importPreview");
+        const planNote = `<p class="drawer-note" style="margin-bottom:8px;">Plan starts in ${settings.startYear} with ${settings.totalYears} years (${settings.totalYears * 3} terms).${settings.note ? " " + settings.note : ""}</p>`;
         const rows = entries.map(e => {
           let status;
           if (!e.exists) status = '<span class="import-warn">Not in planner, skipped</span>';
+          else if (e.termError) status = `<span class="import-warn">${e.termError}. Adjust Start year or Duration.</span>`;
           else if (e.inProgress) status = "In progress, no grade";
           else status = "Grade";
           if (e.exists && e.isElective) status += " · elective auto-selected";
           return `<tr><td>${e.code}</td><td>${e.term ? termLabel(e.term) : "—"}</td><td>${e.inProgress ? "—" : e.grade}</td><td>${status}</td></tr>`;
         }).join("");
-        box.innerHTML = `<table><thead><tr><th>Course</th><th>Term</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+        box.innerHTML = `${planNote}<table><thead><tr><th>Course</th><th>Term</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
         box.hidden = false;
       }
 
@@ -3811,7 +3844,21 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.getElementById("applyPastedGradesBtn").addEventListener("click", () => {
         const rawText = document.getElementById("gradePasteArea").value;
         if (!rawText.trim()) return;
-        const entries = parseTranscriptText(rawText);
+        const currentStart = Number(state.startYear) || 2024;
+        const currentYears = Number(state.totalYears) || 4;
+        const hasSavedPlan = Object.keys(state.courseTerms || {}).length > 0 || Object.keys(state.grades || {}).length > 0;
+        const detected = detectTranscriptSettings(rawText);
+        const settings = { startYear: currentStart, totalYears: currentYears, note: "" };
+        if (detected) {
+          if (!hasSavedPlan) {
+            settings.startYear = detected.startYear;
+          } else if (detected.startYear !== currentStart) {
+            settings.note = `Your plan starts in ${currentStart} and already has data, so the start year was kept (the paste suggests ${detected.startYear}).`;
+          }
+          settings.totalYears = Math.max(currentYears, detected.totalYears);
+        }
+        pendingImportSettings = settings;
+        const entries = parseTranscriptText(rawText, settings.startYear, settings.totalYears);
         if (!entries.length) {
           pendingTranscriptEntries = null;
           document.getElementById("confirmImportBtn").hidden = true;
@@ -3819,7 +3866,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           return;
         }
         pendingTranscriptEntries = entries;
-        renderImportPreview(entries);
+        renderImportPreview(entries, settings);
         document.getElementById("confirmImportBtn").hidden = false;
       });
 
@@ -3830,10 +3877,20 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       });
 
       document.getElementById("confirmImportBtn").addEventListener("click", () => {
-        if (!pendingTranscriptEntries) return;
+        if (!pendingTranscriptEntries || !pendingImportSettings) return;
+        if (pendingTranscriptEntries.some(e => e.exists && e.termError)) {
+          showToast("Some terms fall outside the start year or duration. Adjust those settings and review again.");
+          return;
+        }
         try { localStorage.setItem(undoKey(), JSON.stringify(buildAccountSnapshot())); } catch (e) {}
+        const { startYear, totalYears } = pendingImportSettings;
+        setStartYear(startYear);
+        state.totalYears = totalYears;
+        document.getElementById("startYearInput").value = startYear;
+        document.getElementById("yearsFilter").value = totalYears;
         const result = applyTranscriptEntries(pendingTranscriptEntries);
         pendingTranscriptEntries = null;
+        pendingImportSettings = null;
         document.getElementById("confirmImportBtn").hidden = true;
         document.getElementById("importPreview").hidden = true;
         document.getElementById("gradePasteArea").value = "";
