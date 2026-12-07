@@ -1042,6 +1042,9 @@
           <button class="action-button" id="quickPasteBtn" type="button">
             <span class="icon" data-lucide="clipboard-list"></span>Import grades
           </button>
+          <button class="action-button" id="finalExamsBtn" type="button">
+            <span class="icon" data-lucide="calendar-days"></span>Final exams
+          </button>
           <button class="action-button" id="electivesBtn" type="button">
             <span class="icon" data-lucide="list-checks"></span>Electives (E1 · E2 · E3)
           </button>
@@ -1195,6 +1198,22 @@
       </header>
       <div class="graduation-content" id="graduationContent"></div>
     </section>
+  </div>
+
+  <!-- FINAL EXAMS -->
+  <div class="modal-backdrop" id="finalExamModal">
+    <div class="modal" style="max-width: 760px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Final exams</div>
+          <div class="modal-subtitle">Fall 2026 schedule for your current term courses</div>
+        </div>
+        <button class="drawer-close" id="closeFinalExamModal" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body">
+        <div id="finalExamList"></div>
+      </div>
+    </div>
   </div>
 
   <!-- IMPORT GRADES -->
@@ -3723,6 +3742,16 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         document.getElementById("pasteModal").classList.add("open");
       });
 
+      document.getElementById("finalExamsBtn").addEventListener("click", () => {
+        renderFinalExams();
+        document.getElementById("finalExamModal").classList.add("open");
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("closeFinalExamModal").addEventListener("click", () => {
+        document.getElementById("finalExamModal").classList.remove("open");
+      });
+
       document.getElementById("closePasteModal").addEventListener("click", () => {
         document.getElementById("pasteModal").classList.remove("open");
       });
@@ -4852,6 +4881,311 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     function getEligibleUnplannedCourses() {
       const blocked = blockedElectiveCodes();
       return getWillingPool().filter(c => isEligible(c) && !blocked.has(c.code));
+    }
+
+const FINAL_EXAM_ROWS = [
+  ["AERS311", 1, "8:30", "10:30", "40310"],
+  ["AERS435", 1, "8:30", "10:30", "40311"],
+  ["AERS416", 2, "8:30", "10:30", "40310"],
+  ["AERS339", 3, "8:30", "10:30", "40310"],
+  ["AERS338", 4, "8:30", "10:30", "40310"],
+  ["AERS322", 5, "8:30", "10:30", "LAB AEM"],
+  ["AERS349", 5, "8:30", "10:30", "40310"],
+  ["AERS312", 6, "8:30", "10:30", "LAB AET-1"],
+  ["AERS321", 6, "8:30", "10:30", "40311"],
+  ["AERS313", 7, "8:30", "10:30", "40310"],
+  ["AERS412", 7, "8:30", "10:30", "LAB AEM"],
+  ["AERS414", 8, "8:30", "10:30", "40310"],
+  ["AERS442", 8, "8:30", "10:30", "40311"],
+  ["AERS212", 9, "8:30", "10:30", "40310"],
+  ["MTHS203", 10, "8:30", "10:30", "40310"],
+  ["AERS436", 11, "8:30", "10:30", "40310"],
+  ["AERS211", 12, "8:30", "10:30", "40310"],
+  ["AERS445", 12, "8:30", "10:30", "40311"],
+  ["AERS314", 13, "8:30", "10:30", "40310"],
+  ["AERS422", 13, "8:30", "10:30", "40311"],
+  ["AERS213", 14, "8:30", "10:30", "40310"],
+  ["ARCS101", 1, "8:30", "10:30", "20307A"],
+  ["ARCS230", 2, "8:30", "10:30", "20307A"],
+  ["ARCS108", 3, "8:30", "10:30", "20307A"],
+  ["ARCS302", 4, "8:30", "11:30", "20307A"],
+  ["ARCS403", 4, "8:30", "10:30", "20307B"],
+  ["ARCS440", 6, "8:30", "10:30", "20307A"],
+  ["STRS111", 6, "8:30", "10:30", "20307B"],
+  ["ARCS109", 7, "8:30", "10:30", "20307A"],
+  ["STRS311", 8, "8:30", "10:30", "20307A"],
+  ["CVES402", 8, "8:30", "10:30", "20307A"],
+  ["ARCS331", 9, "8:30", "10:30", "LAB AET-1 / LAB AET-2"],
+  ["ARCS205", 10, "8:30", "10:30", "20407A"],
+  ["ARCS380", 11, "8:30", "10:30", "20307A"],
+  ["SBES153", 1, "8:30", "10:30", "20407A"],
+  ["SBES152", 2, "8:30", "10:30", "20407A"],
+  ["SBES376", 2, "8:30", "10:30", "20407B"],
+  ["SBES270", 3, "8:30", "10:30", "20407A"],
+  ["SBES251", 4, "8:30", "10:30", "20407A"],
+  ["SBES369", 5, "8:30", "10:30", "20407A"],
+  ["SBES170", 6, "8:30", "10:30", "20407A"],
+  ["ELCS103", 7, "8:30", "10:30", "20407A"],
+  ["ELCS123", 7, "8:30", "10:30", "20108"],
+  ["SBES375", 7, "8:30", "10:30", "20103"],
+  ["SBES379", 7, "8:30", "10:30", "20407B"],
+  ["SBES252", 8, "8:30", "10:30", "20407A"],
+  ["SBES151", 10, "8:30", "10:30", "1125"],
+  ["SBES426", 10, "8:30", "10:30", "20508"],
+  ["SBES150", 11, "8:30", "10:30", "20407A"],
+  ["SBES250", 11, "8:30", "10:30", "20407B"],
+  ["SBES130", 12, "8:30", "10:30", "20307B"],
+  ["SBES361", 12, "8:30", "10:30", "20307A"],
+  ["SBES456", 12, "8:30", "10:30", "20108"],
+  ["SBES131", 13, "8:30", "10:30", "20407A"],
+  ["SBES435", 13, "8:30", "10:30", "20407B"],
+  ["SBES261", 14, "8:30", "10:30", "20407A"],
+  ["CMPS402", 1, "8:30", "10:30", "3102"],
+  ["EECS102", 1, "8:30", "10:30", "Building 4"],
+  ["EECS405", 1, "8:30", "10:30", "3101"],
+  ["CMPS345", 2, "8:30", "10:30", "3701"],
+  ["EECS100", 2, "8:30", "10:30", "3001"],
+  ["EECS203", 3, "8:30", "10:30", "3103"],
+  ["EECS306", 3, "8:30", "10:30", "Building 4"],
+  ["EECS316", 3, "8:30", "10:30", "3102"],
+  ["CMPS403", 4, "8:30", "10:30", "3701"],
+  ["EECS406", 4, "8:30", "10:30", "20508"],
+  ["CMPS202", 5, "8:30", "10:30", "3001 / 3002"],
+  ["CMPS450", 5, "8:30", "10:30", "3701"],
+  ["EECS466", 5, "8:30", "10:30", "3101"],
+  ["CMPS302", 6, "8:30", "10:30", "3001"],
+  ["CMPS346", 6, "8:30", "10:30", "3701"],
+  ["EECS205", 6, "8:30", "10:30", "3002"],
+  ["CMPS211", 7, "8:30", "10:30", "3701"],
+  ["CMPS425", 7, "8:30", "10:30", "3103"],
+  ["CMPS102", 8, "8:30", "10:30", "3001 / 3002"],
+  ["CMPS103", 8, "8:30", "10:30", "Building 4"],
+  ["CMPS301", 8, "8:30", "10:30", "ميكانيكا ب"],
+  ["CMPS101", 9, "8:30", "10:30", "3002"],
+  ["CMPS458", 9, "8:30", "10:30", "3701"],
+  ["EECS304", 9, "8:30", "10:30", "3001"],
+  ["EECS101", 10, "8:30", "10:30", "20501+20502"],
+  ["EECS201", 10, "8:30", "10:30", "3002"],
+  ["PHYS102", 10, "8:30", "10:30", "3001"],
+  ["CMPS454", 11, "8:30", "10:30", "3001"],
+  ["EPES125", 11, "8:30", "10:30", "3101"],
+  ["CMPS201", 12, "8:30", "10:30", "3001"],
+  ["CMPS405", 12, "8:30", "10:30", "3701"],
+  ["CMPS446", 13, "8:30", "10:30", "3701"],
+  ["EECS436", 13, "8:30", "10:30", "3101"],
+  ["EECS112", 13, "8:30", "10:30", "3001"],
+  ["CMPS303", 14, "8:30", "10:30", "3701"],
+  ["CMPS452", 14, "8:30", "10:30", "20102"],
+  ["CMPS457", 14, "8:30", "10:30", "3001"],
+  ["MTHS004", 14, "8:30", "10:30", "3002"],
+  ["PBWS402", 1, "8:30", "10:30", "20106"],
+  ["STRS202", 1, "8:30", "10:30", "20101"],
+  ["STRS204", 1, "8:30", "10:30", "20101"],
+  ["GENS341", 2, "8:30", "10:30", "20106"],
+  ["IHDS402", 3, "8:30", "10:30", "20106"],
+  ["STRS321", 3, "8:30", "10:30", "20106"],
+  ["STRS452", 4, "8:30", "10:30", "20106"],
+  ["MTHS300", 5, "8:30", "10:30", "20106"],
+  ["STRS205", 5, "8:30", "10:30", "20101"],
+  ["IHDS404", 6, "8:30", "10:30", "20101"],
+  ["ARCS216", 7, "8:30", "10:30", "20101"],
+  ["IHDS419", 7, "8:30", "10:30", "20106"],
+  ["STRS408", 7, "8:30", "10:30", "20106"],
+  ["STRS426", 8, "8:30", "10:30", "20106"],
+  ["STRS444", 8, "8:30", "10:30", "20106"],
+  ["IHDS204", 9, "8:30", "11:30", "20503"],
+  ["STRS302", 9, "8:30", "10:30", "20106"],
+  ["STRS304", 9, "8:30", "10:30", "20106"],
+  ["EMCS201", 10, "8:30", "10:30", "20101"],
+  ["IHDS302", 10, "8:30", "10:30", "20106"],
+  ["IHDS407", 10, "8:30", "10:30", "20102"],
+  ["STRS301", 10, "8:30", "10:30", "20103"],
+  ["STRS461", 10, "8:30", "10:30", "20103"],
+  ["IHDS415", 11, "8:30", "10:30", "20101"],
+  ["STRS324", 11, "8:30", "10:30", "20106"],
+  ["STRS441", 11, "8:30", "10:30", "20106"],
+  ["PBWS303", 12, "8:30", "10:30", "20101"],
+  ["STRS203", 12, "8:30", "10:30", "20106"],
+  ["STRS428", 12, "8:30", "10:30", "20106"],
+  ["IHDS403", 13, "8:30", "10:30", "20101"],
+  ["STRS425", 13, "8:30", "10:30", "20106"],
+  ["EPES200", 1, "8:30", "10:30", "33129"],
+  ["EPES307", 1, "8:30", "10:30", "33101"],
+  ["EPES427", 1, "8:30", "10:30", "3103"],
+  ["EPES311", 2, "8:30", "10:30", "33129"],
+  ["EPES414", 2, "8:30", "10:30", "33101"],
+  ["CMPS118", 5, "8:30", "10:30", "3103"],
+  ["EPES308", 5, "8:30", "10:30", "33129"],
+  ["EPES404", 5, "8:30", "10:30", "33101"],
+  ["EPES302", 6, "8:30", "10:30", "33129"],
+  ["EPES402", 6, "8:30", "10:30", "33101"],
+  ["EPES423", 7, "8:30", "10:30", "33101"],
+  ["EPES403", 8, "8:30", "10:30", "33101"],
+  ["EPES416", 8, "8:30", "10:30", "33129"],
+  ["CVES125", 9, "8:30", "10:30", "33101"],
+  ["EECS202", 10, "8:30", "10:30", "33101"],
+  ["EPES406", 10, "8:30", "10:30", "33129"],
+  ["EPES425", 10, "8:30", "10:30", "20307B"],
+  ["EPES203", 11, "8:30", "10:30", "33129"],
+  ["EPES204", 11, "8:30", "10:30", "33101"],
+  ["EPES301", 11, "8:30", "10:30", "20508"],
+  ["EPES435", 11, "8:30", "10:30", "20509"],
+  ["EPES306", 12, "8:30", "10:30", "20502"],
+  ["EPES421", 12, "8:30", "10:30", "20509"],
+  ["INTS125", 12, "8:30", "10:30", "33101"],
+  ["MEPS219", 12, "8:30", "10:30", "33129"],
+  ["EPES304", 13, "8:30", "10:30", "33101"],
+  ["EPES405", 14, "8:30", "10:30", "20501+20502"],
+  ["EPES450", 1, "8:30", "10:30", "20508"],
+  ["MDPS355", 2, "8:30", "10:30", "ميكانيكا ب"],
+  ["MDPS371", 3, "8:30", "10:30", "ميكانيكا ب"],
+  ["MDPS251", 4, "8:30", "10:30", "20101"],
+  ["MDPS399", 5, "8:30", "10:30", "ميكانيكا ب"],
+  ["MCNS326", 6, "8:30", "10:30", "ميكانيكا ب"],
+  ["MCNS202", 7, "8:30", "10:30", "3102"],
+  ["MEPS421", 8, "8:30", "10:30", "20101"],
+  ["MCNS101", 9, "8:30", "10:30", "20508"],
+  ["MDPS217", 10, "8:30", "11:30", "20407 A+B"],
+  ["EPES201", 11, "8:30", "10:30", "3002"],
+  ["MDPS132", 12, "8:30", "10:30", "20407A"],
+  ["MDPS352", 13, "8:30", "10:30", "ميكانيكا ب"],
+  ["EECS303", 14, "8:30", "10:30", "14100"],
+  ["MDPS261", 1, "8:30", "10:30", "ميكانيكا ب"],
+  ["MDPS479", 2, "8:30", "10:30", "20508"],
+  ["MEPS436", 3, "8:30", "10:30", "20508"],
+  ["MEPS496", 4, "8:30", "10:30", "ميكانيكا ب"],
+  ["MEPS203", 5, "8:30", "10:30", "14200"],
+  ["MCNS327", 6, "8:30", "10:30", "14200"],
+  ["MDPS372", 7, "8:30", "10:30", "3101"],
+  ["MDPS370", 9, "8:30", "10:30", "14200"],
+  ["MDPS482", 10, "8:30", "10:30", "ميكانيكا ب"],
+  ["EPES303", 11, "8:30", "10:30", "ميكانيكا ب"],
+  ["MDPS133", 12, "8:30", "10:30", "20508"],
+  ["MDPS457", 13, "8:30", "10:30", "14100"],
+  ["MDPS241", 14, "8:30", "10:30", "ميكانيكا ب"],
+  ["MEPS446", 3, "8:30", "10:30", "20508"],
+  ["MEPS444", 5, "8:30", "10:30", "14100"],
+  ["MDPS363", 6, "8:30", "10:30", "14100"],
+  ["MDPS473", 7, "8:30", "10:30", "ميكانيكا ب"],
+  ["MDPS423", 9, "8:30", "10:30", "ميكانيكا ب"],
+  ["MEPS201", 10, "8:30", "10:30", "14100"],
+  ["EPES305", 11, "8:30", "10:30", "3102"],
+  ["MDPS242", 12, "8:30", "10:30", "ميكانيكا ب"],
+  ["MEPS472", 13, "8:30", "10:30", "14200"],
+  ["MDPS381", 14, "8:30", "10:30", "20508"],
+  ["MDPS374", 6, "8:30", "11:30", "20501+20502"],
+  ["MDPS484", 7, "8:30", "10:30", "14300"],
+  ["MEPS420", 9, "8:30", "10:30", "14100"],
+  ["MEPS404", 10, "8:30", "10:30", "14200"],
+  ["MEPS412", 11, "8:30", "10:30", "14100"],
+  ["MDPS305", 12, "8:30", "10:30", "14100"],
+  ["MDPS390", 14, "8:30", "10:30", "14200"],
+  ["MEPS209", 7, "8:30", "10:30", "14300"],
+  ["MEPS413", 11, "8:30", "10:30", "20510 (1)"],
+  ["MEPS310", 12, "8:30", "10:30", "14100"],
+  ["MEPS407", 7, "8:30", "10:30", "14200"],
+  ["EPES451", 11, "8:30", "10:30", "3103"],
+  ["MEPS415", 12, "8:30", "10:30", "20407B"],
+  ["EPES453", 7, "8:30", "10:30", "14100"],
+  ["PES401", 1, "8:30", "10:30", "20510"],
+  ["CHES102", 3, "8:30", "10:30", "20510"],
+  ["CHES407", 3, "8:30", "10:30", "20510"],
+  ["CHES302", 4, "8:30", "10:30", "20510"],
+  ["CHES301", 6, "8:30", "10:30", "20510"],
+  ["CHES312", 6, "8:30", "10:30", "20510"],
+  ["INTS201", 6, "8:30", "10:30", "20510"],
+  ["CHES203", 8, "8:30", "10:30", "20510"],
+  ["CHES402", 8, "8:30", "10:30", "20510"],
+  ["CHES210", 10, "8:30", "10:30", "20510"],
+  ["MDPS301", 10, "8:30", "10:30", "20510"],
+  ["METS401", 10, "8:30", "10:30", "20504"],
+  ["CHES303", 11, "8:30", "10:30", "20510"],
+  ["CHES414", 11, "8:30", "10:30", "20504"],
+  ["CHES304", 14, "8:30", "10:30", "20510"],
+  ["CHES401", 14, "8:30", "10:30", "20504"],
+  ["MTHS002", 1, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["MTHS003", 2, "12:30", "2:30", "3001"],
+  ["EMCS001", 3, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["EMCS002", 4, "12:30", "2:30", "3001"],
+  ["CHES001", 5, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["GENS001", 6, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["PHYS001", 7, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["GENS002", 8, "12:30", "2:30", "20501+20502"],
+  ["GENS004", 9, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["INTS005", 10, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["PHYS002", 11, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["INTS001", 12, "12:30", "3:30", "Multiple rooms (see PDF)"],
+  ["GENS005", 13, "12:30", "2:30", "20501+20502"],
+  ["GENS009", 13, "12:30", "2:30", "20307 A+B"],
+  ["MTHS114", 1, "12:30", "2:30", "Building 4"],
+  ["MTHS102", 2, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["GENS120", 3, "12:30", "2:30", "Building 4"],
+  ["MTHS204", 4, "12:30", "2:30", "Building 4"],
+  ["MTHS005", 5, "12:30", "2:30", "20501+20502"],
+  ["MTHS104", 6, "12:30", "2:30", "Multiple rooms (see PDF)"],
+  ["GENS110", 7, "12:30", "2:30", "Building 4"],
+  ["GENS236", 7, "12:30", "2:30", "20407A"],
+  ["GENS237", 7, "12:30", "2:30", "20407B"],
+  ["GENS209", 8, "12:30", "2:30", "20508"],
+  ["GENS207", 14, "12:30", "2:30", "3001"],
+  ["GENS208", 14, "12:30", "2:30", "3002"]
+];
+
+    const FINAL_EXAM_DATES = {
+      1: "2026-12-26", 2: "2026-12-27", 3: "2026-12-28", 4: "2026-12-29", 5: "2026-12-30", 6: "2026-12-31",
+      7: "2027-01-02", 8: "2027-01-03", 9: "2027-01-04", 10: "2027-01-05", 11: "2027-01-09", 12: "2027-01-10",
+      13: "2027-01-11", 14: "2027-01-12"
+    };
+
+    // Fall 2026 term in the plan (the current term the exam schedule covers)
+    function getCurrentFallTermDef() {
+      const startYear = Number(state.startYear) || 2024;
+      return getTermDefinitionList().find(t => !t.isSummer && t.season === "Fall" && startYear + (t.year - 1) === 2026) || null;
+    }
+
+    function renderFinalExams() {
+      const el = document.getElementById("finalExamList");
+      const term = getCurrentFallTermDef();
+      if (!term) {
+        el.innerHTML = '<p class="drawer-note">Your plan has no Fall 2026 term, so there are no current-term courses to match.</p>';
+        return;
+      }
+      const examByCode = new Map(FINAL_EXAM_ROWS.map(r => [r[0], r]));
+      const courses = getFullActiveCatalog().filter(c => c.term === term.id);
+      const matched = [];
+      const missing = [];
+      courses.forEach(c => {
+        const row = examByCode.get(c.code);
+        if (row) matched.push({ course: c, row });
+        else missing.push(c.code);
+      });
+      matched.sort((a, b) => a.row[1] - b.row[1]);
+
+      const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      const body = matched.length
+        ? `<div style="background:var(--surface); border-radius:12px; overflow:hidden;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead><tr style="background:var(--surface-2); color:var(--muted); font-size:12px; text-align:left;">
+                <th style="padding:8px 10px;">Code</th>
+                <th style="padding:8px 10px;">Title</th>
+                <th style="padding:8px 10px;">Date</th>
+                <th style="padding:8px 10px;">Time</th>
+                <th style="padding:8px 10px;">Location</th>
+              </tr></thead>
+              <tbody>${matched.map(({ course, row }) => `<tr>
+                <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); font-weight:600; white-space:nowrap;">${escapePdfHtml(course.code)}</td>
+                <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator);">${escapePdfHtml(course.title)}</td>
+                <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); white-space:nowrap;">${fmtDate(FINAL_EXAM_DATES[row[1]])}</td>
+                <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator); white-space:nowrap;">${row[2]} – ${row[3]}</td>
+                <td style="padding:8px 10px; border-bottom:0.5px solid var(--separator);">${escapePdfHtml(row[4])}</td>
+              </tr>`).join("")}</tbody>
+            </table>
+          </div>`
+        : '<p class="drawer-note">None of your current-term courses appear in the Fall 2026 exam schedule.</p>';
+      const missingNote = missing.length
+        ? `<p class="drawer-note" style="margin-top:10px;">No exam listed for: ${missing.map(escapePdfHtml).join(", ")}</p>`
+        : "";
+      el.innerHTML = `<p class="drawer-note" style="margin-bottom:10px;">${matched.length} of ${courses.length} current-term courses have exams. Source: Fall Semester 2026 final exam schedule.</p>` + body + missingNote;
     }
 
     function renderWillingList() {
