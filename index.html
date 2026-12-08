@@ -6126,7 +6126,7 @@ const FINAL_EXAM_ROWS = [
           `</div>`;
       } else {
         html += `<div style="margin-top:7px" class="dry-run-summary">` +
-          (selectedEntries.length ? [...new Set(selectedEntries.map(e => e.name || e.code))].map(n => `<span class="dry-run-course-tag"><strong>${escapePdfHtml(n)}</strong></span>`).join('') : '<span class="dry-run-course-tag">No blocks submitted.</span>') +
+          (selectedEntries.length ? [...new Map(selectedEntries.map(e => [e.code, e])).values()].map(e => `<span class="dry-run-course-tag"><strong>${escapePdfHtml(e.code)}</strong> ${escapePdfHtml(e.name || "")}</span>`).join('') : '<span class="dry-run-course-tag">No blocks submitted.</span>') +
           `</div>`;
       }
 
