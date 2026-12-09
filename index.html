@@ -1086,6 +1086,9 @@
             <button class="more-item" id="willingBtn" type="button" role="menuitem">
               <span class="icon" data-lucide="list-plus"></span>My term list
             </button>
+            <button class="more-item" id="criticalBtn" type="button" role="menuitem">
+              <span class="icon" data-lucide="flag"></span>Critical courses
+            </button>
             <div class="more-item" style="display:flex; gap:8px; align-items:center; cursor:default;">
               <span class="filter-label">Start year</span>
               <input id="startYearInput" class="control" type="number" min="2000" max="2100" step="1" style="width:88px;" value="2024">
@@ -1426,6 +1429,28 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         <button class="action-button" id="printWillingBtn" type="button"><span class="icon" data-lucide="printer"></span>Print / save PDF</button>
         <button class="action-button" id="clearWillingBtn" type="button">Clear list</button>
         <button class="action-button primary" id="saveWillingBtn" type="button"><span class="icon" data-lucide="check"></span>Save term list</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRITICAL COURSES -->
+  <div class="modal-backdrop" id="criticalModal">
+    <div class="modal" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Critical courses</div>
+          <div class="modal-subtitle">Courses that would delay graduation if you skipped them in the chosen term. Uses your passed courses, your chosen electives, and your credit caps.</div>
+        </div>
+        <button class="drawer-close" id="closeCriticalBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:12px; align-items:flex-end; margin-bottom:12px; flex-wrap:wrap;">
+          <div>
+            <span class="filter-label">Term</span>
+            <select id="critTermSelect" class="control"></select>
+          </div>
+        </div>
+        <div id="critResults"></div>
       </div>
     </div>
   </div>
@@ -6409,6 +6434,228 @@ const FINAL_EXAM_ROWS = [
       });
     }
 
+    // ===== CRITICAL COURSES FOR A CHOSEN TERM =====
+    let critSelectedTermIdx = null;
+
+    function critEsc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
+    }
+
+    function critPlannableCourses() {
+      return getFullActiveCatalog().filter(c => !(c.group === "E1" && !state.electivePlannerConfigured));
+    }
+
+    function critLastRegularIndex(defs) {
+      const regular = defs.filter(t => !t.isSummer);
+      return regular.length ? regular[regular.length - 1].index : 0;
+    }
+
+    function critSummerAllowed(code) {
+      return code.startsWith("MTHS") || code.startsWith("GENS") ||
+        ["CHES001", "EMCS001", "EMCS002", "INTS001", "INTS005", "PHYS001", "PHYS002", "MEES281", "MEES381"].includes(code);
+    }
+
+    // Default: the first Fall/Spring term after the latest term holding a passed course.
+    function critDefaultTermIndex(defs, catalog) {
+      let lastIdx = -1;
+      defs.forEach(t => {
+        if (catalog.some(c => c.term === t.id && isPassed(c.code))) lastIdx = Math.max(lastIdx, t.index);
+      });
+      const next = defs.find(t => !t.isSummer && t.index > lastIdx);
+      return next ? next.index : null;
+    }
+
+    // Longest chain of remaining courses that depend on each course (higher = more urgent).
+    function critDepths(codes, byCode) {
+      const set = new Set(codes);
+      const dependents = {};
+      codes.forEach(code => (byCode[code].prereqs || []).forEach(p => {
+        if (set.has(p)) (dependents[p] = dependents[p] || []).push(code);
+      }));
+      const depth = {};
+      const visit = (code, stack) => {
+        if (depth[code] !== undefined) return depth[code];
+        if (stack.has(code)) return 1;
+        stack.add(code);
+        let best = 0;
+        (dependents[code] || []).forEach(d => { best = Math.max(best, visit(d, stack)); });
+        stack.delete(code);
+        depth[code] = 1 + best;
+        return depth[code];
+      };
+      codes.forEach(code => visit(code, new Set()));
+      return depth;
+    }
+
+    // Greedy term-by-term schedule of the remaining courses, from fromIdx to the last regular term.
+    // excludeFirstTerm: courses that may not be taken in fromIdx (used to test whether a course is critical).
+    function critRun(ctx, fromIdx, excludeFirstTerm) {
+      const passed = new Set(ctx.passedInit);
+      const remaining = new Set(ctx.remainingInit);
+      let completedCH = ctx.completedCH0;
+      const plan = {};
+
+      for (let idx = fromIdx; idx <= ctx.lastIdx && remaining.size > 0; idx++) {
+        const def = ctx.defs[idx];
+        const cap = def.isSummer ? 6 : ctx.capFor(idx);
+        const maxCourses = def.isSummer ? 2 : 99;
+
+        const eligible = [...remaining]
+          .map(code => ctx.byCode[code])
+          .filter(c => {
+            if (idx === fromIdx && excludeFirstTerm && excludeFirstTerm.has(c.code)) return false;
+            if (def.isSummer && !critSummerAllowed(c.code)) return false;
+            if (c.minCredits && completedCH < c.minCredits) return false;
+            return (c.prereqs || []).every(p => passed.has(p));
+          })
+          .sort((a, b) => (ctx.depth[b.code] - ctx.depth[a.code]) || ((Number(a.ch) || 0) - (Number(b.ch) || 0)));
+
+        const chosen = [];
+        let ch = 0;
+        eligible.forEach(c => {
+          const w = Number(c.ch) || 0;
+          if (ch + w <= cap && chosen.length < maxCourses) { chosen.push(c.code); ch += w; }
+        });
+
+        chosen.forEach(code => { remaining.delete(code); passed.add(code); });
+        completedCH += ch;
+        plan[idx] = chosen;
+      }
+
+      return { ok: remaining.size === 0, plan, leftover: [...remaining] };
+    }
+
+    function critAnalyze(nextIdx) {
+      const defs = getTermDefinitionList();
+      const catalog = critPlannableCourses();
+      const byCode = {};
+      catalog.forEach(c => { byCode[c.code] = c; });
+      const passedInit = catalog.filter(c => isPassed(c.code)).map(c => c.code);
+      const remainingInit = catalog.filter(c => !isPassed(c.code)).map(c => c.code);
+      const passedSet = new Set(passedInit);
+      const lastIdx = critLastRegularIndex(defs);
+
+      const ctx = {
+        defs, byCode, passedInit, remainingInit, lastIdx,
+        completedCH0: passedInit.reduce((s, code) => s + (Number(byCode[code].ch) || 0), 0),
+        depth: critDepths(remainingInit, byCode),
+        capFor: idx => getRegistrationLimitForTerm(idx).maxCh
+      };
+
+      const base = critRun(ctx, nextIdx, null);
+      const taken = base.plan[nextIdx] || [];
+      const critical = [];
+      const flexible = [];
+
+      if (base.ok) {
+        taken.forEach(code => {
+          const test = critRun(ctx, nextIdx, new Set([code]));
+          if (!test.ok) {
+            critical.push(code);
+          } else {
+            const k = Object.keys(test.plan).find(i => test.plan[i].includes(code));
+            flexible.push({ code, moveTo: k !== undefined ? Number(k) : null });
+          }
+        });
+      }
+
+      const overCap = remainingInit.filter(code => {
+        if (taken.includes(code)) return false;
+        const c = byCode[code];
+        return (c.prereqs || []).every(p => passedSet.has(p)) &&
+          !(c.minCredits && ctx.completedCH0 < c.minCredits);
+      });
+
+      const notEligible = remainingInit
+        .filter(code => (byCode[code].prereqs || []).some(p => !passedSet.has(p)))
+        .map(code => ({ code, missing: byCode[code].prereqs.filter(p => !passedSet.has(p)) }));
+
+      const gates = remainingInit
+        .filter(code => byCode[code].minCredits)
+        .map(code => ({ code, need: byCode[code].minCredits }));
+
+      return {
+        ok: base.ok, critical, flexible, overCap, notEligible, gates,
+        leftover: base.leftover, byCode, defs, lastIdx,
+        completedCH: ctx.completedCH0,
+        capDesc: getRegistrationLimitForTerm(nextIdx).desc,
+        deadline: defs[lastIdx] ? defs[lastIdx].title : ""
+      };
+    }
+
+    function renderCritical() {
+      const defs = getTermDefinitionList();
+      const catalog = critPlannableCourses();
+      const lastIdx = critLastRegularIndex(defs);
+      const regular = defs.filter(t => !t.isSummer && t.index <= lastIdx);
+      if (critSelectedTermIdx === null || !regular.some(t => t.index === critSelectedTermIdx)) {
+        critSelectedTermIdx = critDefaultTermIndex(defs, catalog);
+      }
+
+      const select = document.getElementById("critTermSelect");
+      select.innerHTML = regular.map(t =>
+        `<option value="${t.index}"${t.index === critSelectedTermIdx ? " selected" : ""}>${critEsc(t.title)}</option>`
+      ).join("");
+
+      const out = document.getElementById("critResults");
+      if (critSelectedTermIdx === null) {
+        out.innerHTML = `<div class="drawer-note">No Fall or Spring term is left to plan.</div>`;
+        return;
+      }
+
+      const res = critAnalyze(critSelectedTermIdx);
+      const nameOf = code => `<b>${critEsc(code)}</b> <span style="color:var(--muted)">${critEsc(res.byCode[code].title)} · ${Number(res.byCode[code].ch) || 0} CH</span>`;
+      const card = (code, text) => `<div style="padding:9px 11px; border-radius:10px; background:var(--surface); margin-bottom:6px;"><div>${nameOf(code)}</div><div style="font-size:12.5px; color:var(--muted); margin-top:3px;">${text}</div></div>`;
+      const section = (heading, body) => body
+        ? `<div style="margin-top:14px;"><div style="font-size:11.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px;">${heading}</div>${body}</div>`
+        : "";
+      const termTitle = i => (res.defs[i] ? critEsc(res.defs[i].title) : "");
+
+      let html = `<div style="font-size:12.5px; color:var(--muted); line-height:1.5;">Term cap: ${critEsc(res.capDesc)}<br>Completed credits: ${res.completedCH} CH · Deadline: ${critEsc(res.deadline)}</div>`;
+
+      if (!res.ok) {
+        html += `<div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--surface);">Graduation by ${critEsc(res.deadline)} is not reachable with the remaining courses, even with the best plan. Check your prerequisites and electives.</div>`;
+        html += section("Still unplaced", res.leftover.map(code => card(code, "Cannot be scheduled before the deadline.")).join(""));
+      } else {
+        html += section("Critical · must take this term",
+          res.critical.map(code => card(code, `Skipping it makes graduation by ${critEsc(res.deadline)} impossible.`)).join(""));
+        if (!res.critical.length) {
+          html += `<div class="drawer-note" style="margin-top:12px;">No course is critical for this term. Graduation still works if you skip any single course listed below.</div>`;
+        }
+        html += section("Can wait",
+          res.flexible.map(f => card(f.code, f.moveTo !== null
+            ? `Can move to ${termTitle(f.moveTo)} without delaying graduation.`
+            : "Can wait without delaying graduation.")).join(""));
+      }
+
+      html += section("Eligible, but this term is full",
+        res.overCap.map(code => card(code, "Can be taken in a later term.")).join(""));
+      html += section("Not yet eligible",
+        res.notEligible.map(x => card(x.code, `Missing prerequisite: ${x.missing.map(critEsc).join(", ")}`)).join(""));
+      html += section("Credit gates",
+        res.gates.map(g => card(g.code, `Needs ${g.need} CH completed before it. You have ${res.completedCH} CH.`)).join(""));
+
+      out.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setupCriticalUI() {
+      document.getElementById("criticalBtn").addEventListener("click", () => {
+        critSelectedTermIdx = null;
+        renderCritical();
+        document.getElementById("criticalModal").classList.add("open");
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById("closeCriticalBtn").addEventListener("click", () => {
+        document.getElementById("criticalModal").classList.remove("open");
+      });
+      document.getElementById("critTermSelect").addEventListener("change", e => {
+        critSelectedTermIdx = Number(e.target.value);
+        renderCritical();
+      });
+    }
+
+    setupCriticalUI();
     init();
   </script>
 </body>
