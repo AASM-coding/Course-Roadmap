@@ -3841,9 +3841,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const w = GRAPH_WORLD_WIDTH;
       const h = GRAPH_WORLD_HEIGHT;
       if (!w || !h || !rect.width || !rect.height) return;
-      const margin = 16;
+      // Largest zoom at which the whole map still fits, with only a small margin.
+      const margin = 4;
       const z = Math.min((rect.width - margin * 2) / w, (rect.height - margin * 2) / h);
-      state.zoom = Math.max(0.30, Math.min(1.50, z));
+      state.zoom = Math.max(0.05, z);
       // Pan is set to 0 here; clampGraphPan then centres the map in the viewport.
       state.panX = 0;
       state.panY = 0;
