@@ -154,6 +154,8 @@
     .action-button.purple { background: var(--purple); color: #ffffff; }
     .action-button.danger { color: var(--destructive); }
 
+    .btn-label { white-space: nowrap; }
+    .search-toggle.open .btn-label { display: none; }
     .icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 
     /* Filters: iOS search field + compact selects */
@@ -1071,8 +1073,8 @@
           <button class="action-button" id="electivesBtn" type="button">
             <span class="icon" data-lucide="list-checks"></span>Electives
           </button>
-          <button class="action-button icon-only" id="toolsBtn" type="button" title="Tools" aria-label="Tools" aria-haspopup="true" aria-expanded="false">
-            <span class="icon" data-lucide="wrench"></span>
+          <button class="action-button" id="toolsBtn" type="button" title="Tools" aria-haspopup="true" aria-expanded="false">
+            <span class="icon" data-lucide="wrench"></span><span class="btn-label">Tools</span>
           </button>
           <div class="more-menu" id="toolsMenu" role="menu">
             <button class="more-item" id="quickPasteBtn" type="button" role="menuitem">
@@ -1100,7 +1102,7 @@
               <input type="checkbox" id="hideEmptySummerCb"> Hide empty last-year summer
             </label>
           </div>
-          <button class="action-button icon-only" id="statusBtn" type="button" title="Filter by status" aria-label="Filter by status" aria-haspopup="true" aria-expanded="false"><span class="icon" data-lucide="filter"></span></button>
+          <button class="action-button" id="statusBtn" type="button" title="Filter by status" aria-haspopup="true" aria-expanded="false"><span class="icon" data-lucide="filter"></span><span class="btn-label" id="statusBtnLabel">Filter</span></button>
           <div class="more-menu" id="statusMenu" role="menu">
             <button class="more-item status-opt selected" data-value="all" type="button" role="menuitem">All</button>
             <button class="more-item status-opt" data-value="passed" type="button" role="menuitem">Passed</button>
@@ -1109,11 +1111,11 @@
             <button class="more-item status-opt" data-value="locked" type="button" role="menuitem">Locked</button>
           </div>
           <input type="hidden" id="statusFilter" value="all">
-          <button class="action-button icon-only" id="fitMapBtn" type="button" title="Fit map to screen" aria-label="Fit map to screen">
-            <span class="icon" data-lucide="maximize"></span>
+          <button class="action-button" id="fitMapBtn" type="button" title="Fit map to screen">
+            <span class="icon" data-lucide="maximize"></span><span class="btn-label">Fit map</span>
           </button>
           <div class="search-toggle" id="searchToggle">
-            <button class="action-button icon-only" id="searchToggleBtn" type="button" title="Search courses" aria-label="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span></button>
+            <button class="action-button" id="searchToggleBtn" type="button" title="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span><span class="btn-label">Search</span></button>
             <input id="searchInput" class="control search-control" type="search" placeholder="Search a course code or title" autocomplete="off" aria-label="Search courses">
           </div>
           <div class="more-wrap">
@@ -2637,6 +2639,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     function applyFilters() {
       const statusFilter = document.getElementById("statusFilter").value;
       document.getElementById("statusBtn").classList.toggle("active", statusFilter !== "all");
+      const statusShort = { all: "Filter", passed: "Passed", ready: "Eligible", eligibleAvailable: "Next term", locked: "Locked" };
+      document.getElementById("statusBtnLabel").textContent = statusShort[statusFilter] || "Filter";
       const query = document.getElementById("searchInput").value.trim().toUpperCase();
       const map = getCourseMap();
 
