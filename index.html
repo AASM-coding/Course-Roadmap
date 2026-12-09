@@ -2294,6 +2294,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       semesterLayer.innerHTML = "";
       const termDefs = visibleTermDefs();
       const catalog = getFullActiveCatalog();
+      // Last regular term that holds at least one course; that is the final term for the underload rule.
+      const lastCourseIdx = termDefs.reduce((max, t) =>
+        (!t.isSummer && catalog.some(c => c.term === t.id)) ? Math.max(max, t.index) : max, -1);
 
       termDefs.forEach((t, idx) => {
         const col = document.createElement("div");
@@ -2330,7 +2333,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           } else if (academicCourseCount > limit.maxCourses) {
             isWarning = true;
             warningText = `⚠ COURSE LIMIT (> ${limit.maxCourses} Crs Limit)`;
-          } else if (totalCH > 0 && totalCH < 12 && !allTermCoursesPassed) {
+          } else if (totalCH > 0 && totalCH < 12 && !allTermCoursesPassed && t.index !== lastCourseIdx) {
             isWarning = true;
             warningText = `⚠ UNDERLOAD (< 12 CH Minimum)`;
           }
@@ -6485,6 +6488,14 @@ const FINAL_EXAM_ROWS = [
       return regular.length ? regular[regular.length - 1].index : 0;
     }
 
+    // Deadline: the last regular term that holds a course in your plan (falls back to the final Spring).
+    function critDeadlineIndex(defs) {
+      const catalog = getFullActiveCatalog();
+      const idx = defs.reduce((max, t) =>
+        (!t.isSummer && catalog.some(c => c.term === t.id)) ? Math.max(max, t.index) : max, -1);
+      return idx >= 0 ? idx : critLastRegularIndex(defs);
+    }
+
     function critSummerAllowed(code) {
       return code.startsWith("MTHS") || code.startsWith("GENS") ||
         ["CHES001", "EMCS001", "EMCS002", "INTS001", "INTS005", "PHYS001", "PHYS002", "MEES281", "MEES381"].includes(code);
@@ -6568,7 +6579,7 @@ const FINAL_EXAM_ROWS = [
       const passedInit = catalog.filter(c => isPassed(c.code)).map(c => c.code);
       const remainingInit = catalog.filter(c => !isPassed(c.code)).map(c => c.code);
       const passedSet = new Set(passedInit);
-      const lastIdx = critLastRegularIndex(defs);
+      const lastIdx = Math.max(critDeadlineIndex(defs), nextIdx);
 
       const ctx = {
         defs, byCode, passedInit, remainingInit, lastIdx,
@@ -6614,15 +6625,14 @@ const FINAL_EXAM_ROWS = [
         leftover: base.leftover, byCode, defs, lastIdx,
         completedCH: ctx.completedCH0,
         capDesc: getRegistrationLimitForTerm(nextIdx).desc,
-        deadline: defs[lastIdx] ? defs[lastIdx].title : ""
+        deadline: (defs.find(t => t.index === lastIdx) || { title: "" }).title
       };
     }
 
     function renderCritical() {
       const defs = getTermDefinitionList();
       const catalog = critPlannableCourses();
-      const lastIdx = critLastRegularIndex(defs);
-      const regular = defs.filter(t => !t.isSummer && t.index <= lastIdx);
+      const regular = defs.filter(t => !t.isSummer);
       if (critSelectedTermIdx === null || !regular.some(t => t.index === critSelectedTermIdx)) {
         critSelectedTermIdx = critDefaultTermIndex(defs, catalog);
       }
@@ -6704,7 +6714,7 @@ const FINAL_EXAM_ROWS = [
         "cGPA 1.5 to below 2.0: maximum 14 CH",
         "cGPA below 1.5: maximum 12 CH",
         "Before your first graded term, the maximum is 21 CH.",
-        "A regular term with fewer than 12 CH is flagged as underloaded, unless every course in that term is already passed."
+        "A regular term with fewer than 12 CH is flagged as underloaded, unless every course in that term is already passed or it is the last regular term that holds a course."
       ]},
       { title: "Final-year extra credit", icon: "plus-circle", items: [
         "In your final year, regular terms can exceed their cap by a total of <b>2 CH</b> across the year.",
