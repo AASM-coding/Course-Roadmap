@@ -3399,6 +3399,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         await loadStateFromSupabase();
         showAuthenticatedApp();
         await initApp();
+        scheduleFitMap();
       } catch (error) {
         currentUser = null;
         errorEl.textContent = error.message || "Unable to sign in. Please try again.";
@@ -3452,6 +3453,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             await loadStateFromSupabase();
             showAuthenticatedApp();
             await initApp();
+            scheduleFitMap();
           })
           .catch(error => {
             console.warn(error.message);
@@ -3826,6 +3828,11 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       });
 
       window.addEventListener("resize", () => { cachedViewportRect = null; updateGraphScrollbars(); });
+    }
+
+    // Runs the fit after the layout is painted, so the viewport has its real size.
+    function scheduleFitMap() {
+      requestAnimationFrame(() => requestAnimationFrame(fitMapToScreen));
     }
 
     // Zooms the whole course map so it fits inside the visible area.
