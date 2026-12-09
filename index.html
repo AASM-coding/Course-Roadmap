@@ -669,12 +669,12 @@
     #dryRunModal[data-dry-theme="light"] .dry-hide-panel { background: #f2f2f7; color: #000000; }
     #dryRunModal[data-dry-theme="light"] .dry-hide-note { color: #6e6e73; }
 
-    #pdfPrintRoot { display: none; }
+    #pdfPrintRoot { display: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       html, body { width: auto !important; height: auto !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
       body > *:not(#pdfPrintRoot) { display: none !important; }
-      #pdfPrintRoot { display: block !important; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; }
+      #pdfPrintRoot { display: block !important; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       #pdfPrintRoot .pdf-title { font-size: 20px; font-weight: 800; margin-bottom: 3px; }
       #pdfPrintRoot .pdf-subtitle { font-size: 10px; color: #555; margin-bottom: 12px; }
       #pdfPrintRoot .pdf-section-title { font-size: 13px; font-weight: 800; margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #aaa; }
@@ -683,6 +683,21 @@
       #pdfPrintRoot th { background: #eee !important; font-weight: 800; }
       #pdfPrintRoot .pdf-day { font-weight: 800; background: #f4f4f4 !important; }
       #pdfPrintRoot .pdf-note { margin-top: 10px; font-size: 8px; color: #666; }
+      #pdfPrintRoot .pdf-timetable-wrap { width: 100%; overflow: visible; }
+      #pdfPrintRoot .pdf-timetable { display: grid; grid-template-columns: 62px minmax(0, 1fr); width: 100%; border-left: 1px solid #9aa3aa; border-top: 1px solid #9aa3aa; page-break-inside: avoid; }
+      #pdfPrintRoot .pdf-time-corner, #pdfPrintRoot .pdf-hour { min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 3px; flex-direction: column; background: #304457 !important; color: #fff !important; font-size: 8px; border-right: 1px solid #9aa3aa; border-bottom: 1px solid #9aa3aa; }
+      #pdfPrintRoot .pdf-time-headings { display: grid; grid-template-columns: repeat(var(--pdf-slots), minmax(0, 1fr)); }
+      #pdfPrintRoot .pdf-hour { grid-row: 1; }
+      #pdfPrintRoot .pdf-day-label { min-height: 58px; display: flex; align-items: center; justify-content: center; background: #304457 !important; color: #fff !important; font-size: 9px; font-weight: 800; border-right: 1px solid #9aa3aa; border-bottom: 1px solid #9aa3aa; }
+      #pdfPrintRoot .pdf-day-track { min-height: 58px; display: grid; grid-template-columns: repeat(var(--pdf-slots), minmax(0, 1fr)); position: relative; background: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--pdf-slots) - 1px), #d5d9dc calc(100% / var(--pdf-slots) - 1px), #d5d9dc calc(100% / var(--pdf-slots))); border-bottom: 1px solid #c3c9ce; }
+      #pdfPrintRoot .pdf-class-block { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; min-width: 0; margin: 1px 0; padding: 3px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid #46515a; color: #17212a; font-size: 6.5px; line-height: 1.2; overflow: hidden; }
+      #pdfPrintRoot .pdf-class-block strong { font-size: 6.5px; }
+      #pdfPrintRoot .pdf-class-block span { margin-top: 2px; font-size: 6px; white-space: nowrap; }
+      #pdfPrintRoot .pdf-course-legend { margin-top: 12px; width: 100%; border: 1px solid #aeb5bb; page-break-inside: avoid; }
+      #pdfPrintRoot .pdf-legend-heading { padding: 5px; text-align: center; font-size: 9px; font-weight: 800; background: #304457 !important; color: #fff !important; }
+      #pdfPrintRoot .pdf-legend-row { display: grid; grid-template-columns: 105px 1fr; min-height: 20px; border-top: 1px solid #d1d5d8; font-size: 8px; }
+      #pdfPrintRoot .pdf-legend-row strong { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; padding: 4px; text-align: center; border-right: 1px solid #d1d5d8; }
+      #pdfPrintRoot .pdf-legend-row span { padding: 4px 7px; }
     }
 
     /* ===== WIDER SCREENS: sheets become centered cards ===== */
@@ -2325,6 +2340,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           if (totalCH > 6 || academicCourseCount > 2) {
             isWarning = true;
             warningText = "⚠ SUMMER LIMIT (>6 CH / >2 Crs)";
+          } else if (termCourses.some(c => c.code === "MEES381") && termCourses.length > 1) {
+            isWarning = true;
+            warningText = "⚠ IT2 must be taken alone in Summer";
           }
         } else {
           if (totalCH > limit.maxCh) {
@@ -5548,41 +5566,58 @@ const FINAL_EXAM_ROWS = [
         showToast("There is no saved Dry Run schedule to print yet.");
         return;
       }
+
+      // Build an Excel-style weekly timetable. A 15-minute grid keeps unusual
+      // session lengths accurate while the visible headings remain hourly.
+      const firstHour = Math.max(7, Math.floor(Math.min(...entries.map(e => e.start)) / 60));
+      const lastHour = Math.min(22, Math.ceil(Math.max(...entries.map(e => e.end)) / 60));
+      const startMinute = firstHour * 60;
+      const slotCount = Math.max(4, (lastHour - firstHour) * 4);
+      const palette = ["#dcebc8", "#b9e8ec", "#b9daf5", "#d9d0cd", "#f4b8cf", "#d5e3ed", "#f5dfaa", "#cfc4ec", "#c7e4d8", "#f1d1b5"];
+      const courseColors = new Map();
+      [...new Set(entries.map(e => e.code))].sort().forEach((code, i) => courseColors.set(code, palette[i % palette.length]));
       const grouped = new Map(DRY_RUN_DAYS.map(day => [day, []]));
       entries.forEach(entry => {
         if (!grouped.has(entry.day)) grouped.set(entry.day, []);
         grouped.get(entry.day).push(entry);
       });
-      let html = `
-        <table>
-          <thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Session</th><th>Group</th><th>Enrolled</th><th>Waiting</th><th>Class Size</th><th>Status</th><th>Location</th><th>Date</th></tr></thead>
-          <tbody>`;
+
+      let html = `<div class="pdf-timetable-wrap"><div class="pdf-timetable" style="--pdf-slots:${slotCount}">
+        <div class="pdf-time-corner">Day</div><div class="pdf-time-headings">`;
+      for (let hour = firstHour; hour < lastHour; hour++) {
+        const label = mins => {
+          const h = Math.floor(mins / 60), m = mins % 60;
+          return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+        };
+        html += `<div class="pdf-hour" style="grid-column:${(hour-firstHour)*4+1}/span 4"><strong>${label(hour*60)}</strong><span>–</span><strong>${label((hour+1)*60)}</strong></div>`;
+      }
+      html += `</div>`;
+
       DRY_RUN_DAYS.forEach(day => {
+        html += `<div class="pdf-day-label">${escapePdfHtml(day)}</div><div class="pdf-day-track" style="--pdf-slots:${slotCount}">`;
         const dayEntries = (grouped.get(day) || []).slice().sort((a,b) => a.start-b.start || a.end-b.end);
-        dayEntries.forEach((entry, index) => {
-          const group = dryRunHasGroup(entry) ? entry.group : "-";
-          const enrolled = Number.isFinite(entry.enrolled) ? entry.enrolled : "-";
-          const waiting = Number.isFinite(entry.waiting) ? entry.waiting : "-";
-          const classSize = Number.isFinite(entry.classSize) && entry.classSize > 0 ? entry.classSize : "-";
-          const status = entry.status || "-";
-          const date = entry.date || "-";
-          html += `<tr>
-            ${index === 0 ? `<td class="pdf-day" rowspan="${dayEntries.length}">${escapePdfHtml(day)}</td>` : ""}
-            <td>${escapePdfHtml(formatDryRunTime(entry.start) + " - " + formatDryRunTime(entry.end))}</td>
-            <td><strong>${escapePdfHtml(entry.code)}</strong><br>${escapePdfHtml(entry.name)}</td>
-            <td>${escapePdfHtml(entry.session)}</td>
-            <td>${escapePdfHtml(group)}</td>
-            <td>${escapePdfHtml(enrolled)}</td>
-            <td>${escapePdfHtml(waiting)}</td>
-            <td>${escapePdfHtml(classSize)}</td>
-            <td>${escapePdfHtml(status)}</td>
-            <td>${escapePdfHtml(entry.location || "-")}</td>
-            <td>${escapePdfHtml(date)}</td>
-          </tr>`;
+        dayEntries.forEach(entry => {
+          const startSlot = Math.max(0, Math.round((entry.start - startMinute) / 15));
+          const endSlot = Math.min(slotCount, Math.round((entry.end - startMinute) / 15));
+          if (endSlot <= startSlot) return;
+          const color = courseColors.get(entry.code) || palette[0];
+          html += `<div class="pdf-class-block" style="grid-column:${startSlot+1}/${endSlot+1};background-color:${color} !important;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+            <strong>${escapePdfHtml(entry.code)} (${escapePdfHtml(entry.session || "Class")})</strong>
+            <span>${escapePdfHtml(formatDryRunTime(entry.start))} – ${escapePdfHtml(formatDryRunTime(entry.end))}</span>
+          </div>`;
         });
+        html += `</div>`;
       });
-      html += `</tbody></table>`;
-      openPrintView("MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks`, html, "landscape");
+      html += `</div></div>`;
+
+      const courseNames = new Map();
+      entries.forEach(entry => { if (!courseNames.has(entry.code)) courseNames.set(entry.code, entry.name || ""); });
+      html += `<div class="pdf-course-legend"><div class="pdf-legend-heading">Course Legend</div>`;
+      [...courseNames.keys()].sort().forEach(code => {
+        html += `<div class="pdf-legend-row"><strong style="background-color:${courseColors.get(code)} !important;-webkit-print-color-adjust:exact;print-color-adjust:exact">${escapePdfHtml(code)}</strong><span>${escapePdfHtml(courseNames.get(code))}</span></div>`;
+      });
+      html += `</div>`;
+      openPrintView("MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks`, html, "portrait");
     }
 
     function printWillingTermList() {
@@ -6556,9 +6591,14 @@ const FINAL_EXAM_ROWS = [
           })
           .sort((a, b) => (ctx.depth[b.code] - ctx.depth[a.code]) || ((Number(a.ch) || 0) - (Number(b.ch) || 0)));
 
+        // IT2 in a summer term must be the only course in that term.
+        const summerPool = def.isSummer && eligible.some(c => c.code === "MEES381")
+          ? eligible.filter(c => c.code === "MEES381")
+          : eligible;
+
         const chosen = [];
         let ch = 0;
-        eligible.forEach(c => {
+        summerPool.forEach(c => {
           const w = Number(c.ch) || 0;
           if (ch + w <= cap && chosen.length < maxCourses) { chosen.push(c.code); ch += w; }
         });
@@ -6603,6 +6643,38 @@ const FINAL_EXAM_ROWS = [
             flexible.push({ code, moveTo: k !== undefined ? Number(k) : null });
           }
         });
+      }
+
+      // A prerequisite can be critical even when the downstream training course
+      // is not yet eligible. In particular, when IT2 is planned for its catalog
+      // Summer term and that is the only Summer before the graduation deadline,
+      // the regular term immediately before it is the last chance to complete
+      // any still-outstanding IT2 prerequisite. The normal greedy simulation
+      // could otherwise move MTHS114 into that Summer, then incorrectly treat
+      // it as deferrable because it does not model IT2's one-course Summer rule
+      // as a prerequisite deadline.
+      const it2 = byCode.MEES381;
+      const it2Term = it2 && defs.find(t => t.id === it2.defaultTerm);
+      if (it2Term && it2Term.isSummer && it2Term.index > nextIdx && it2Term.index <= lastIdx) {
+        const regularTermsBeforeIT2 = defs.filter(t =>
+          !t.isSummer && t.index >= nextIdx && t.index < it2Term.index
+        );
+        if (regularTermsBeforeIT2.length === 1) {
+          const onlyRegularTerm = regularTermsBeforeIT2[0];
+          if (onlyRegularTerm.index === nextIdx) {
+            (it2.prereqs || []).forEach(code => {
+              if (passedSet.has(code) || !byCode[code] || !remainingInit.includes(code)) return;
+              const course = byCode[code];
+              const eligibleNow = (course.prereqs || []).every(p => passedSet.has(p)) &&
+                !(course.minCredits && ctx.completedCH0 < course.minCredits);
+              if (eligibleNow && !critical.includes(code)) {
+                critical.push(code);
+                const flexibleIndex = flexible.findIndex(item => item.code === code);
+                if (flexibleIndex >= 0) flexible.splice(flexibleIndex, 1);
+              }
+            });
+          }
+        }
       }
 
       const overCap = remainingInit.filter(code => {
@@ -6723,7 +6795,7 @@ const FINAL_EXAM_ROWS = [
       { title: "Summer terms", icon: "sun", items: [
         "A Summer term holds at most <b>6 CH</b> and at most <b>2 academic courses</b>.",
         "Allowed in Summer: MTHS and GENS courses, plus CHES001, EMCS001, EMCS002, INTS001, INTS005, PHYS001 and PHYS002.",
-        "Industrial training (IT1 and IT2) can also be placed in Summer.",
+        "Industrial training (IT1 and IT2) can also be placed in Summer. IT2 (MEES381) in a Summer term must be the only course in that term.",
         "The cGPA cap does not apply to Summer terms."
       ]},
       { title: "Industrial training", icon: "briefcase", items: [
