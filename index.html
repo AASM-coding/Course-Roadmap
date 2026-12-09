@@ -4661,6 +4661,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             updateGraphScrollbars();
             setTransform();
           });
+          // The controls slide over 0.3s, which changes the map's visible area.
+          // Re-fit once the slide has finished.
+          setTimeout(fitMapToScreen, 330);
         };
         topbarCurtainBtn.addEventListener("click", (e) => {
           e.preventDefault();
