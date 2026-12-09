@@ -1086,6 +1086,26 @@
       #electiveModal .elective-count { font-size: 9px; padding: 4px 6px; }
     }
 
+    /* ===== ELECTIVES: STACK GROUPS, TWO-COLUMN COURSE LISTS ===== */
+    #electiveModal .elective-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    #electiveModal .elective-group { min-width: 0; }
+    #electiveModal .elective-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 12px;
+      align-items: stretch;
+    }
+    #electiveModal .elective-item { min-width: 0; }
+    @media (max-width: 680px) {
+      #electiveModal .elective-columns { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      #electiveModal .elective-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+      #electiveModal .elective-item { min-width: 0; padding: 12px 9px; }
+    }
 </style>
 
 </head>
@@ -1162,13 +1182,10 @@
           <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
             <span class="icon" data-lucide="flag"></span>Critical courses
           </button>
-          <button class="action-button" id="toolsBtn" type="button" title="Tools" aria-haspopup="true" aria-expanded="false">
-            <span class="icon" data-lucide="wrench"></span><span class="btn-label">Tools</span>
+          <button class="action-button" id="toolsBtn" type="button" title="Map" aria-haspopup="true" aria-expanded="false">
+            <span class="icon" data-lucide="map"></span><span class="btn-label">Map</span>
           </button>
           <div class="more-menu" id="toolsMenu" role="menu">
-            <button class="more-item" id="finalExamsBtn" type="button" role="menuitem">
-              <span class="icon" data-lucide="calendar-days"></span>Final exams
-            </button>
             <button class="more-item" id="willingBtn" type="button" role="menuitem">
               <span class="icon" data-lucide="list-plus"></span>My term list
             </button>
@@ -1212,6 +1229,9 @@
               <span class="icon" data-lucide="ellipsis"></span>More
             </button>
             <div class="more-menu" id="moreMenu" role="menu">
+                <button class="more-item" id="finalExamsBtn" type="button" role="menuitem">
+                  <span class="icon" data-lucide="calendar-days"></span>Final exams
+                </button>
                 <div class="more-item" style="display:block; cursor:default;">
                   <div class="filter-label" style="margin-bottom:6px;">Milestones</div>
                   <div class="training-strip" style="flex-direction:column; overflow:visible;">
