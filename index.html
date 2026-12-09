@@ -1073,6 +1073,9 @@
           <button class="action-button" id="electivesBtn" type="button">
             <span class="icon" data-lucide="list-checks"></span>Electives
           </button>
+          <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
+            <span class="icon" data-lucide="flag"></span>Critical courses
+          </button>
           <button class="action-button" id="toolsBtn" type="button" title="Tools" aria-haspopup="true" aria-expanded="false">
             <span class="icon" data-lucide="wrench"></span><span class="btn-label">Tools</span>
           </button>
@@ -1085,9 +1088,6 @@
             </button>
             <button class="more-item" id="willingBtn" type="button" role="menuitem">
               <span class="icon" data-lucide="list-plus"></span>My term list
-            </button>
-            <button class="more-item" id="criticalBtn" type="button" role="menuitem">
-              <span class="icon" data-lucide="flag"></span>Critical courses
             </button>
             <div class="more-item" style="display:flex; gap:8px; align-items:center; cursor:default;">
               <span class="filter-label">Start year</span>
@@ -1118,7 +1118,7 @@
             <span class="icon" data-lucide="maximize"></span>
           </button>
           <div class="search-toggle" id="searchToggle">
-            <button class="action-button" id="searchToggleBtn" type="button" title="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span><span class="btn-label">Search</span></button>
+            <button class="action-button" id="searchToggleBtn" type="button" title="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span></button>
             <input id="searchInput" class="control search-control" type="search" placeholder="Search a course code or title" autocomplete="off" aria-label="Search courses">
           </div>
           <div class="more-wrap">
@@ -1137,6 +1137,9 @@
                 </div>
                 <button class="more-item" id="graduationReportBtn" type="button" role="menuitem">
                   <span class="icon" data-lucide="graduation-cap"></span>Graduation Journey
+                </button>
+                <button class="more-item" id="rulesBtn" type="button" role="menuitem">
+                  <span class="icon" data-lucide="scale"></span>Bylaws
                 </button>
                 <button class="more-item" id="mainThemeBtn" type="button" role="menuitem" title="Switch to dark mode" aria-label="Switch to dark mode">
                   <span class="icon" data-lucide="moon" id="mainThemeIcon"></span><span id="mainThemeLabel">Dark mode</span>
@@ -1231,13 +1234,29 @@
     </section>
   </div>
 
+  <!-- ROLES AND BYLAWS -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="modal" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Bylaws</div>
+          <div class="modal-subtitle">The rules this planner applies, as coded in the app. Confirm anything official against the faculty bylaws.</div>
+        </div>
+        <button class="drawer-close" id="closeRulesBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body">
+        <div id="rulesBody"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOUR GUIDE -->
   <div class="modal-backdrop" id="tourModal">
     <div class="modal">
       <div class="modal-header">
         <div>
           <div class="modal-title">How to use MEE-Roadmap</div>
-          <div class="modal-subtitle">Steps in order of importance. Start with step 1.</div>
+          <div class="modal-subtitle">Follow these steps in order, from the first one to the last.</div>
         </div>
         <button class="drawer-close" id="closeTourBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
       </div>
@@ -5370,19 +5389,20 @@ const FINAL_EXAM_ROWS = [
     }
 
     const TOUR_STEPS = [
-      { title: "Set your start year and plan length", icon: "calendar-range", path: "Tools → Start year and Years", body: "<b>Start year</b> is the calendar year of your first Fall term. <b>Years</b> is how many years the plan covers, from 4 to 10. Changing them updates every semester label." },
-      { title: "Import your grades", icon: "clipboard-list", path: "Tools → Import grades", body: "Paste your transcript with a term header before each group, for example <i>Fall-2024</i> followed by <i>MTHS002: A, PHYS001: B+</i>. The start year and years are set from the pasted terms. Press <b>Review import</b> to check the preview, then <b>Confirm import</b>. Terms outside the range are flagged and block the import. <b>Undo last import</b> reverts it." },
-      { title: "Check a course", icon: "mouse-pointer-click", path: "Click a course card", body: "Opens its details: prerequisites, what it unlocks, and its grade. Passed courses count toward your credit hours and milestones." },
-      { title: "Choose electives", icon: "list-checks", path: "Electives", body: "Under the CUFE 2023 bylaws, Group 1 is 2 CH, Group 2 is 15 CH and Group 3 is 6 CH. Use the search and filters to find options. You can save at any time and finish the remaining slots later." },
-      { title: "Pick your timetable", icon: "calendar-clock", path: "Dry Run", body: "Shows the timetable of your eligible courses for next term. Pick one lecture and one tutorial per course. For grouped courses, the lecture and tutorial must share a group unless the tutorial is group-independent. Overlapping choices are blocked. Press <b>Submit Schedule</b> when you are done. <b>Edit</b> returns you to selection." },
-      { title: "Hide semesters you do not need", icon: "eye-off", path: "Tools → Show from and Hide empty last-year summer", body: "<b>Show from</b> hides every semester before the one you choose. Choosing Fall 26 hides Fall 24 through Summer 25 and keeps Fall 26 and later. <b>All semesters</b> shows everything again. Hiding only changes the view. Your courses and grades stay." },
-      { title: "Plan next term", icon: "list-plus", path: "Tools → My term list", body: "Set the credit-hour cap (maximum 21) and tick the courses you plan to take. The bar turns red when you go over the cap. <b>Save term list</b> keeps it, and <b>Print / save PDF</b> exports it." },
-      { title: "Find a timetable", icon: "calendar-check", path: "Dry Run → Timetable finder button", body: "Proposes course combinations that reach your target credit hours without timetable clashes. Tick must-have courses, then choose one to fill Dry Run automatically." },
-      { title: "Find courses quickly", icon: "search", path: "Top bar: filter icon and magnifier", body: "The filter icon filters by status, including <b>Eligible and available next term</b>. The magnifier searches by code or title, and Escape clears it. <b>Fit map to screen</b> zooms to the visible semesters." },
-      { title: "Check your final exams", icon: "calendar-days", path: "Tools → Final exams", body: "Shows the Fall 2026 exam dates, times and locations for your current-term courses." },
-      { title: "Track your progress", icon: "graduation-cap", path: "More → Graduation Journey and milestones", body: "<b>Graduation Journey</b> is your progress report. The milestones (IT1, IT2, Lab and Project) are also under More." },
-      { title: "Appearance and links", icon: "moon", path: "More → Dark mode and Show or hide links", body: "Switch between light and dark mode, and show or hide the links between courses." },
-      { title: "Reset all (use with care)", icon: "rotate-ccw", path: "More → Reset all", body: "Clears grades, course placements, electives, term list and Dry Run choices on this account. It cannot be undone." }
+      { title: "Set your start year and plan length", icon: "calendar-range", path: "Tools → Start year and Years", body: "<b>Start year</b> is the calendar year of your first Fall term. <b>Years</b> can be set from 4 to 10. Every semester label updates when you change either setting." },
+      { title: "Import your transcript", icon: "clipboard-list", path: "Tools → Import grades", body: "Paste the transcript with a term heading before each group, such as <i>Fall-2024</i> followed by <i>MTHS002: A, PHYS001: B+</i>. Press <b>Review import</b> to check the preview, then <b>Confirm import</b>. Terms outside your plan range block the import until you fix the settings. <b>Undo last import</b> reverts it." },
+      { title: "Choose your electives", icon: "list-checks", path: "Electives", body: "Pick one Group 1 course, five Group 2 courses and two Group 3 courses. You can save partial choices and finish later. Your choices feed Dry Run, the critical-course check and the graduation report." },
+      { title: "Check your critical courses", icon: "flag", path: "Tools → Critical courses", body: "Choose the term you want to plan. The panel lists the courses you must take in that term, because skipping any of them would delay graduation. It also shows courses that can wait and courses blocked by a missing prerequisite. Run it again after every grade change." },
+      { title: "Plan your term list", icon: "list-plus", path: "Tools → My term list", body: "Set the credit-hour cap for the term, from 1 to 21, and tick the courses you plan to take. The bar turns red when you go over the cap. <b>Save term list</b> keeps your choices, and <b>Print / save PDF</b> exports them." },
+      { title: "Pick your timetable in Dry Run", icon: "calendar-clock", path: "Dry Run", body: "Shows the timetables of your eligible courses for next term. Choose one lecture and one tutorial per course. Overlapping choices are blocked. Press <b>Submit Schedule</b> when you are done, and <b>Edit</b> to change it." },
+      { title: "Find a timetable automatically", icon: "calendar-check", path: "Dry Run → Timetable finder", body: "Enter a minimum and maximum credit-hour range. Tick must-have courses, and the finder proposes timetables with no clashes. Choose one to fill Dry Run." },
+      { title: "Hide semesters you do not need", icon: "eye-off", path: "Tools → Show from", body: "<b>Show from</b> hides every semester before the one you choose. <b>All semesters</b> shows everything again. Hiding only changes the view. Your courses and grades stay the same." },
+      { title: "Find courses quickly", icon: "search", path: "Top bar: filter and search", body: "Use the filter to show courses by status, such as <b>Eligible and available next term</b>. Use the search box to find a course by code or title. Press Escape to clear it." },
+      { title: "Check your final exams", icon: "calendar-days", path: "Tools → Final exams", body: "Shows the exam dates, times and locations for your current-term courses." },
+      { title: "Track your progress", icon: "graduation-cap", path: "More → Graduation Journey", body: "Shows your completed credits out of 155 CH, your cGPA, and your progress toward each milestone. The milestones (IT1, IT2, Lab and Project) are also listed under More." },
+      { title: "Read the bylaws", icon: "scale", path: "More → Bylaws", body: "The full rules the planner applies: the credit caps for each cGPA band, summer and final-year rules, training requirements, credit gates, and Dry Run rules." },
+      { title: "Adjust the appearance", icon: "moon", path: "More → Dark mode", body: "Switch between light and dark mode, and show or hide the links between courses." },
+      { title: "Reset everything (use with care)", icon: "trash-2", path: "More → Reset all", body: "Clears your grades, course placements, electives, term list and Dry Run choices on this account. This cannot be undone, so export anything you need first." }
     ];
 
     function renderTour() {
@@ -6655,7 +6675,87 @@ const FINAL_EXAM_ROWS = [
       });
     }
 
+    const ROLES_AND_RULES = [
+      { title: "Degree and electives", icon: "book-open", items: [
+        "The degree totals <b>155 CH</b>.",
+        "Under the CUFE 2023 bylaws shown in the app: <b>Group 1</b> is 1 course (2 CH), <b>Group 2</b> is 5 courses (15 CH), and <b>Group 3</b> is 2 courses (6 CH).",
+        "The app blocks a sixth Group 2 choice and a third Group 3 choice. You can save partial selections and finish later."
+      ]},
+      { title: "Regular term credit caps", icon: "gauge", items: [
+        "The cap depends on your <b>cGPA through the term before</b>.",
+        "cGPA 3.0 or higher: maximum 21 CH",
+        "cGPA 2.5 to below 3.0: maximum 19 CH",
+        "cGPA 2.0 to below 2.5: maximum 18 CH",
+        "cGPA 1.5 to below 2.0: maximum 14 CH",
+        "cGPA below 1.5: maximum 12 CH",
+        "Before your first graded term, the maximum is 21 CH.",
+        "A regular term with fewer than 12 CH is flagged as underloaded, unless every course in that term is already passed."
+      ]},
+      { title: "Final-year extra credit", icon: "plus-circle", items: [
+        "In your final year, regular terms can exceed their cap by a total of <b>2 CH</b> across the year.",
+        "For example, 1 CH in each of two terms, or 2 CH in one term. Once the total reaches 2 CH, the extra is used up."
+      ]},
+      { title: "Summer terms", icon: "sun", items: [
+        "A Summer term holds at most <b>6 CH</b> and at most <b>2 academic courses</b>.",
+        "Allowed in Summer: MTHS and GENS courses, plus CHES001, EMCS001, EMCS002, INTS001, INTS005, PHYS001 and PHYS002.",
+        "Industrial training (IT1 and IT2) can also be placed in Summer.",
+        "The cGPA cap does not apply to Summer terms."
+      ]},
+      { title: "Industrial training", icon: "briefcase", items: [
+        "<b>IT1 (MEES281):</b> needs 60 CH completed, the listed prerequisite courses, and advisor approval. In a regular term it is capped at 15 CH with 1 day off, or 4 college days in total.",
+        "<b>IT2 (MEES381):</b> needs IT1 passed, the listed prerequisite courses (including MTHS114 and the seminar MEES280), and advisor approval. In a regular term it is capped at 14 CH with 2 days off, or 3 college days in total."
+      ]},
+      { title: "Credit gates and milestones", icon: "scroll-text", items: [
+        "MEES280 Engineering Seminar: needs 30 CH.",
+        "MEES281 Industrial Training-1: needs 60 CH and advisor approval.",
+        "MEES481 Graduation Project-1: needs 110 CH and advisor approval.",
+        "MDPS470 Mechatronics Lab: needs 108 CH and advisor approval.",
+        "MDPS469, MDPS432, MEPS415 and MEPS425: each needs 85 CH and advisor approval.",
+        "MEES482 Graduation Project-2: requires Project-1 to be passed first.",
+        "Only passed courses count toward these totals."
+      ]},
+      { title: "Grades and failures", icon: "rotate-ccw", items: [
+        "Passing grades are A+ through D, and P. F is a failure.",
+        "Seminar and training courses use P or F and do not affect your GPA.",
+        "A failed course does not count toward credits or milestones. The planner offers it again in the next term."
+      ]},
+      { title: "Dry Run and timetables", icon: "calendar-clock", items: [
+        "Choose one lecture and one tutorial per course. For grouped courses, they must share a group, unless the tutorial is open to all groups.",
+        "Overlapping choices are blocked.",
+        "A closed group is marked with a red *. You can still select it, and the app warns you.",
+        "The timetable finder accepts a minimum and maximum from 1 to 21 CH, and the minimum cannot exceed the maximum. It starts with 12 and 18."
+      ]},
+      { title: "Term list", icon: "list-plus", items: [
+        "The term list cap can be set from 1 to 21 CH.",
+        "The bar turns red when you go over the cap."
+      ]}
+    ];
+
+    function renderRules() {
+      document.getElementById("rulesBody").innerHTML = ROLES_AND_RULES.map(sec => `
+        <section class="tour-step">
+          <div class="tour-text" style="width:100%;">
+            <div class="tour-title"><span class="icon" data-lucide="${sec.icon}"></span>${sec.title}</div>
+            <ul class="tour-body" style="margin:6px 0 0; padding-left:18px; line-height:1.5;">
+              ${sec.items.map(it => `<li style="margin-bottom:4px;">${it}</li>`).join("")}
+            </ul>
+          </div>
+        </section>`).join("");
+    }
+
+    function setupRulesUI() {
+      document.getElementById("rulesBtn").addEventListener("click", () => {
+        renderRules();
+        document.getElementById("rulesModal").classList.add("open");
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById("closeRulesBtn").addEventListener("click", () => {
+        document.getElementById("rulesModal").classList.remove("open");
+      });
+    }
+
     setupCriticalUI();
+    setupRulesUI();
     init();
   </script>
 </body>
