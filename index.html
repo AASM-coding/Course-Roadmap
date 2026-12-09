@@ -3726,10 +3726,13 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
     function clampGraphPan() {
       const rect = graphViewport.getBoundingClientRect();
-      const maxX = Math.max(0, GRAPH_WORLD_WIDTH * state.zoom - rect.width);
-      const maxY = Math.max(0, GRAPH_WORLD_HEIGHT * state.zoom - rect.height);
-      state.panX = Math.max(-maxX, Math.min(0, state.panX));
-      state.panY = Math.max(-maxY, Math.min(0, state.panY));
+      const scaledW = GRAPH_WORLD_WIDTH * state.zoom;
+      const scaledH = GRAPH_WORLD_HEIGHT * state.zoom;
+      // When the map is smaller than the viewport, keep it centred in both directions.
+      if (scaledW <= rect.width) state.panX = (rect.width - scaledW) / 2;
+      else state.panX = Math.max(rect.width - scaledW, Math.min(0, state.panX));
+      if (scaledH <= rect.height) state.panY = (rect.height - scaledH) / 2;
+      else state.panY = Math.max(rect.height - scaledH, Math.min(0, state.panY));
     }
 
     function setTransform() {
@@ -3834,6 +3837,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const margin = 16;
       const z = Math.min((rect.width - margin * 2) / w, (rect.height - margin * 2) / h);
       state.zoom = Math.max(0.30, Math.min(1.50, z));
+      // Pan is set to 0 here; clampGraphPan then centres the map in the viewport.
       state.panX = 0;
       state.panY = 0;
       cachedViewportRect = null;
