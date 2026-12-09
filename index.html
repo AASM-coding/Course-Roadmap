@@ -1136,6 +1136,9 @@
             <button class="action-button" id="searchToggleBtn" type="button" title="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span></button>
             <input id="searchInput" class="control search-control" type="search" placeholder="Search a course code or title" autocomplete="off" aria-label="Search courses">
           </div>
+          <button class="action-button icon-only" id="mainThemeBtn" type="button" title="Switch to dark mode" aria-label="Switch to dark mode">
+            <span class="icon" data-lucide="moon" id="mainThemeIcon"></span>
+          </button>
           <div class="more-wrap">
             <button class="action-button" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false">
               <span class="icon" data-lucide="ellipsis"></span>More
@@ -1155,9 +1158,6 @@
                 </button>
                 <button class="more-item" id="rulesBtn" type="button" role="menuitem">
                   <span class="icon" data-lucide="scale"></span>Bylaws
-                </button>
-                <button class="more-item" id="mainThemeBtn" type="button" role="menuitem" title="Switch to dark mode" aria-label="Switch to dark mode">
-                  <span class="icon" data-lucide="moon" id="mainThemeIcon"></span><span id="mainThemeLabel">Dark mode</span>
                 </button>
               <label class="more-item glass-row" title="How see-through the glass surfaces are">
                 <span class="icon" data-lucide="layers"></span>
@@ -1501,7 +1501,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           <div class="info-pop" id="dryRunSubtitle" hidden>Currently eligible courses and failed courses with timetable data are shown. Choose up to one lecture and one tutorial per course. Overlapping selections are blocked.</div>
         </div>
         <div class="dry-run-header-actions">
-          <button class="dry-run-icon-btn" id="dryRunThemeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><span class="icon" data-lucide="moon" id="dryRunThemeIcon"></span></button>
+          <button class="dry-run-icon-btn" id="dryRunThemeBtn" type="button" title="Switch to dark mode" aria-label="Switch to dark mode"><span class="icon" data-lucide="moon"></span></button>
           <button class="dry-run-icon-btn" id="closeDryRunBtn" type="button" title="Close Dry Run" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
         </div>
       </div>
@@ -4224,21 +4224,23 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         renderDryRunTable("select");
       });
       (function setupMainThemeButton() {
-        const btn = document.getElementById("mainThemeBtn");
-        const icon = document.getElementById("mainThemeIcon");
+        const buttons = [document.getElementById("mainThemeBtn"), document.getElementById("dryRunThemeBtn")].filter(Boolean);
         const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
         const paint = () => {
           const label = isDark() ? "Switch to light mode" : "Switch to dark mode";
-          btn.title = label;
-          btn.setAttribute("aria-label", label);
-          const text = document.getElementById("mainThemeLabel");
-          if (text) text.textContent = isDark() ? "Light mode" : "Dark mode";
-          icon.setAttribute("data-lucide", isDark() ? "sun" : "moon");
+          buttons.forEach((btn) => {
+            btn.title = label;
+            btn.setAttribute("aria-label", label);
+            const icon = btn.querySelector("[data-lucide]");
+            if (icon) icon.setAttribute("data-lucide", isDark() ? "sun" : "moon");
+          });
+          // Both controls change the single site-wide theme preference.
+          if (typeof applyDryRunTheme === "function") applyDryRunTheme();
           if (window.lucide) lucide.createIcons();
         };
-        btn.addEventListener("click", () => {
+        buttons.forEach((btn) => btn.addEventListener("click", () => {
           window.__setMainTheme(isDark() ? "light" : "dark");
-        });
+        }));
         new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         paint();
       })();
@@ -6351,20 +6353,14 @@ const FINAL_EXAM_ROWS = [
       showToast("Dry run schedule submitted.");
     }
 
-    // Dry Run has its own light/dark choice. Until the user picks one, it follows the device.
-    const DRY_RUN_THEME_KEY = "cufe_compass_dryrun_theme";
+    // Dry Run always shares the app's single light/dark mode setting.
     function currentDryRunTheme() {
-      let saved = null;
-      try { saved = localStorage.getItem(DRY_RUN_THEME_KEY); } catch (e) {}
-      if (saved === "light" || saved === "dark") return saved;
       return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     }
     function applyDryRunTheme() {
-      const theme = currentDryRunTheme();
-      document.getElementById("dryRunModal").setAttribute("data-dry-theme", theme);
-      const icon = document.getElementById("dryRunThemeIcon");
-      if (icon) icon.setAttribute("data-lucide", theme === "dark" ? "sun" : "moon");
-      if (window.lucide) lucide.createIcons();
+      const modal = document.getElementById("dryRunModal");
+      if (!modal) return;
+      modal.setAttribute("data-dry-theme", currentDryRunTheme());
     }
 
     function openDryRun(mode = "select") {
@@ -6497,11 +6493,6 @@ const FINAL_EXAM_ROWS = [
       const btn = document.getElementById("dryRunBtn");
       if (btn) btn.addEventListener("click", () => openDryRun(state.dryRunSubmitted ? "preview" : "select"));
       document.getElementById("closeDryRunBtn").addEventListener("click", closeDryRun);
-      document.getElementById("dryRunThemeBtn").addEventListener("click", () => {
-        const next = currentDryRunTheme() === "dark" ? "light" : "dark";
-        try { localStorage.setItem(DRY_RUN_THEME_KEY, next); } catch (e) {}
-        applyDryRunTheme();
-      });
       document.getElementById("dryRunModal").addEventListener("click", (e) => {
         if (e.target.id === "dryRunModal") closeDryRun();
       });
