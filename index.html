@@ -5777,7 +5777,7 @@ const FINAL_EXAM_ROWS = [
 
       // Build an Excel-style weekly timetable. A 15-minute grid keeps unusual
       // session lengths accurate while the visible headings remain hourly.
-      const firstHour = Math.max(7, Math.floor(Math.min(...entries.map(e => e.start)) / 60));
+      const firstHour = 8;
       const lastHour = Math.min(22, Math.ceil(Math.max(...entries.map(e => e.end)) / 60));
       const startMinute = firstHour * 60;
       const slotCount = Math.max(4, (lastHour - firstHour) * 4);
