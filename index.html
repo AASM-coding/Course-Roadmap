@@ -1107,7 +1107,18 @@
       #electiveModal .elective-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
       #electiveModal .elective-item { min-width: 0; padding: 12px 9px; }
     }
-</style>
+
+    /* Ramadan print style: green headers with gold text */
+    #pdfPrintRoot .ramadan-print .pdf-title { color: #0b5d3b !important; }
+    #pdfPrintRoot .ramadan-print .pdf-subtitle { color: #8a6a10 !important; }
+    #pdfPrintRoot .ramadan-print .pdf-time-corner,
+    #pdfPrintRoot .ramadan-print .pdf-hour,
+    #pdfPrintRoot .ramadan-print .pdf-day-label,
+    #pdfPrintRoot .ramadan-print .pdf-legend-heading { background: #0b5d3b !important; color: #e8c04a !important; border-color: #d4a017 !important; }
+    #pdfPrintRoot .ramadan-print .pdf-day { background: #fbf3d5 !important; }
+    #pdfPrintRoot .ramadan-print .pdf-section-title { color: #0b5d3b; border-bottom-color: #d4a017; }
+    #pdfPrintRoot .ramadan-print .pdf-course-legend { border-color: #d4a017; }
+  </style>
 
 </head>
 
@@ -5180,7 +5191,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return true;
     }
 
-    const finderTime = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const finderTime = m => {
+      if (dryRunRamadanMode) m = DRY_RUN_START_MIN + (m - DRY_RUN_START_MIN) * 0.75;
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+    };
 
     function renderTimetableResults(out, minCH, maxCH) {
       const el = document.getElementById("pathwayResults");
@@ -5769,18 +5783,17 @@ const FINAL_EXAM_ROWS = [
     }
 
     function printDryRunSchedule() {
-      const entries = getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      const entries = getDryRunSelectedEntries(DRY_RUN_SCHEDULE).map(dryRunDisplayEntry);
       if (!entries.length) {
         showToast("There is no saved Dry Run schedule to print yet.");
         return;
       }
 
-      // Build an Excel-style weekly timetable. A 15-minute grid keeps unusual
-      // session lengths accurate while the visible headings remain hourly.
+      // Build an Excel-style weekly timetable using the active standard or Ramadan time scale.
       const firstHour = 8;
-      const lastHour = Math.min(22, Math.ceil(Math.max(...entries.map(e => e.end)) / 60));
       const startMinute = firstHour * 60;
-      const slotCount = Math.max(4, (lastHour - firstHour) * 4);
+      const periodMinutes = dryRunPeriodMinutes();
+      const slotCount = Math.max(1, Math.ceil((Math.max(...entries.map(e => e.end)) - startMinute) / periodMinutes));
       const palette = ["#dcebc8", "#b9e8ec", "#b9daf5", "#d9d0cd", "#f4b8cf", "#d5e3ed", "#f5dfaa", "#cfc4ec", "#c7e4d8", "#f1d1b5"];
       const courseColors = new Map();
       [...new Set(entries.map(e => e.code))].sort().forEach((code, i) => courseColors.set(code, palette[i % palette.length]));
@@ -5792,21 +5805,24 @@ const FINAL_EXAM_ROWS = [
 
       let html = `<div class="pdf-timetable-wrap"><div class="pdf-timetable" style="--pdf-slots:${slotCount}">
         <div class="pdf-time-corner">Day</div><div class="pdf-time-headings">`;
-      for (let hour = firstHour; hour < lastHour; hour++) {
+      for (let slot = 0; slot < slotCount; slot++) {
         const label = mins => {
           const h = Math.floor(mins / 60), m = mins % 60;
           return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
         };
-        html += `<div class="pdf-hour" style="grid-column:${(hour-firstHour)*4+1}/span 4"><strong>${label(hour*60)}</strong><span>–</span><strong>${label((hour+1)*60)}</strong></div>`;
+        const slotStart = startMinute + slot * periodMinutes;
+        const slotEnd = Math.min(startMinute + (slot + 1) * periodMinutes, Math.max(...entries.map(e => e.end)));
+        html += `<div class="pdf-hour" style="grid-column:${slot+1}/span 1"><strong>${label(slotStart)}</strong><span>–</span><strong>${label(slotEnd)}</strong></div>`;
       }
       html += `</div>`;
 
       DRY_RUN_DAYS.forEach(day => {
+        if (day === "Saturday" && !(grouped.get(day) || []).length) return; // hide Saturday only when it has no classes
         html += `<div class="pdf-day-label">${escapePdfHtml(day)}</div><div class="pdf-day-track" style="--pdf-slots:${slotCount}">`;
         const dayEntries = (grouped.get(day) || []).slice().sort((a,b) => a.start-b.start || a.end-b.end);
         dayEntries.forEach(entry => {
-          const startSlot = Math.max(0, Math.round((entry.start - startMinute) / 15));
-          const endSlot = Math.min(slotCount, Math.round((entry.end - startMinute) / 15));
+          const startSlot = Math.max(0, Math.round((entry.start - startMinute) / periodMinutes));
+          const endSlot = Math.min(slotCount, Math.round((entry.end - startMinute) / periodMinutes));
           if (endSlot <= startSlot) return;
           const color = courseColors.get(entry.code) || palette[0];
           html += `<div class="pdf-class-block" style="grid-column:${startSlot+1}/${endSlot+1};background-color:${color} !important;-webkit-print-color-adjust:exact;print-color-adjust:exact">
@@ -5826,6 +5842,7 @@ const FINAL_EXAM_ROWS = [
         html += `<div class="pdf-legend-row"><strong style="background-color:${courseColors.get(code)} !important;-webkit-print-color-adjust:exact;print-color-adjust:exact">${escapePdfHtml(code)}</strong><span>${escapePdfHtml(courseNames.get(code))}</span></div>`;
       });
       html += `</div>`;
+      if (dryRunRamadanMode) html = `<div class="ramadan-print">${html}</div>`;
       openPrintView("MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks`, html, "portrait");
     }
 
@@ -5890,8 +5907,18 @@ const FINAL_EXAM_ROWS = [
     const DRY_RUN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Saturday"];
     const DRY_RUN_DAY_INDEX = Object.fromEntries(DRY_RUN_DAYS.map((d, i) => [d, i]));
     const DRY_RUN_START_MIN = 8 * 60;
-    const DRY_RUN_PERIOD_MIN = 60;
-    const DRY_RUN_PERIOD_COUNT = 11;
+    let dryRunRamadanMode = false;
+    function dryRunPeriodMinutes() { return dryRunRamadanMode ? 45 : 60; }
+    function dryRunPeriodCount() { return Math.ceil((19 * 60 - DRY_RUN_START_MIN) / dryRunPeriodMinutes()); }
+    // Ramadan mode compresses every timetable time linearly from 8:00 AM:
+    // each original 60-minute hour becomes 45 minutes, including start times.
+    function dryRunDisplayEntry(entry) {
+      if (!dryRunRamadanMode) return entry;
+      return { ...entry,
+        start: DRY_RUN_START_MIN + (entry.start - DRY_RUN_START_MIN) * 0.75,
+        end: DRY_RUN_START_MIN + (entry.end - DRY_RUN_START_MIN) * 0.75
+      };
+    }
 
     function getAllElectivePoolCourses() {
       return [...ELECTIVES_E1_POOL, ...ELECTIVES_E2_POOL, ...ELECTIVES_E3_POOL];
@@ -6029,12 +6056,15 @@ const FINAL_EXAM_ROWS = [
     }
 
     function dryRunEntryLabel(entry) {
-      return `${entry.code} · ${entry.session} · ${formatDryRunTime(entry.start)}–${formatDryRunTime(entry.end)}`;
+      const shown = dryRunDisplayEntry(entry);
+      return `${shown.code} · ${shown.session} · ${formatDryRunTime(shown.start)}–${formatDryRunTime(shown.end)}`;
     }
 
     function dryRunShortHour(mins) {
       const h24 = Math.floor(mins / 60);
-      return String((h24 % 12) || 12);
+      const hour = String((h24 % 12) || 12);
+      const minute = mins % 60;
+      return dryRunRamadanMode && minute ? `${hour}:${String(minute).padStart(2, "0")}` : hour;
     }
 
     function getDryRunEligibleCodesAllHas(code) {
@@ -6126,7 +6156,7 @@ const FINAL_EXAM_ROWS = [
       if (conflicting) {
         return {
           allowed: false,
-          reason: `${entry.name} overlaps ${conflicting.code} on ${entry.day} (${formatDryRunTime(entry.start)}–${formatDryRunTime(entry.end)}).`
+          reason: `${entry.name} overlaps ${conflicting.code} on ${entry.day} (${formatDryRunTime(dryRunDisplayEntry(entry).start)}–${formatDryRunTime(dryRunDisplayEntry(entry).end)}).`
         };
       }
 
@@ -6161,11 +6191,11 @@ const FINAL_EXAM_ROWS = [
       return activePathwayCodesSet.size > 0 && activePathwayCodesSet.has(code);
     }
 
-    function dryRunBlockStyle(entry, row = 0, periodCount = DRY_RUN_PERIOD_COUNT) {
+    function dryRunBlockStyle(entry, row = 0, periodCount = dryRunPeriodCount()) {
       // Use exact minute offsets so blocks start and end on the same
       // timeline boundaries as the hour labels (including half-hour times).
-      const startOffset = Math.max(0, entry.start - DRY_RUN_START_MIN) / DRY_RUN_PERIOD_MIN;
-      const durationHours = Math.max(0, entry.end - entry.start) / DRY_RUN_PERIOD_MIN;
+      const startOffset = Math.max(0, entry.start - DRY_RUN_START_MIN) / dryRunPeriodMinutes();
+      const durationHours = Math.max(0, entry.end - entry.start) / dryRunPeriodMinutes();
       const leftPct = (startOffset / periodCount) * 100;
       const widthPct = (durationHours / periodCount) * 100;
       const top = row * 26 + 1;
@@ -6189,8 +6219,8 @@ const FINAL_EXAM_ROWS = [
       codes.forEach(code => {
         let baseRow = null;
         groups.get(code).forEach(entry => {
-          const s = Math.max(0, (entry.start - DRY_RUN_START_MIN) / DRY_RUN_PERIOD_MIN);
-          const e = Math.max(s, (entry.end - DRY_RUN_START_MIN) / DRY_RUN_PERIOD_MIN);
+          const s = Math.max(0, (entry.start - DRY_RUN_START_MIN) / dryRunPeriodMinutes());
+          const e = Math.max(s, (entry.end - DRY_RUN_START_MIN) / dryRunPeriodMinutes());
           const isFree = r => rowsList[r].every(([a, b]) => e <= a || s >= b);
           const order = rowsList.map((_, r) => r).sort((x, y) => {
             if (baseRow === null) return x - y;
@@ -6211,14 +6241,14 @@ const FINAL_EXAM_ROWS = [
 
     function getDryRunDayLayout(dayEntries) {
       const requiredEnd = Math.max(
-        DRY_RUN_PERIOD_COUNT,
+        dryRunPeriodCount(),
         ...dayEntries.map(entry => {
-          const startOffset = Math.max(0, (entry.start - DRY_RUN_START_MIN) / DRY_RUN_PERIOD_MIN);
-          const durationHours = Math.max(0, entry.end - entry.start) / DRY_RUN_PERIOD_MIN;
+          const startOffset = Math.max(0, (entry.start - DRY_RUN_START_MIN) / dryRunPeriodMinutes());
+          const durationHours = Math.max(0, entry.end - entry.start) / dryRunPeriodMinutes();
           return Math.ceil(startOffset + durationHours);
         })
       );
-      const tileWidth = 465 / DRY_RUN_PERIOD_COUNT;
+      const tileWidth = 465 / dryRunPeriodCount();
       return { periodCount: requiredEnd, width: requiredEnd * tileWidth };
     }
 
@@ -6290,7 +6320,8 @@ const FINAL_EXAM_ROWS = [
     function renderDryRunTable(mode = "select") {
       const content = document.getElementById("dryRunContent");
       const footer = document.getElementById("dryRunFooter");
-      const entries = mode === "select" ? getDryRunEntries() : getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      const rawEntries = mode === "select" ? getDryRunEntries() : getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      const entries = rawEntries.map(dryRunDisplayEntry);
       if (mode === "select") {
         const allowedIds = new Set(entries.map(e => e.id));
         const allowedSelections = (state.dryRunSelections || []).filter(id => allowedIds.has(id));
@@ -6359,7 +6390,7 @@ const FINAL_EXAM_ROWS = [
       const courseSet = new Set(entries.map(e => e.code));
       let html = `
         <div class="dry-run-statusbar">
-          ${mode === "select" ? `<button type="button" id="dryRunPathwayBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#5856d6;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(88,86,214,0.35);">Timetable finder</button>` : ""}
+          ${mode === "select" ? `<button type="button" id="dryRunPathwayBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#5856d6;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(88,86,214,0.35);">Timetable finder</button><button type="button" id="dryRunRamadanBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:${dryRunRamadanMode ? '#0b5d3b' : '#d4a017'};color:${dryRunRamadanMode ? '#e8c04a' : '#0b5d3b'};font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,0.12);"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>${dryRunRamadanMode ? 'Standard Times' : 'Ramadan Times'}</button>` : ""}
           ${mode === "select" ? dryRunHideControls() : ""}
           ${mode === "select" ? dryRunRetakeControls() : ""}
           <div class="dry-run-legend">
@@ -6386,7 +6417,7 @@ const FINAL_EXAM_ROWS = [
         // Include the final boundary so a class ending at (for example) 7:00
         // has a visible 7 label at the right edge.
         for (let i = 0; i <= dayLayout.periodCount; i++) {
-          const minute = DRY_RUN_START_MIN + i * DRY_RUN_PERIOD_MIN;
+          const minute = DRY_RUN_START_MIN + i * dryRunPeriodMinutes();
           const edge = i === 0 ? "translateX(0)" : (i === dayLayout.periodCount ? "translateX(-100%)" : "translateX(-50%)");
           html += `<span class="time-tick" style="left:${(i / dayLayout.periodCount) * 100}%;transform:${edge};"><span class="time-main" title="${formatDryRunTime(minute)}">${dryRunShortHour(minute)}</span></span>`;
         }
@@ -6444,6 +6475,11 @@ const FINAL_EXAM_ROWS = [
       content.innerHTML = html;
 
       if (mode === "select") {
+        const ramadanButton = document.getElementById("dryRunRamadanBtn");
+        if (ramadanButton) ramadanButton.onclick = () => {
+          dryRunRamadanMode = !dryRunRamadanMode;
+          renderDryRunTable("select");
+        };
         content.querySelectorAll(".dry-run-block").forEach(block => {
           block.addEventListener("click", () => toggleDryRunEntry(block.dataset.dryId));
         });
