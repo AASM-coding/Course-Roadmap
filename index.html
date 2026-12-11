@@ -13,6 +13,10 @@
     // otherwise follows the device setting. Applied before first paint.
     (function () {
       var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      try {
+        var pal = localStorage.getItem("mee-roadmap-palette");
+        if (pal) document.documentElement.setAttribute("data-palette", pal);
+      } catch (e) {}
       var saved = null;
       try { saved = localStorage.getItem("mee-roadmap-theme"); } catch (e) {}
       function sync() {
@@ -1118,6 +1122,90 @@
     #pdfPrintRoot .ramadan-print .pdf-day { background: #fbf3d5 !important; }
     #pdfPrintRoot .ramadan-print .pdf-section-title { color: #0b5d3b; border-bottom-color: #d4a017; }
     #pdfPrintRoot .ramadan-print .pdf-course-legend { border-color: #d4a017; }
+  
+    /* ===== COLOR THEMES (choose in More > Theme). Light/dark still follows data-theme. ===== */
+    .theme-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+    .theme-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); padding: 0; }
+    .theme-swatch.active { box-shadow: 0 0 0 2px var(--accent); }
+
+    html[data-palette="ocean"][data-theme="light"] { --tint: #0a84a8; --tint-hover: #076d8c; --accent: #0a84a8; --accent-soft: rgba(10, 132, 168, 0.12); --bg: #eef7fa; --surface: #ffffff; --surface-2: #e6f2f6; --surface-3: #d3e6ee; }
+    html[data-palette="ocean"][data-theme="dark"] { --tint: #4fc3f7; --tint-hover: #81d4fa; --accent: #4fc3f7; --accent-soft: rgba(79, 195, 247, 0.18); --bg: #04141d; --surface: #0b2130; --surface-2: #11293a; --surface-3: #183548; }
+
+    html[data-palette="forest"][data-theme="light"] { --tint: #2e7d4f; --tint-hover: #236340; --accent: #2e7d4f; --accent-soft: rgba(46, 125, 79, 0.12); --bg: #f1f7f2; --surface: #ffffff; --surface-2: #e5f0e8; --surface-3: #d2e5d8; }
+    html[data-palette="forest"][data-theme="dark"] { --tint: #5fd38a; --tint-hover: #8ce0ac; --accent: #5fd38a; --accent-soft: rgba(95, 211, 138, 0.18); --bg: #07120b; --surface: #11231a; --surface-2: #17301f; --surface-3: #1f3e2a; }
+
+    html[data-palette="sunset"][data-theme="light"] { --tint: #e0692b; --tint-hover: #c4561c; --accent: #e0692b; --accent-soft: rgba(224, 105, 43, 0.12); --bg: #fdf3ec; --surface: #ffffff; --surface-2: #fae6d8; --surface-3: #f3d3bd; }
+    html[data-palette="sunset"][data-theme="dark"] { --tint: #ff9e5e; --tint-hover: #ffb584; --accent: #ff9e5e; --accent-soft: rgba(255, 158, 94, 0.18); --bg: #140a06; --surface: #241510; --surface-2: #2f1d15; --surface-3: #3d271d; }
+
+    html[data-palette="rose"][data-theme="light"] { --tint: #c2185b; --tint-hover: #a1144b; --accent: #c2185b; --accent-soft: rgba(194, 24, 91, 0.12); --bg: #fdf0f5; --surface: #ffffff; --surface-2: #f8e1eb; --surface-3: #f0cadb; }
+    html[data-palette="rose"][data-theme="dark"] { --tint: #f06292; --tint-hover: #f48fb1; --accent: #f06292; --accent-soft: rgba(240, 98, 146, 0.18); --bg: #14080e; --surface: #241220; --surface-2: #2e1829; --surface-3: #3b2034; }
+
+    html[data-palette="ramadan"][data-theme="light"] { --tint: #0b5d3b; --tint-hover: #084a2f; --accent: #0b5d3b; --accent-soft: rgba(11, 93, 59, 0.12); --bg: #faf6e6; --surface: #fffdf5; --surface-2: #f5efd8; --surface-3: #e9e0bf; }
+    html[data-palette="ramadan"][data-theme="dark"] { --tint: #e8c04a; --tint-hover: #f0d277; --accent: #e8c04a; --accent-soft: rgba(232, 192, 74, 0.18); --bg: #06130d; --surface: #0e2218; --surface-2: #15301f; --surface-3: #1d3f2a; }
+    html[data-palette="ramadan"][data-theme="dark"] .action-button.primary { color: #0b1a12; }
+  
+  
+    /* Color themes also style the Dry Run window. */
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-modal { background: #eef7fa; }
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-header, html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-footer, html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-table-scroll, html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-count { background: #ffffff; }
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-content { background: #eef7fa; }
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-day-header, html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-time-head { background: #e6f2f6; }
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-action { color: #0a84a8; }
+    html[data-palette="ocean"][data-theme="light"] #dryRunModal .dry-run-action.primary { background: #0a84a8; color: #ffffff; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-modal { background: #04141d; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-header, html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-footer, html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-table-scroll, html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-count { background: #0b2130; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-content { background: #04141d; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-time-head { background: #11293a; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-action { color: #4fc3f7; }
+    html[data-palette="ocean"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #4fc3f7; color: #04141d; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-modal { background: #f1f7f2; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-header, html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-footer, html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-table-scroll, html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-count { background: #ffffff; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-content { background: #f1f7f2; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-day-header, html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-time-head { background: #e5f0e8; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-action { color: #2e7d4f; }
+    html[data-palette="forest"][data-theme="light"] #dryRunModal .dry-run-action.primary { background: #2e7d4f; color: #ffffff; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-modal { background: #07120b; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-header, html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-footer, html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-table-scroll, html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-count { background: #11231a; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-content { background: #07120b; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-time-head { background: #17301f; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-action { color: #5fd38a; }
+    html[data-palette="forest"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #5fd38a; color: #07120b; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-modal { background: #fdf3ec; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-header, html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-footer, html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-table-scroll, html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-count { background: #ffffff; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-content { background: #fdf3ec; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-day-header, html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-time-head { background: #fae6d8; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-action { color: #e0692b; }
+    html[data-palette="sunset"][data-theme="light"] #dryRunModal .dry-run-action.primary { background: #e0692b; color: #ffffff; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-modal { background: #140a06; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-header, html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-footer, html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-table-scroll, html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-count { background: #241510; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-content { background: #140a06; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-time-head { background: #2f1d15; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-action { color: #ff9e5e; }
+    html[data-palette="sunset"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #ff9e5e; color: #140a06; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-modal { background: #fdf0f5; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-header, html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-footer, html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-table-scroll, html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-count { background: #ffffff; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-content { background: #fdf0f5; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-day-header, html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-time-head { background: #f8e1eb; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-action { color: #c2185b; }
+    html[data-palette="rose"][data-theme="light"] #dryRunModal .dry-run-action.primary { background: #c2185b; color: #ffffff; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-modal { background: #14080e; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-header, html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-footer, html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-table-scroll, html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-count { background: #241220; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-content { background: #14080e; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-time-head { background: #2e1829; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-action { color: #f06292; }
+    html[data-palette="rose"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #f06292; color: #14080e; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-modal { background: #faf6e6; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-header, html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-footer, html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-table-scroll, html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-count { background: #fffdf5; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-content { background: #faf6e6; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-day-header, html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-time-head { background: #f5efd8; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-action { color: #0b5d3b; }
+    html[data-palette="ramadan"][data-theme="light"] #dryRunModal .dry-run-action.primary { background: #0b5d3b; color: #ffffff; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-modal { background: #06130d; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-header, html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-footer, html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-table-scroll, html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-count { background: #0e2218; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-content { background: #06130d; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-time-head { background: #15301f; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-action { color: #e8c04a; }
+    html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #e8c04a; color: #0b1a12; }
   </style>
 
 </head>
@@ -1264,6 +1352,10 @@
                 <span>Glass</span>
                 <input type="range" id="glassSlider" min="30" max="100" step="2" aria-label="Glass transparency">
               </label>
+              <div class="more-item" style="display:block; cursor:default;">
+                <div class="filter-label" id="themeLabel" style="margin-bottom:8px;">Theme</div>
+                <div class="theme-swatches" id="themeSwatches"></div>
+              </div>
               <button class="more-item" id="linksToggleBtn" type="button" role="menuitem">
                 <span class="icon" data-lucide="git-branch"></span>
                 <span id="linksBtnText">Hide links</span>
@@ -6407,6 +6499,7 @@ const FINAL_EXAM_ROWS = [
 
       for (const day of DRY_RUN_DAYS) {
         const dayEntries = selectedByDay.get(day) || [];
+        if (day === "Saturday" && !dayEntries.length) continue; // hide Saturday when it has no courses
         const rowLayout = assignDryRunRows(dayEntries);
         const dayLayout = getDryRunDayLayout(dayEntries);
         const dayBodyHeight = Math.max(235, rowLayout.rowCount * 26 + 1);
@@ -7084,6 +7177,39 @@ const FINAL_EXAM_ROWS = [
         document.getElementById("rulesModal").classList.remove("open");
       });
     }
+
+
+    (function setupColorThemes() {
+      const THEMES = [
+        { id: "", name: "Classic", css: "#007aff" },
+        { id: "ocean", name: "Ocean", css: "#0a84a8" },
+        { id: "forest", name: "Forest", css: "#2e7d4f" },
+        { id: "sunset", name: "Sunset", css: "#e0692b" },
+        { id: "rose", name: "Rose", css: "#c2185b" },
+        { id: "ramadan", name: "Ramadan", css: "linear-gradient(135deg, #0b5d3b 50%, #d4a017 50%)" }
+      ];
+      const host = document.getElementById("themeSwatches");
+      const label = document.getElementById("themeLabel");
+      if (!host) return;
+      const currentId = () => document.documentElement.getAttribute("data-palette") || "";
+      function paint() {
+        const id = currentId();
+        const cur = THEMES.find(t => t.id === id) || THEMES[0];
+        if (label) label.textContent = `Theme · ${cur.name}`;
+        host.innerHTML = THEMES.map(t =>
+          `<button type="button" class="theme-swatch${t.id === id ? " active" : ""}" data-palette-id="${t.id}" title="${t.name}" aria-label="${t.name} theme" style="background:${t.css}"></button>`
+        ).join("");
+        host.querySelectorAll(".theme-swatch").forEach(btn => btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const next = btn.dataset.paletteId;
+          if (next) document.documentElement.setAttribute("data-palette", next);
+          else document.documentElement.removeAttribute("data-palette");
+          try { localStorage.setItem("mee-roadmap-palette", next); } catch (err) {}
+          paint();
+        }));
+      }
+      paint();
+    })();
 
     setupCriticalUI();
     setupRulesUI();
