@@ -5935,7 +5935,7 @@ const FINAL_EXAM_ROWS = [
       });
       html += `</div>`;
       if (dryRunRamadanMode) html = `<div class="ramadan-print">${html}</div>`;
-      openPrintView("MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks`, html, "portrait");
+      openPrintView(dryRunRamadanMode ? "MEE-Roadmap - Saved Dry Run Schedule (Ramadan Times)" : "MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`, html, "portrait");
     }
 
     function printWillingTermList() {
