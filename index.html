@@ -6697,6 +6697,16 @@ const FINAL_EXAM_ROWS = [
       friendsList = fwd;
       friendAliases = loadFriendAliases();
       if (friendsList.length) {
+        // Resolve current usernames by stable user ID so a username change is
+        // reflected instead of continuing to show the value saved when added.
+        const currentNames = await supabaseClient.from("users").select("id, username").in("id", friendsList.map(f => String(f.friend_id)));
+        if (!currentNames.error) {
+          const namesById = new Map((currentNames.data || []).map(x => [String(x.id), x.username]));
+          friendsList.forEach(f => {
+            const latest = namesById.get(String(f.friend_id));
+            if (latest) f.friend_username = latest;
+          });
+        }
         const p = await supabaseClient.from("shared_plans").select("user_id, username, plan_name, block_ids").in("user_id", friendsList.map(f => f.friend_id));
         if (p.error) { friendsError = p.error.message || "Could not load friends' plans."; return; }
         (p.data || []).forEach(x => { friendPlans[x.user_id] = x; });
@@ -6783,7 +6793,7 @@ const FINAL_EXAM_ROWS = [
           withPlan.forEach(f => {
             const fb = friendGapBlocks(friendPlans[f.friend_id].block_ids);
             const ov = planGaps(fb).map(h => gapOverlap(g, h)).filter(Boolean);
-            if (ov.length) { free.push(f.friend_username); total.add(f.friend_id); }
+            if (ov.length) { free.push(friendDisplayName(f)); total.add(f.friend_id); }
           });
           return { g, free };
         });
