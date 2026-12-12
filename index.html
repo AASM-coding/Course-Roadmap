@@ -6541,6 +6541,31 @@ const FINAL_EXAM_ROWS = [
       return `${dayShort(b.day)} ${fmtRange(b.start, b.end)}${b.group ? " · grp " + escapePdfHtml(b.group) : ""}`;
     }
 
+    // Custom friend display names are private to this browser/account and do not
+    // change anyone's actual username or their view of your account.
+    function friendAliasesKey() { return `dryRunFriendAliases:${String(currentUser && currentUser.id || "")}`; }
+    function loadFriendAliases() {
+      try { return JSON.parse(localStorage.getItem(friendAliasesKey()) || "{}"); }
+      catch (_) { return {}; }
+    }
+    let friendAliases = {};
+    function friendDisplayName(friend) {
+      return friendAliases[String(friend.friend_id)] || friend.friend_username || "Friend";
+    }
+    function renameFriend(fid) {
+      const friend = friendsList.find(f => String(f.friend_id) === String(fid));
+      if (!friend) return;
+      const current = friendDisplayName(friend);
+      const next = window.prompt(`Rename ${friend.friend_username} in your Friends list:`, current);
+      if (next === null) return;
+      const clean = next.trim().slice(0, 32);
+      if (!clean) { showToast("Name cannot be empty."); return; }
+      friendAliases[String(fid)] = clean === friend.friend_username ? "" : clean;
+      try { localStorage.setItem(friendAliasesKey(), JSON.stringify(friendAliases)); }
+      catch (_) { showToast("Could not save the custom name in this browser."); return; }
+      renderFriendsModal();
+    }
+
     // ---- data loading ----
     // Friendships are mutual: every link is stored in both directions, and one-way links
     // (made before this was mutual) are completed automatically when Friends is opened.
@@ -6574,6 +6599,7 @@ const FINAL_EXAM_ROWS = [
         await supabaseClient.from("friends").upsert(back, { onConflict: "user_id,friend_id", ignoreDuplicates: true });
       }
       friendsList = fwd;
+      friendAliases = loadFriendAliases();
       if (friendsList.length) {
         const p = await supabaseClient.from("shared_plans").select("user_id, username, plan_name, block_ids").in("user_id", friendsList.map(f => f.friend_id));
         if (p.error) { friendsError = p.error.message || "Could not load friends' plans."; return; }
@@ -6673,11 +6699,15 @@ const FINAL_EXAM_ROWS = [
       }
 
       html += `<div class="fr-h">Friends (${friendsList.length})</div>`;
-      html += friendsList.length ? friendsList.map(f => {
+      html += friendsList.length ? [...friendsList].sort((a, b) =>
+        (Number(!!friendPlans[b.friend_id]) - Number(!!friendPlans[a.friend_id])) ||
+        friendDisplayName(a).localeCompare(friendDisplayName(b), undefined, { sensitivity: "base" }) ||
+        String(a.friend_username || "").localeCompare(String(b.friend_username || ""), undefined, { sensitivity: "base" })
+      ).map(f => {
         const fp = friendPlans[f.friend_id];
         const meta = fp ? `★ ${escapePdfHtml(fp.plan_name || "Favorite plan")} · ${[...new Set(friendBlocks(fp.block_ids).map(b => b.code))].length} courses` : "No favorite plan shared yet";
-        return `<div class="plan-item"><div class="plan-info"><div class="plan-titleline">${escapePdfHtml(f.friend_username)}</div><div class="plan-sub">${meta}</div></div>
-          <div class="plan-actions">${fp ? `<button type="button" class="plan-btn" data-fr-act="view" data-id="${escapePdfHtml(f.friend_id)}">View plan</button>` : ""}${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
+        return `<div class="plan-item"><div class="plan-info"><div class="plan-titleline">${escapePdfHtml(friendDisplayName(f))}</div><div class="plan-sub">${meta}</div></div>
+          <div class="plan-actions">${fp ? `<button type="button" class="plan-btn" data-fr-act="view" data-id="${escapePdfHtml(f.friend_id)}">View plan</button>` : ""}${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn" data-fr-act="rename" data-id="${escapePdfHtml(f.friend_id)}">Rename</button><button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
       }).join("") : `<div class="plans-empty">No friends yet.</div>`;
       body.innerHTML = html;
     }
@@ -6734,7 +6764,7 @@ const FINAL_EXAM_ROWS = [
       const theirBlk = friendBlocks(fp.block_ids);
       const cmp = compareWithFriend(myBlk, theirBlk);
       const shared = sharedGapsWith(planGaps(myBlk), theirBlk);
-      title.textContent = f.friend_username;
+      title.textContent = friendDisplayName(f);
       sub.textContent = `Favorite plan: ${fp.plan_name || "Plan"} · compared with your ★ ${dryRunPlanLabel(me.plan, me.index)}`;
       const together = cmp.together.sort((a, b) => a.code.localeCompare(b.code));
       let html = `<button type="button" class="plan-btn" data-fr-act="back" style="margin-bottom:8px;">‹ Back</button>`;
@@ -6767,6 +6797,7 @@ const FINAL_EXAM_ROWS = [
       else if (act === "toggle-shared-gaps") { friendsShowSharedGaps = !friendsShowSharedGaps; renderFriendsModal(); }
       else if (act === "compare") { friendsShowSharedGaps = false; friendsView = btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
       else if (act === "back") { friendsView = "list"; renderFriendsModal(); }
+      else if (act === "rename") { renameFriend(btn.dataset.id); }
       else if (act === "remove") {
         if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirm"; btn.classList.add("confirm"); return; }
         await removeFriend(btn.dataset.id);
