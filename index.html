@@ -6204,10 +6204,14 @@ const FINAL_EXAM_ROWS = [
 
     function dryRunPlansList() {
       const raw = Array.isArray(state.dryRunPlans) ? state.dryRunPlans : [];
-      return raw.filter(p => p && Array.isArray(p.ids))
+      const plans = raw.filter(p => p && Array.isArray(p.ids))
         .slice(0, DRY_RUN_PLAN_MAX)
         .map(p => ({ name: String(p.name || "").slice(0, 40), ids: p.ids.slice(), fav: !!p.fav }))
         .map((p, i, arr) => ({ ...p, fav: p.fav && arr.findIndex(q => q.fav) === i }));
+
+      // If the user has not chosen a favorite, default to the first saved plan.
+      if (plans.length && !plans.some(p => p.fav)) plans[0].fav = true;
+      return plans;
     }
     function dryRunPlanLabel(plan, i) { return (plan && plan.name && plan.name.trim()) || `Plan ${i + 1}`; }
     function dryRunPlanEntries(plan) {
@@ -6943,11 +6947,11 @@ const FINAL_EXAM_ROWS = [
 
     function dryRunRetakeControls() {
       const toggle0 = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
-      const toggle = toggle0 +
+      const toggle = (state.dryRunSubmitted ? "" : toggle0) +
         `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current loadout">Save</button>` +
         `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Loadout plans</button>` +
         `<button type="button" id="dryRunFriendsBtn" class="plan-pill" style="background:#30b36b;box-shadow:0 1px 2px rgba(48,179,107,0.4);">Friends</button>`;
-      if (!dryRunRetakePanelOpen) return toggle;
+      if (state.dryRunSubmitted || !dryRunRetakePanelOpen) return toggle;
       const chosen = new Set(dryRunRetakeChoices());
       const items = dryRunRetakeOptions().map(([code, name]) =>
         `<label><input type="checkbox" data-retake-code="${code}" ${chosen.has(code) ? "checked" : ""}><span>${code} · ${name}</span></label>`
@@ -7322,7 +7326,7 @@ const FINAL_EXAM_ROWS = [
         <div class="dry-run-statusbar">
           ${mode === "select" ? `<button type="button" id="dryRunPathwayBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#5856d6;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(88,86,214,0.35);">Timetable finder</button>` : ""}<button type="button" id="dryRunRamadanBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:${dryRunRamadanMode ? '#0b5d3b' : '#d4a017'};color:${dryRunRamadanMode ? '#e8c04a' : '#0b5d3b'};font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,0.12);"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>${dryRunRamadanMode ? 'Standard Times' : 'Ramadan Times'}</button>
           ${mode === "select" ? dryRunHideControls() : ""}
-          ${mode === "select" ? dryRunRetakeControls() : ""}
+          ${dryRunRetakeControls()}
           <div class="dry-run-legend">
             <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-lecture"></span>Lecture</span>
             <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-tutorial"></span>Tutorial</span>
