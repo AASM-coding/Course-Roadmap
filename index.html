@@ -4120,6 +4120,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
             state.profilePhoto = canvas.toDataURL("image/jpeg", 0.85);
             saveState();
+            syncProfilePhotoNow();
             renderAccountAvatar();
             showToast("Profile photo updated.");
           };
@@ -4131,6 +4132,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       if (removeBtn) removeBtn.addEventListener("click", () => {
         state.profilePhoto = null;
         saveState();
+        syncProfilePhotoNow();
         renderAccountAvatar();
         showToast("Profile photo removed.");
       });
@@ -6529,6 +6531,7 @@ const FINAL_EXAM_ROWS = [
     let friendsShowGaps = false;        // "Your gaps" details on the list view
     let friendsShowSharedGaps = false;  // "Gaps you share" details on the compare view
     let friendsGapsRamadanMode = false; // independent time mode for gap calculations
+    let friendPhotos = {};              // friend_id -> profile photo (data URL)
 
     function dryRunFavoritePlan() {
       const list = dryRunPlansList();
@@ -6539,6 +6542,25 @@ const FINAL_EXAM_ROWS = [
       clearTimeout(favSyncTimer);
       favSyncTimer = setTimeout(dryRunSyncFavoriteNow, 800);
     }
+    // Copies the profile photo to a table friends can read. Runs on change and whenever Friends opens.
+    async function syncProfilePhotoNow() {
+      if (!supabaseClient || !currentUser) return;
+      const uid = String(currentUser.id);
+      try {
+        if (state.profilePhoto) {
+          const { error } = await supabaseClient.from("profile_photos").upsert({
+            user_id: uid, photo: state.profilePhoto, updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" });
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient.from("profile_photos").delete().eq("user_id", uid);
+          if (error) throw error;
+        }
+      } catch (err) {
+        console.error("Profile photo sync failed:", err.message || err);
+      }
+    }
+
     async function dryRunSyncFavoriteNow() {
       if (!supabaseClient || !currentUser) return;
       const uid = String(currentUser.id);
@@ -6667,7 +6689,7 @@ const FINAL_EXAM_ROWS = [
     // (made before this was mutual) are completed automatically when Friends is opened.
     async function loadFriends() {
       friendsError = "";
-      friendsList = []; friendPlans = {};
+      friendsList = []; friendPlans = {}; friendPhotos = {};
       if (!supabaseClient || !currentUser) return;
       const uid = String(currentUser.id);
       const r1 = await supabaseClient.from("friends").select("friend_id, friend_username").eq("user_id", uid).order("created_at", { ascending: true });
@@ -6710,6 +6732,9 @@ const FINAL_EXAM_ROWS = [
         const p = await supabaseClient.from("shared_plans").select("user_id, username, plan_name, block_ids").in("user_id", friendsList.map(f => f.friend_id));
         if (p.error) { friendsError = p.error.message || "Could not load friends' plans."; return; }
         (p.data || []).forEach(x => { friendPlans[x.user_id] = x; });
+        // Photos are optional: if the table is missing, the list still loads without them.
+        const ph = await supabaseClient.from("profile_photos").select("user_id, photo").in("user_id", friendsList.map(f => String(f.friend_id)));
+        if (!ph.error) (ph.data || []).forEach(x => { friendPhotos[String(x.user_id)] = x.photo; });
       }
     }
     async function addFriendByUsername(raw) {
@@ -6748,11 +6773,19 @@ const FINAL_EXAM_ROWS = [
       document.getElementById("dryRunFriendsModal").classList.add("open");
       document.getElementById("dryRunFriendsBody").innerHTML = `<div class="plans-empty">Loading…</div>`;
       friendsLoading = true;
-      if (supabaseClient && currentUser) { await dryRunSyncFavoriteNow(); await loadFriends(); }
+      if (supabaseClient && currentUser) { await syncProfilePhotoNow(); await dryRunSyncFavoriteNow(); await loadFriends(); }
       friendsLoading = false;
       renderFriendsModal();
     }
     function closeFriends() { document.getElementById("dryRunFriendsModal").classList.remove("open"); }
+
+    function friendAvatarHtml(fid, name) {
+      const style = "width:40px;height:40px;flex:0 0 40px;border-radius:50%;margin-right:12px;";
+      const src = friendPhotos[String(fid)];
+      if (src) return `<img src="${src}" alt="" style="${style}object-fit:cover;">`;
+      const initial = escapePdfHtml(String(name || "?").trim().charAt(0).toUpperCase() || "?");
+      return `<div style="${style}display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--accent);font-weight:600;">${initial}</div>`;
+    }
 
     function renderFriendsModal() {
       const body = document.getElementById("dryRunFriendsBody");
@@ -6813,8 +6846,8 @@ const FINAL_EXAM_ROWS = [
       ).map(f => {
         const fp = friendPlans[f.friend_id];
         const meta = fp ? `★ ${escapePdfHtml(fp.plan_name || "Favorite plan")} · ${[...new Set(friendBlocks(fp.block_ids).map(b => b.code))].length} courses` : "No favorite plan shared yet";
-        return `<div class="plan-item"><div class="plan-info"><div class="plan-titleline">${escapePdfHtml(friendDisplayName(f))}</div><div class="plan-sub">${meta}</div></div>
-          <div class="plan-actions">${fp ? `<button type="button" class="plan-btn" data-fr-act="view" data-id="${escapePdfHtml(f.friend_id)}">View plan</button>` : ""}${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn" data-fr-act="rename" data-id="${escapePdfHtml(f.friend_id)}">Rename</button><button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
+        return `<div class="plan-item"><div class="plan-info" style="display:flex;align-items:center;">${friendAvatarHtml(f.friend_id, friendDisplayName(f))}<div style="min-width:0;"><div class="plan-titleline">${escapePdfHtml(friendDisplayName(f))}</div><div class="plan-sub">${meta}</div></div></div>
+          <div class="plan-actions">${fp ? `<button type="button" class="plan-btn" data-fr-act="view" data-id="${escapePdfHtml(f.friend_id)}">View plan</button>` : ""}<button type="button" class="plan-btn" data-fr-act="rename" data-id="${escapePdfHtml(f.friend_id)}">Rename</button><button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
       }).join("") : `<div class="plans-empty">No friends yet.</div>`;
       body.innerHTML = html;
     }
