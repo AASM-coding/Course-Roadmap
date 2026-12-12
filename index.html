@@ -6495,14 +6495,38 @@ const FINAL_EXAM_ROWS = [
     }
 
     // ---- data loading ----
+    // Friendships are mutual: every link is stored in both directions, and one-way links
+    // (made before this was mutual) are completed automatically when Friends is opened.
     async function loadFriends() {
       friendsError = "";
       friendsList = []; friendPlans = {};
       if (!supabaseClient || !currentUser) return;
       const uid = String(currentUser.id);
-      const r = await supabaseClient.from("friends").select("friend_id, friend_username").eq("user_id", uid).order("created_at", { ascending: true });
-      if (r.error) { friendsError = r.error.message || "Could not load friends."; return; }
-      friendsList = r.data || [];
+      const r1 = await supabaseClient.from("friends").select("friend_id, friend_username").eq("user_id", uid).order("created_at", { ascending: true });
+      if (r1.error) { friendsError = r1.error.message || "Could not load friends."; return; }
+      const r2 = await supabaseClient.from("friends").select("user_id").eq("friend_id", uid);
+      const fwd = r1.data || [];
+      const have = new Set(fwd.map(f => String(f.friend_id)));
+      const missing = [...new Set((r2.data || []).map(x => String(x.user_id)))].filter(id => !have.has(id));
+      if (missing.length) {
+        const names = new Map();
+        const u = await supabaseClient.from("users").select("id, username").in("id", missing);
+        (u.data || []).forEach(x => names.set(String(x.id), x.username));
+        const still = missing.filter(id => !names.has(id));
+        if (still.length) {
+          const sp = await supabaseClient.from("shared_plans").select("user_id, username").in("user_id", still);
+          (sp.data || []).forEach(x => names.set(String(x.user_id), x.username));
+        }
+        const rows = missing.map(id => ({ user_id: uid, friend_id: id, friend_username: names.get(id) || "Friend" }));
+        await supabaseClient.from("friends").upsert(rows, { onConflict: "user_id,friend_id", ignoreDuplicates: true });
+        fwd.push(...rows.map(x => ({ friend_id: x.friend_id, friend_username: x.friend_username })));
+      }
+      // Make sure each friend also has me in their list.
+      if (fwd.length) {
+        const back = fwd.map(f => ({ user_id: String(f.friend_id), friend_id: uid, friend_username: currentUser.username }));
+        await supabaseClient.from("friends").upsert(back, { onConflict: "user_id,friend_id", ignoreDuplicates: true });
+      }
+      friendsList = fwd;
       if (friendsList.length) {
         const p = await supabaseClient.from("shared_plans").select("user_id, username, plan_name, block_ids").in("user_id", friendsList.map(f => f.friend_id));
         if (p.error) { friendsError = p.error.message || "Could not load friends' plans."; return; }
@@ -6520,15 +6544,20 @@ const FINAL_EXAM_ROWS = [
       const found = (data || []).find(u => String(u.username).toLowerCase() === name.toLowerCase());
       if (!found) { showToast(`No user named "${name}".`); return; }
       if (friendsList.some(f => String(f.friend_id) === String(found.id))) { showToast(`${found.username} is already your friend.`); return; }
-      const ins = await supabaseClient.from("friends").insert({ user_id: String(currentUser.id), friend_id: String(found.id), friend_username: found.username });
+      const ins = await supabaseClient.from("friends").upsert([
+        { user_id: String(currentUser.id), friend_id: String(found.id), friend_username: found.username },
+        { user_id: String(found.id), friend_id: String(currentUser.id), friend_username: currentUser.username }
+      ], { onConflict: "user_id,friend_id" });
       if (ins.error) { showToast("Could not add friend."); console.error(ins.error); return; }
       showToast(`Added ${found.username}.`);
       await loadFriends();
       renderFriendsModal();
     }
     async function removeFriend(fid) {
-      const { error } = await supabaseClient.from("friends").delete().eq("user_id", String(currentUser.id)).eq("friend_id", String(fid));
-      if (error) { showToast("Could not remove friend."); return; }
+      const me = String(currentUser.id), other = String(fid);
+      const d1 = await supabaseClient.from("friends").delete().eq("user_id", me).eq("friend_id", other);
+      const d2 = await supabaseClient.from("friends").delete().eq("user_id", other).eq("friend_id", me);
+      if (d1.error || d2.error) { showToast("Could not remove friend."); return; }
       friendsView = "list";
       await loadFriends();
       renderFriendsModal();
@@ -6565,7 +6594,7 @@ const FINAL_EXAM_ROWS = [
       if (friendsView !== "list") { renderFriendDetail(body, title, sub, me, myBlk); return; }
 
       title.textContent = "Friends";
-      sub.textContent = "Search a username to add a friend and see their favorite plan.";
+      sub.textContent = "Add a friend by username. You both see each other\u2019s favorite plan.";
       const withPlan = friendsList.filter(f => friendPlans[f.friend_id]);
       let html = `<div class="fr-add"><input id="friendSearchInput" maxlength="32" placeholder="Search by username" autocapitalize="none" spellcheck="false"><button type="button" class="plan-btn primary" data-fr-act="add">Add</button></div>`;
       html += me
