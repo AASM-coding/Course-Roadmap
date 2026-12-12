@@ -805,6 +805,18 @@
       #pdfPrintRoot .pdf-page { page-break-after: always; break-after: page; }
       #pdfPrintRoot .pdf-page:last-child { page-break-after: auto; break-after: auto; }
     }
+    .plan-star { border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; padding: 0 2px; color: var(--muted); }
+    .plan-star.on { color: #f5b301; }
+    #dryRunFriendsModal { z-index: 140; }
+    #dryRunFriendsModal .modal { max-width: 680px; width: 100%; }
+    #dryRunFriendsModal .modal-body { padding: 8px 18px 18px; }
+    .fr-add { display: flex; gap: 8px; margin: 6px 0 12px; }
+    .fr-add input { flex: 1; min-width: 0; border: 0.5px solid var(--separator); border-radius: 10px; padding: 10px 12px; font: inherit; background: var(--surface-2); color: var(--text); }
+    .fr-card { padding: 12px; border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; font-size: 14px; line-height: 1.45; }
+    .fr-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 6px; }
+    .fr-line { padding: 8px 0; border-bottom: 0.5px solid var(--separator); font-size: 14px; }
+    .fr-line:last-child { border-bottom: 0; }
+    .fr-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; margin: 3px 4px 0 0; }
     #pdfPrintRoot { display: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
@@ -1436,6 +1448,9 @@
           <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
             <span class="icon" data-lucide="flag"></span>Critical courses
           </button>
+          <button class="action-button primary" id="topFriendsBtn" type="button" title="Friends">
+            <span class="icon" data-lucide="users"></span>Friends
+          </button>
           <button class="action-button" id="toolsBtn" type="button" title="Map" aria-haspopup="true" aria-expanded="false">
             <span class="icon" data-lucide="map"></span><span class="btn-label">Map</span>
           </button>
@@ -1869,6 +1884,18 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       </div>
       <div class="modal-body" id="dryRunPlansBody"></div>
       <div class="plans-footer" id="dryRunPlansFooter"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="dryRunFriendsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dryRunFriendsTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="dryRunFriendsTitle">Friends</div>
+          <div class="modal-subtitle" id="dryRunFriendsSub"></div>
+        </div>
+        <button class="drawer-close" id="closeDryRunFriendsBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body" id="dryRunFriendsBody"></div>
     </div>
   </div>
   <div class="modal-backdrop" id="dryRunSaveNameModal">
@@ -4685,6 +4712,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.getElementById("dryRunContent").addEventListener("click", (e) => {
         if (e.target.closest("#dryRunSaveLoadoutBtn")) { openDryRunSaveDialog(); return; }
         if (e.target.closest("#dryRunPlansBtn")) { openDryRunPlans(); return; }
+        if (e.target.closest("#dryRunFriendsBtn")) { openFriends(); return; }
         if (e.target.closest("#dryRunRetakeToggle")) {
           dryRunRetakePanelOpen = !dryRunRetakePanelOpen;
           renderDryRunTable("select");
@@ -6137,7 +6165,8 @@ const FINAL_EXAM_ROWS = [
       const raw = Array.isArray(state.dryRunPlans) ? state.dryRunPlans : [];
       return raw.filter(p => p && Array.isArray(p.ids))
         .slice(0, DRY_RUN_PLAN_MAX)
-        .map(p => ({ name: String(p.name || "").slice(0, 40), ids: p.ids.slice() }));
+        .map(p => ({ name: String(p.name || "").slice(0, 40), ids: p.ids.slice(), fav: !!p.fav }))
+        .map((p, i, arr) => ({ ...p, fav: p.fav && arr.findIndex(q => q.fav) === i }));
     }
     function dryRunPlanLabel(plan, i) { return (plan && plan.name && plan.name.trim()) || `Plan ${i + 1}`; }
     function dryRunPlanEntries(plan) {
@@ -6152,6 +6181,7 @@ const FINAL_EXAM_ROWS = [
     function dryRunPlansStore(plans) {
       state.dryRunPlans = plans;
       saveState();
+      dryRunScheduleFavoriteSync();
     }
 
     function openDryRunPlans() {
@@ -6178,7 +6208,7 @@ const FINAL_EXAM_ROWS = [
           return `<div class="plan-item">
             <input type="checkbox" data-plan-pick="${i}" ${dryRunPlansPick.has(i) ? "checked" : ""} aria-label="Select plan ${i + 1} for printing">${dryRunPlansPick.has(i) ? `<span class="plan-order" title="Print order">${[...dryRunPlansPick].indexOf(i) + 1}</span>` : ""}
             <div class="plan-info">
-              <div class="plan-titleline"><span>${i + 1}.</span><input class="plan-name" data-plan-name="${i}" maxlength="40" value="${escapePdfHtml(dryRunPlanLabel(plan, i))}" aria-label="Plan ${i + 1} name"></div>
+              <div class="plan-titleline"><span>${i + 1}.</span><input class="plan-name" data-plan-name="${i}" maxlength="40" value="${escapePdfHtml(dryRunPlanLabel(plan, i))}" aria-label="Plan ${i + 1} name"><button type="button" class="plan-star ${plan.fav ? "on" : ""}" data-plans-act="fav" data-i="${i}" title="${plan.fav ? "Favorite plan (shared with friends)" : "Mark as favorite"}" aria-label="Toggle favorite">${plan.fav ? "★" : "☆"}</button></div>
               <div class="plan-sub">${entries.length} timetable blocks · ${courses.length} course${courses.length === 1 ? "" : "s"}</div>
               <div class="plan-courses">${courses.length ? courses.map(([code, name]) => `<span><b>${escapePdfHtml(code)}</b>${name ? ` <i>· ${escapePdfHtml(name)}</i>` : ""}</span>`).join("") : `<span><i>Courses no longer in the timetable</i></span>`}</div>
             </div>
@@ -6199,6 +6229,15 @@ const FINAL_EXAM_ROWS = [
       const plans = dryRunPlansList();
       if (act === "print") {
         printDryRunPlans([...dryRunPlansPick]); // order they were ticked
+        return;
+      }
+      if (act === "fav") {
+        const wasFav = plans[i] && plans[i].fav;
+        plans.forEach(p => { p.fav = false; });
+        if (plans[i] && !wasFav) plans[i].fav = true;
+        dryRunPlansStore(plans);
+        renderDryRunPlansModal();
+        showToast(wasFav ? "Favorite removed." : `${dryRunPlanLabel(plans[i], i)} is now your favorite plan.`);
         return;
       }
       if (act === "delete") {
@@ -6254,9 +6293,9 @@ const FINAL_EXAM_ROWS = [
       const plans = dryRunPlansList();
       const name = document.getElementById("dryRunSaveNameInput").value.trim();
       const slotEl = document.getElementById("dryRunSaveSlot");
-      const plan = { name, ids: sel.map(e => e.id) };
+      const plan = { name, ids: sel.map(e => e.id), fav: false };
       let idx;
-      if (plans.length >= DRY_RUN_PLAN_MAX) { idx = Number(slotEl ? slotEl.value : 0); plans[idx] = plan; }
+      if (plans.length >= DRY_RUN_PLAN_MAX) { idx = Number(slotEl ? slotEl.value : 0); plan.fav = !!plans[idx].fav; plans[idx] = plan; }
       else { plans.push(plan); idx = plans.length - 1; }
       dryRunPlansStore(plans);
       closeDryRunSaveDialog();
@@ -6346,6 +6385,264 @@ const FINAL_EXAM_ROWS = [
       window.addEventListener("afterprint", cleanup);
       window.print();
     }
+
+    // ===== Favorite plan sync + Friends (compare plans, shared courses, gaps) =====
+    const FRIEND_MIN_GAP = 30; // minutes
+    let favSyncTimer = null;
+    let friendsList = [];
+    let friendPlans = {};
+    let friendsView = "list"; // "list" | friend id
+    let friendsError = "";
+    let friendsLoading = false;
+
+    function dryRunFavoritePlan() {
+      const list = dryRunPlansList();
+      const i = list.findIndex(p => p.fav);
+      return i >= 0 ? { plan: list[i], index: i } : null;
+    }
+    function dryRunScheduleFavoriteSync() {
+      clearTimeout(favSyncTimer);
+      favSyncTimer = setTimeout(dryRunSyncFavoriteNow, 800);
+    }
+    async function dryRunSyncFavoriteNow() {
+      if (!supabaseClient || !currentUser) return;
+      const uid = String(currentUser.id);
+      const fav = dryRunFavoritePlan();
+      try {
+        if (fav) {
+          const ids = dryRunPlanEntries(fav.plan).map(e => e.id);
+          const { error } = await supabaseClient.from("shared_plans").upsert({
+            user_id: uid, username: currentUser.username,
+            plan_name: dryRunPlanLabel(fav.plan, fav.index),
+            block_ids: ids, updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" });
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient.from("shared_plans").delete().eq("user_id", uid);
+          if (error) throw error;
+        }
+      } catch (err) {
+        console.error("Favorite plan sync failed:", err.message || err);
+      }
+    }
+
+    // ---- schedule maths (uses the current time mode so Ramadan times stay consistent) ----
+    function friendBlocks(ids) {
+      const set = new Set(ids || []);
+      return DRY_RUN_SCHEDULE.filter(e => set.has(e.id)).map(dryRunDisplayEntry);
+    }
+    function fmtT(m) { return formatDryRunTime(Math.round(m)); }
+    function fmtRange(a, b) { return `${fmtT(a)} – ${fmtT(b)}`; }
+    function dayShort(d) { return String(d).slice(0, 3); }
+    function mergedBusy(blocks, day) {
+      const b = blocks.filter(x => x.day === day).sort((a, c) => a.start - c.start);
+      const merged = [];
+      b.forEach(x => {
+        const last = merged[merged.length - 1];
+        if (last && x.start <= last.end) last.end = Math.max(last.end, x.end);
+        else merged.push({ start: x.start, end: x.end });
+      });
+      return merged;
+    }
+    // A gap = free time between two classes on the same day, at least FRIEND_MIN_GAP minutes.
+    function planGaps(blocks) {
+      const out = [];
+      DRY_RUN_DAYS.forEach(day => {
+        const m = mergedBusy(blocks, day);
+        for (let i = 0; i < m.length - 1; i++) {
+          const s = m[i].end, e = m[i + 1].start;
+          if (e - s >= FRIEND_MIN_GAP) out.push({ day, start: s, end: e });
+        }
+      });
+      return out;
+    }
+    function gapOverlap(a, b) {
+      if (a.day !== b.day) return null;
+      const s = Math.max(a.start, b.start), e = Math.min(a.end, b.end);
+      return e - s >= FRIEND_MIN_GAP ? { day: a.day, start: s, end: e } : null;
+    }
+    function sharedGapsWith(myGaps, friendBlk) {
+      const fg = planGaps(friendBlk);
+      const out = [];
+      myGaps.forEach(g => fg.forEach(h => { const o = gapOverlap(g, h); if (o) out.push(o); }));
+      return out;
+    }
+    function compareWithFriend(myBlk, theirBlk) {
+      const myIds = new Set(myBlk.map(b => b.id));
+      const together = theirBlk.filter(b => myIds.has(b.id));
+      const togetherKeys = new Set(together.map(b => b.code + "|" + b.session));
+      const key = b => b.code + "|" + b.session;
+      const myKeys = new Map(myBlk.map(b => [key(b), b]));
+      const sameCourseOther = [];
+      const seen = new Set();
+      theirBlk.forEach(b => {
+        const k = key(b);
+        if (!myKeys.has(k) || togetherKeys.has(k) || seen.has(k)) return;
+        seen.add(k);
+        const mine = myBlk.filter(x => key(x) === k);
+        sameCourseOther.push({ code: b.code, name: b.name, session: b.session, mine, theirs: theirBlk.filter(x => key(x) === k) });
+      });
+      const similar = [];
+      myBlk.forEach(a => theirBlk.forEach(b => {
+        if (a.day !== b.day || a.code === b.code) return;
+        const ov = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+        if (ov >= FRIEND_MIN_GAP || Math.abs(a.start - b.start) <= FRIEND_MIN_GAP) similar.push({ a, b });
+      }));
+      return { together, sameCourseOther, similar };
+    }
+    function blkLabel(b) {
+      return `${dayShort(b.day)} ${fmtRange(b.start, b.end)}${b.group ? " · grp " + escapePdfHtml(b.group) : ""}`;
+    }
+
+    // ---- data loading ----
+    async function loadFriends() {
+      friendsError = "";
+      friendsList = []; friendPlans = {};
+      if (!supabaseClient || !currentUser) return;
+      const uid = String(currentUser.id);
+      const r = await supabaseClient.from("friends").select("friend_id, friend_username").eq("user_id", uid).order("created_at", { ascending: true });
+      if (r.error) { friendsError = r.error.message || "Could not load friends."; return; }
+      friendsList = r.data || [];
+      if (friendsList.length) {
+        const p = await supabaseClient.from("shared_plans").select("user_id, username, plan_name, block_ids").in("user_id", friendsList.map(f => f.friend_id));
+        if (p.error) { friendsError = p.error.message || "Could not load friends' plans."; return; }
+        (p.data || []).forEach(x => { friendPlans[x.user_id] = x; });
+      }
+    }
+    async function addFriendByUsername(raw) {
+      const name = String(raw || "").trim();
+      if (!name) return;
+      if (!supabaseClient || !currentUser) { showToast("Sign in to add friends."); return; }
+      if (name.toLowerCase() === String(currentUser.username).toLowerCase()) { showToast("That's your own username."); return; }
+      const pat = name.replace(/[\\%_]/g, m => "\\" + m);
+      const { data, error } = await supabaseClient.from("users").select("id, username").ilike("username", pat).limit(5);
+      if (error) { showToast("Search failed. Check your connection."); return; }
+      const found = (data || []).find(u => String(u.username).toLowerCase() === name.toLowerCase());
+      if (!found) { showToast(`No user named "${name}".`); return; }
+      if (friendsList.some(f => String(f.friend_id) === String(found.id))) { showToast(`${found.username} is already your friend.`); return; }
+      const ins = await supabaseClient.from("friends").insert({ user_id: String(currentUser.id), friend_id: String(found.id), friend_username: found.username });
+      if (ins.error) { showToast("Could not add friend."); console.error(ins.error); return; }
+      showToast(`Added ${found.username}.`);
+      await loadFriends();
+      renderFriendsModal();
+    }
+    async function removeFriend(fid) {
+      const { error } = await supabaseClient.from("friends").delete().eq("user_id", String(currentUser.id)).eq("friend_id", String(fid));
+      if (error) { showToast("Could not remove friend."); return; }
+      friendsView = "list";
+      await loadFriends();
+      renderFriendsModal();
+    }
+
+    // ---- UI ----
+    async function openFriends() {
+      friendsView = "list";
+      document.getElementById("dryRunFriendsModal").classList.add("open");
+      document.getElementById("dryRunFriendsBody").innerHTML = `<div class="plans-empty">Loading…</div>`;
+      friendsLoading = true;
+      if (supabaseClient && currentUser) { await dryRunSyncFavoriteNow(); await loadFriends(); }
+      friendsLoading = false;
+      renderFriendsModal();
+    }
+    function closeFriends() { document.getElementById("dryRunFriendsModal").classList.remove("open"); }
+
+    function renderFriendsModal() {
+      const body = document.getElementById("dryRunFriendsBody");
+      const title = document.getElementById("dryRunFriendsTitle");
+      const sub = document.getElementById("dryRunFriendsSub");
+      if (!supabaseClient || !currentUser) {
+        title.textContent = "Friends"; sub.textContent = "";
+        body.innerHTML = `<div class="plans-empty">Sign in to your account to connect with friends.</div>`;
+        return;
+      }
+      if (friendsError) {
+        title.textContent = "Friends"; sub.textContent = "";
+        body.innerHTML = `<div class="plans-empty">Friends isn't set up in the database yet.<br>Run <strong>friends-setup.sql</strong> in the Supabase SQL editor, then reopen this window.<br><span class="plan-sub">${escapePdfHtml(friendsError)}</span></div>`;
+        return;
+      }
+      const me = dryRunFavoritePlan();
+      const myBlk = me ? friendBlocks(dryRunPlanEntries(me.plan).map(e => e.id)) : [];
+      if (friendsView !== "list") { renderFriendDetail(body, title, sub, me, myBlk); return; }
+
+      title.textContent = "Friends";
+      sub.textContent = "Search a username to add a friend and see their favorite plan.";
+      const withPlan = friendsList.filter(f => friendPlans[f.friend_id]);
+      let html = `<div class="fr-add"><input id="friendSearchInput" maxlength="32" placeholder="Search by username" autocapitalize="none" spellcheck="false"><button type="button" class="plan-btn primary" data-fr-act="add">Add</button></div>`;
+      html += me
+        ? `<div class="plan-sub" style="margin-bottom:8px;">Your favorite plan: <strong>★ ${escapePdfHtml(dryRunPlanLabel(me.plan, me.index))}</strong></div>`
+        : `<div class="fr-card">Mark one of your saved plans with ★ in <strong>Loadout plans</strong> so friends can see it and so you can compare.</div>`;
+
+      if (me && withPlan.length) {
+        const myGaps = planGaps(myBlk);
+        const total = new Set();
+        const rows = myGaps.map(g => {
+          const free = [];
+          withPlan.forEach(f => {
+            const fb = friendBlocks(friendPlans[f.friend_id].block_ids);
+            const ov = planGaps(fb).map(h => gapOverlap(g, h)).filter(Boolean);
+            if (ov.length) { free.push(f.friend_username); total.add(f.friend_id); }
+          });
+          return { g, free };
+        });
+        html += `<div class="fr-card"><strong>You can share gaps with ${total.size} of ${friendsList.length} friend${friendsList.length === 1 ? "" : "s"}.</strong>
+          <div class="plan-sub">A gap is free time of at least ${FRIEND_MIN_GAP} minutes between two of your classes.</div></div>`;
+        html += `<div class="fr-h">Your gaps</div>`;
+        html += rows.length ? rows.map(({ g, free }) => `<div class="fr-line"><strong>${dayShort(g.day)} ${fmtRange(g.start, g.end)}</strong> <span class="plan-sub">(${Math.round(g.end - g.start)} min)</span><div>${free.length ? free.map(n => `<span class="fr-chip">${escapePdfHtml(n)}</span>`).join("") : `<span class="plan-sub">No friends free</span>`}</div></div>`).join("") : `<div class="plan-sub">Your favorite plan has no gaps.</div>`;
+      }
+
+      html += `<div class="fr-h">Friends (${friendsList.length})</div>`;
+      html += friendsList.length ? friendsList.map(f => {
+        const fp = friendPlans[f.friend_id];
+        const meta = fp ? `★ ${escapePdfHtml(fp.plan_name || "Favorite plan")} · ${[...new Set(friendBlocks(fp.block_ids).map(b => b.code))].length} courses` : "No favorite plan shared yet";
+        return `<div class="plan-item"><div class="plan-info"><div class="plan-titleline">${escapePdfHtml(f.friend_username)}</div><div class="plan-sub">${meta}</div></div>
+          <div class="plan-actions">${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
+      }).join("") : `<div class="plans-empty">No friends yet.</div>`;
+      body.innerHTML = html;
+    }
+
+    function renderFriendDetail(body, title, sub, me, myBlk) {
+      const f = friendsList.find(x => String(x.friend_id) === String(friendsView));
+      const fp = f && friendPlans[f.friend_id];
+      if (!f || !fp || !me) { friendsView = "list"; renderFriendsModal(); return; }
+      const theirBlk = friendBlocks(fp.block_ids);
+      const cmp = compareWithFriend(myBlk, theirBlk);
+      const shared = sharedGapsWith(planGaps(myBlk), theirBlk);
+      title.textContent = f.friend_username;
+      sub.textContent = `Favorite plan: ${fp.plan_name || "Plan"} · compared with your ★ ${dryRunPlanLabel(me.plan, me.index)}`;
+      const together = cmp.together.sort((a, b) => a.code.localeCompare(b.code));
+      let html = `<button type="button" class="plan-btn" data-fr-act="back" style="margin-bottom:8px;">‹ Back</button>`;
+      html += `<div class="fr-h">Together (same section) · ${together.length}</div>`;
+      html += together.length ? together.map(b => `<div class="fr-line"><strong>${escapePdfHtml(b.code)}</strong> <span class="plan-sub">${escapePdfHtml(b.session)} · ${blkLabel(b)}</span></div>`).join("") : `<div class="plan-sub">No identical sections.</div>`;
+      html += `<div class="fr-h">Same course, different section · ${cmp.sameCourseOther.length}</div>`;
+      html += cmp.sameCourseOther.length ? cmp.sameCourseOther.map(c => `<div class="fr-line"><strong>${escapePdfHtml(c.code)}</strong> <span class="plan-sub">${escapePdfHtml(c.session)}</span><div class="plan-sub">You: ${c.mine.map(blkLabel).join(", ")}<br>${escapePdfHtml(f.friend_username)}: ${c.theirs.map(blkLabel).join(", ")}</div></div>`).join("") : `<div class="plan-sub">None.</div>`;
+      html += `<div class="fr-h">Similar time slots · ${cmp.similar.length}</div>`;
+      html += cmp.similar.length ? cmp.similar.slice(0, 20).map(({ a, b }) => `<div class="fr-line"><strong>${dayShort(a.day)}</strong> <span class="plan-sub">You: ${escapePdfHtml(a.code)} ${fmtRange(a.start, a.end)}<br>${escapePdfHtml(f.friend_username)}: ${escapePdfHtml(b.code)} ${fmtRange(b.start, b.end)}</span></div>`).join("") + (cmp.similar.length > 20 ? `<div class="plan-sub">+${cmp.similar.length - 20} more</div>` : "") : `<div class="plan-sub">None.</div>`;
+      html += `<div class="fr-h">Gaps you share · ${shared.length}</div>`;
+      html += shared.length ? shared.map(o => `<div class="fr-line"><strong>${dayShort(o.day)} ${fmtRange(o.start, o.end)}</strong> <span class="plan-sub">(${Math.round(o.end - o.start)} min)</span></div>`).join("") : `<div class="plan-sub">No overlapping gaps of ${FRIEND_MIN_GAP}+ minutes.</div>`;
+      body.innerHTML = html;
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#topFriendsBtn")) openFriends();
+    });
+    document.addEventListener("click", async (e) => {
+      const modal = document.getElementById("dryRunFriendsModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      if (e.target === modal || e.target.closest("#closeDryRunFriendsBtn")) { closeFriends(); return; }
+      const btn = e.target.closest("[data-fr-act]");
+      if (!btn || !modal.contains(btn)) return;
+      const act = btn.dataset.frAct;
+      if (act === "add") { await addFriendByUsername(document.getElementById("friendSearchInput").value); }
+      else if (act === "compare") { friendsView = btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
+      else if (act === "back") { friendsView = "list"; renderFriendsModal(); }
+      else if (act === "remove") {
+        if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirm"; btn.classList.add("confirm"); return; }
+        await removeFriend(btn.dataset.id);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target && e.target.id === "friendSearchInput") { e.preventDefault(); addFriendByUsername(e.target.value); }
+    });
 
     function printWillingTermList() {
       const selectedCodes = Array.isArray(state.willingList) ? state.willingList : [];
@@ -6520,7 +6817,8 @@ const FINAL_EXAM_ROWS = [
       const toggle0 = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
       const toggle = toggle0 +
         `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current loadout">Save</button>` +
-        `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Loadout plans</button>`;
+        `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Loadout plans</button>` +
+        `<button type="button" id="dryRunFriendsBtn" class="plan-pill" style="background:#30b36b;box-shadow:0 1px 2px rgba(48,179,107,0.4);">Friends</button>`;
       if (!dryRunRetakePanelOpen) return toggle;
       const chosen = new Set(dryRunRetakeChoices());
       const items = dryRunRetakeOptions().map(([code, name]) =>
