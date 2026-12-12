@@ -697,6 +697,43 @@
     #dryRunModal[data-dry-theme="light"] .dry-hide-panel { background: #f2f2f7; color: #000000; }
     #dryRunModal[data-dry-theme="light"] .dry-hide-note { color: #6e6e73; }
 
+
+    /* ===== Dry Run loadout plans ===== */
+    .plan-pill { border:0; cursor:pointer; padding:5px 12px; border-radius:999px; color:#fff; font-size:12px; font-weight:600; font-family:inherit; }
+    #dryRunPlansModal { z-index: 140; }
+    #dryRunPlansModal .modal { max-width: 680px; width: 100%; }
+    #dryRunPlansModal .modal-body { padding: 4px 18px 8px; }
+    .plan-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 0.5px solid var(--separator); }
+    .plan-item:last-child { border-bottom: 0; }
+    .plan-item input[type=checkbox] { width: 18px; height: 18px; margin-top: 4px; flex: 0 0 auto; }
+    .plan-info { flex: 1 1 auto; min-width: 0; }
+    .plan-titleline { display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
+    .plan-name { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 8px; padding: 2px 6px; margin-left: -6px; font: inherit; font-weight: 700; background: transparent; color: var(--text); }
+    .plan-name:focus { outline: none; background: var(--surface-2); box-shadow: 0 0 0 1.5px var(--accent); }
+    .plan-sub { margin-top: 2px; font-size: 13px; color: var(--muted); }
+    .plan-courses { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text); }
+    .plan-courses span b { font-weight: 700; }
+    .plan-courses span i { font-style: normal; color: var(--muted); }
+    .plan-order { flex: 0 0 auto; min-width: 22px; height: 22px; margin-top: 2px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .plan-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+    .plan-btn { border: 0; cursor: pointer; padding: 9px 14px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; background: var(--surface-3); color: var(--accent); }
+    .plan-btn.danger { color: var(--destructive); }
+    .plan-btn.danger.confirm { background: var(--destructive); color: #fff; }
+    .plan-btn.primary { background: var(--accent); color: #fff; }
+    .plan-btn:disabled { opacity: .45; cursor: default; }
+    .plans-empty { padding: 36px 8px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .plans-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; background: var(--surface); border-top: 0.5px solid var(--separator); font-size: 14px; color: var(--muted); }
+    .plans-footer .plan-btn.primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; }
+    #dryRunSaveNameModal { z-index: 150; align-items: center; }
+    #dryRunSaveNameModal .modal { max-width: 420px; border-radius: 14px; }
+    #dryRunSaveNameModal .modal-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
+    #dryRunSaveNameModal .control { width: 100%; box-sizing: border-box; }
+    .plan-save-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    @media (max-width: 520px) { .plan-item { flex-wrap: wrap; } .plan-actions { width: 100%; justify-content: flex-end; } }
+    @media print {
+      #pdfPrintRoot .pdf-page { page-break-after: always; break-after: page; }
+      #pdfPrintRoot .pdf-page:last-child { page-break-after: auto; break-after: auto; }
+    }
     #pdfPrintRoot { display: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
@@ -1206,6 +1243,51 @@
     html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-day-header, html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-time-head { background: #15301f; }
     html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-action { color: #e8c04a; }
     html[data-palette="ramadan"][data-theme="dark"] #dryRunModal .dry-run-action.primary { background: #e8c04a; color: #0b1a12; }
+
+    /* ===== PHONE TOP BAR: compact hierarchy and predictable horizontal toolbars ===== */
+    @media (max-width: 850px) {
+      .topbar-inner { padding: 8px 12px 9px; }
+      .brand-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 10px;
+      }
+      .brand-row > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+      .brand-title { font-size: 21px; line-height: 1.1; }
+      .brand-row .metrics { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; margin: 0; }
+      .brand-row .account-user-chip { grid-column: 2; grid-row: 1; max-width: min(48vw, 220px); gap: 6px; }
+      .account-user-chip .account-name-text { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+      .account-user-chip .account-avatar, .account-user-chip .account-avatar.account-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+      .account-user-chip .account-avatar .icon { width: 17px; height: 17px; }
+      .account-user-chip button.account-logout, #accountLogoutBtn { padding: 6px 9px; font-size: 11px; }
+      .action-row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 7px;
+        margin-top: 8px;
+        padding: 1px 0 3px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .action-row::-webkit-scrollbar { display: none; }
+      .action-button { min-height: 34px; padding: 6px 11px; font-size: 12px; }
+      .filter-row { margin-top: 7px; gap: 6px; }
+      .filter-row > .control, .filter-row > select { min-height: 32px; }
+      .training-strip { margin-top: 6px; }
+    }
+    @media (max-width: 380px) {
+      .topbar-inner { padding-left: 9px; padding-right: 9px; }
+      .brand-title { font-size: 19px; }
+      .metric { padding: 6px 6px 5px; }
+      .metric-value { font-size: 13px; }
+      .metric-label { font-size: 10px; }
+      .action-row { gap: 5px; }
+      .action-button { padding-left: 9px; padding-right: 9px; }
+    }
   </style>
 
 </head>
@@ -1703,6 +1785,32 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
   </div>
 
   <!-- RESET CONFIRMATION -->
+  <!-- DRY RUN LOADOUT PLANS -->
+  <div class="modal-backdrop" id="dryRunPlansModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dryRunPlansTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="dryRunPlansTitle">Loadout plans</div>
+          <div class="modal-subtitle">Save up to 10 timetable loadouts, load any plan, or select several plans to print one per page.</div>
+        </div>
+        <button class="drawer-close" id="closeDryRunPlansBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body" id="dryRunPlansBody"></div>
+      <div class="plans-footer" id="dryRunPlansFooter"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="dryRunSaveNameModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dryRunSaveNameTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="dryRunSaveNameTitle">Save loadout</div>
+          <div class="modal-subtitle" id="dryRunSaveNameSub"></div>
+        </div>
+      </div>
+      <div class="modal-body" id="dryRunSaveNameBody"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="resetConfirmModal">
     <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
@@ -3458,6 +3566,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         dryRunSchedule: dryRunOverrideSchedule,
         dryRunHidden: Array.isArray(state.dryRunHidden) ? state.dryRunHidden : [],
         dryRunRetakes: Array.isArray(state.dryRunRetakes) ? state.dryRunRetakes : [],
+        dryRunPlans: Array.isArray(state.dryRunPlans) ? state.dryRunPlans : [],
         profilePhoto: state.profilePhoto || null,
       };
     }
@@ -3520,6 +3629,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           if (dryRunOverrideSchedule) DRY_RUN_SCHEDULE = dryRunOverrideSchedule;
           state.dryRunHidden = Array.isArray(saved.dryRunHidden) ? saved.dryRunHidden : [];
           state.dryRunRetakes = Array.isArray(saved.dryRunRetakes) ? saved.dryRunRetakes : [];
+          state.dryRunPlans = Array.isArray(saved.dryRunPlans) ? saved.dryRunPlans : [];
           state.totalYears = saved.totalYears || 4;
           state.startYear = saved.startYear || getFallbackStartYear();
           state.hiddenBeforeIndex = Number.isInteger(saved.hiddenBeforeIndex) ? saved.hiddenBeforeIndex : null;
@@ -4501,6 +4611,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.body.appendChild(document.getElementById("toolsMenu"));
 
       document.getElementById("dryRunContent").addEventListener("click", (e) => {
+        if (e.target.closest("#dryRunSaveLoadoutBtn")) { openDryRunSaveDialog(); return; }
+        if (e.target.closest("#dryRunPlansBtn")) { openDryRunPlans(); return; }
         if (e.target.closest("#dryRunRetakeToggle")) {
           dryRunRetakePanelOpen = !dryRunRetakePanelOpen;
           renderDryRunTable("select");
@@ -4655,6 +4767,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         resetStateToDefaults();
         state.dryRunHidden = [];
         state.dryRunRetakes = [];
+        state.dryRunPlans = [];
         dryRunHidePanelOpen = false;
         dryRunRetakePanelOpen = false;
         state.pinnedCode = null;
@@ -5874,13 +5987,7 @@ const FINAL_EXAM_ROWS = [
       window.print();
     }
 
-    function printDryRunSchedule() {
-      const entries = getDryRunSelectedEntries(DRY_RUN_SCHEDULE).map(dryRunDisplayEntry);
-      if (!entries.length) {
-        showToast("There is no saved Dry Run schedule to print yet.");
-        return;
-      }
-
+    function dryRunPrintTimetableHtml(entries) {
       // Build an Excel-style weekly timetable using the active standard or Ramadan time scale.
       const firstHour = 8;
       const startMinute = firstHour * 60;
@@ -5935,7 +6042,237 @@ const FINAL_EXAM_ROWS = [
       });
       html += `</div>`;
       if (dryRunRamadanMode) html = `<div class="ramadan-print">${html}</div>`;
+      return html;
+    }
+
+    function printDryRunSchedule() {
+      const entries = getDryRunSelectedEntries(DRY_RUN_SCHEDULE).map(dryRunDisplayEntry);
+      if (!entries.length) {
+        showToast("There is no saved Dry Run schedule to print yet.");
+        return;
+      }
+
+      const html = dryRunPrintTimetableHtml(entries);
       openPrintView(dryRunRamadanMode ? "MEE-Roadmap - Saved Dry Run Schedule (Ramadan Times)" : "MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`, html, "portrait");
+    }
+
+    // ===== Dry Run loadout plans: up to 10 named, saved timetables =====
+    const DRY_RUN_PLAN_MAX = 10;
+    let dryRunPlansPick = new Set();     // indices ticked for printing
+    let dryRunPlansDeleteIdx = null;     // plan awaiting delete confirmation
+
+    function dryRunPlansList() {
+      const raw = Array.isArray(state.dryRunPlans) ? state.dryRunPlans : [];
+      return raw.filter(p => p && Array.isArray(p.ids))
+        .slice(0, DRY_RUN_PLAN_MAX)
+        .map(p => ({ name: String(p.name || "").slice(0, 40), ids: p.ids.slice() }));
+    }
+    function dryRunPlanLabel(plan, i) { return (plan && plan.name && plan.name.trim()) || `Plan ${i + 1}`; }
+    function dryRunPlanEntries(plan) {
+      const ids = new Set(plan.ids);
+      return DRY_RUN_SCHEDULE.filter(e => ids.has(e.id));
+    }
+    function dryRunPlanCourses(plan) {
+      const map = new Map();
+      dryRunPlanEntries(plan).forEach(e => { if (!map.has(e.code)) map.set(e.code, e.name || ""); });
+      return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    }
+    function dryRunPlansStore(plans) {
+      state.dryRunPlans = plans;
+      saveState();
+    }
+
+    function openDryRunPlans() {
+      dryRunPlansDeleteIdx = null;
+      document.getElementById("dryRunPlansModal").classList.add("open");
+      renderDryRunPlansModal();
+    }
+    function closeDryRunPlans() {
+      document.getElementById("dryRunPlansModal").classList.remove("open");
+    }
+
+    function renderDryRunPlansModal() {
+      const body = document.getElementById("dryRunPlansBody");
+      const footer = document.getElementById("dryRunPlansFooter");
+      const plans = dryRunPlansList();
+      dryRunPlansPick = new Set([...dryRunPlansPick].filter(i => i < plans.length));
+      if (!plans.length) {
+        body.innerHTML = `<div class="plans-empty">No saved plans yet.<br>Press <strong>Save</strong> to store your current loadout.</div>`;
+      } else {
+        body.innerHTML = plans.map((plan, i) => {
+          const entries = dryRunPlanEntries(plan);
+          const courses = dryRunPlanCourses(plan);
+          const confirmDel = dryRunPlansDeleteIdx === i;
+          return `<div class="plan-item">
+            <input type="checkbox" data-plan-pick="${i}" ${dryRunPlansPick.has(i) ? "checked" : ""} aria-label="Select plan ${i + 1} for printing">${dryRunPlansPick.has(i) ? `<span class="plan-order" title="Print order">${[...dryRunPlansPick].indexOf(i) + 1}</span>` : ""}
+            <div class="plan-info">
+              <div class="plan-titleline"><span>${i + 1}.</span><input class="plan-name" data-plan-name="${i}" maxlength="40" value="${escapePdfHtml(dryRunPlanLabel(plan, i))}" aria-label="Plan ${i + 1} name"></div>
+              <div class="plan-sub">${entries.length} timetable blocks · ${courses.length} course${courses.length === 1 ? "" : "s"}</div>
+              <div class="plan-courses">${courses.length ? courses.map(([code, name]) => `<span><b>${escapePdfHtml(code)}</b>${name ? ` <i>· ${escapePdfHtml(name)}</i>` : ""}</span>`).join("") : `<span><i>Courses no longer in the timetable</i></span>`}</div>
+            </div>
+            <div class="plan-actions">
+              <button type="button" class="plan-btn" data-plans-act="load" data-i="${i}">Load</button>
+              <button type="button" class="plan-btn danger ${confirmDel ? "confirm" : ""}" data-plans-act="delete" data-i="${i}">${confirmDel ? "Confirm" : "Delete"}</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      const n = dryRunPlansPick.size;
+      footer.innerHTML = `<span>${n} plan${n === 1 ? "" : "s"} selected for printing</span>
+        <button type="button" class="plan-btn primary" data-plans-act="print" ${n ? "" : "disabled"}><span class="icon" data-lucide="printer"></span>Print selected plans</button>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function dryRunPlansAction(act, i) {
+      const plans = dryRunPlansList();
+      if (act === "print") {
+        printDryRunPlans([...dryRunPlansPick]); // order they were ticked
+        return;
+      }
+      if (act === "delete") {
+        if (dryRunPlansDeleteIdx !== i) { dryRunPlansDeleteIdx = i; renderDryRunPlansModal(); return; }
+        plans.splice(i, 1);
+        dryRunPlansStore(plans);
+        dryRunPlansDeleteIdx = null;
+        dryRunPlansPick = new Set();
+        renderDryRunPlansModal();
+        showToast("Plan deleted.");
+        return;
+      }
+      if (act === "load") {
+        const plan = plans[i];
+        if (!plan) return;
+        const valid = dryRunPlanEntries(plan).map(e => e.id);
+        if (!valid.length) { showToast("None of this plan's blocks are in the timetable any more."); return; }
+        state.dryRunSelections = valid;
+        state.dryRunFocusCourseCode = null;
+        state.dryRunSubmitted = false;
+        saveState();
+        closeDryRunPlans();
+        renderDryRunTable("select");
+        showToast(`Loaded ${dryRunPlanLabel(plan, i)}.`);
+      }
+    }
+
+    // "Save" button: ask for a name, then store the current loadout.
+    function openDryRunSaveDialog() {
+      const sel = getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      if (!sel.length) { showToast("Select at least one timetable block before saving a loadout."); return; }
+      const plans = dryRunPlansList();
+      const full = plans.length >= DRY_RUN_PLAN_MAX;
+      document.getElementById("dryRunSaveNameSub").textContent = full
+        ? "All 10 plans are used. Choose one to overwrite."
+        : `This will be saved as plan ${plans.length + 1} of ${DRY_RUN_PLAN_MAX}.`;
+      document.getElementById("dryRunSaveNameBody").innerHTML = `
+        <input id="dryRunSaveNameInput" class="control" maxlength="40" placeholder="Plan ${full ? "name" : plans.length + 1}" value="" aria-label="Plan name">
+        ${full ? `<select id="dryRunSaveSlot" class="control">${plans.map((p, i) => `<option value="${i}">Overwrite ${i + 1}. ${escapePdfHtml(dryRunPlanLabel(p, i))}</option>`).join("")}</select>` : ""}
+        <div class="plan-save-actions">
+          <button type="button" class="plan-btn" id="dryRunSaveCancel">Cancel</button>
+          <button type="button" class="plan-btn primary" id="dryRunSaveConfirm">Save</button>
+        </div>`;
+      document.getElementById("dryRunSaveNameModal").classList.add("open");
+      setTimeout(() => { const el = document.getElementById("dryRunSaveNameInput"); if (el) el.focus(); }, 30);
+    }
+    function closeDryRunSaveDialog() {
+      document.getElementById("dryRunSaveNameModal").classList.remove("open");
+    }
+    function confirmDryRunSave() {
+      const sel = getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      if (!sel.length) { closeDryRunSaveDialog(); return; }
+      const plans = dryRunPlansList();
+      const name = document.getElementById("dryRunSaveNameInput").value.trim();
+      const slotEl = document.getElementById("dryRunSaveSlot");
+      const plan = { name, ids: sel.map(e => e.id) };
+      let idx;
+      if (plans.length >= DRY_RUN_PLAN_MAX) { idx = Number(slotEl ? slotEl.value : 0); plans[idx] = plan; }
+      else { plans.push(plan); idx = plans.length - 1; }
+      dryRunPlansStore(plans);
+      closeDryRunSaveDialog();
+      showToast(`Saved as ${dryRunPlanLabel(plan, idx)}.`);
+    }
+
+    document.addEventListener("click", (e) => {
+      const saveModal = document.getElementById("dryRunSaveNameModal");
+      if (saveModal && saveModal.classList.contains("open")) {
+        if (e.target === saveModal || e.target.closest("#dryRunSaveCancel")) { closeDryRunSaveDialog(); return; }
+        if (e.target.closest("#dryRunSaveConfirm")) { confirmDryRunSave(); return; }
+      }
+      const modal = document.getElementById("dryRunPlansModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      if (e.target === modal || e.target.closest("#closeDryRunPlansBtn")) { closeDryRunPlans(); return; }
+      const btn = e.target.closest("[data-plans-act]");
+      if (btn && modal.contains(btn)) {
+        dryRunPlansAction(btn.dataset.plansAct, btn.dataset.i !== undefined ? Number(btn.dataset.i) : null);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target && e.target.id === "dryRunSaveNameInput") { e.preventDefault(); confirmDryRunSave(); }
+      else if (e.key === "Enter" && e.target && e.target.matches && e.target.matches("[data-plan-name]")) { e.target.blur(); }
+    });
+    document.addEventListener("change", (e) => {
+      const nameInput = e.target.closest && e.target.closest("#dryRunPlansBody [data-plan-name]");
+      if (nameInput) {
+        const i = Number(nameInput.dataset.planName);
+        const plans = dryRunPlansList();
+        if (plans[i]) {
+          plans[i].name = nameInput.value.trim();
+          dryRunPlansStore(plans);
+        }
+        return;
+      }
+      const pick = e.target.closest && e.target.closest("[data-plan-pick]");
+      if (pick) {
+        const i = Number(pick.dataset.planPick);
+        if (pick.checked) dryRunPlansPick.add(i); else dryRunPlansPick.delete(i);
+        renderDryRunPlansModal();
+      }
+    });
+
+    // One page per plan, in the order the plans were ticked.
+    function printDryRunPlans(indices) {
+      const plans = dryRunPlansList();
+      const pages = [];
+      indices.forEach(i => {
+        const plan = plans[i];
+        if (!plan) return;
+        const entries = dryRunPlanEntries(plan).map(dryRunDisplayEntry);
+        if (!entries.length) return;
+        const codes = [...new Set(entries.map(e => e.code))];
+        pages.push({
+          title: `Plan ${i + 1}: ${dryRunPlanLabel(plan, i)}`,
+          subtitle: `${codes.length} course${codes.length === 1 ? "" : "s"} · ${entries.length} timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`,
+          html: dryRunPrintTimetableHtml(entries)
+        });
+      });
+      if (!pages.length) { showToast("Nothing to print for the selected plans."); return; }
+      openPrintPages(pages, "portrait");
+    }
+
+    function openPrintPages(pages, orientation = "portrait") {
+      const root = document.getElementById("pdfPrintRoot");
+      if (!root) return;
+      const stamp = escapePdfHtml(new Date().toLocaleString());
+      root.innerHTML = pages.map(pg => `
+        <div class="pdf-page">
+          <div class="pdf-title">${escapePdfHtml(pg.title)}</div>
+          <div class="pdf-subtitle">${escapePdfHtml(pg.subtitle)}</div>
+          ${pg.html}
+          <div class="pdf-note">Generated from MEE-Roadmap on ${stamp}. Choose "Save as PDF" in the browser print dialog to create the PDF file.</div>
+        </div>`).join("");
+      const oldStyle = document.getElementById("pdfOrientationStyle");
+      if (oldStyle) oldStyle.remove();
+      const pageStyle = document.createElement("style");
+      pageStyle.id = "pdfOrientationStyle";
+      pageStyle.textContent = `@page { size: A4 ${orientation}; margin: 10mm; }`;
+      document.head.appendChild(pageStyle);
+      const cleanup = () => {
+        root.innerHTML = "";
+        const st = document.getElementById("pdfOrientationStyle");
+        if (st) st.remove();
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
     }
 
     function printWillingTermList() {
@@ -6108,7 +6445,10 @@ const FINAL_EXAM_ROWS = [
     }
 
     function dryRunRetakeControls() {
-      const toggle = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
+      const toggle0 = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
+      const toggle = toggle0 +
+        `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current loadout">Save</button>` +
+        `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Loadout plans</button>`;
       if (!dryRunRetakePanelOpen) return toggle;
       const chosen = new Set(dryRunRetakeChoices());
       const items = dryRunRetakeOptions().map(([code, name]) =>
@@ -6491,7 +6831,6 @@ const FINAL_EXAM_ROWS = [
             <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-selected"></span>Selected</span>
             <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-matching"></span>Matching Lecture/Tutorial</span>
             <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-alternative"></span>Alternative Course periods</span>
-            <span class="dry-run-legend-item"><span class="dry-run-legend-swatch dry-run-legend-pathway"></span>Suggested Pathway</span>
           </div>
         </div>
         <div class="dry-run-table-scroll">
