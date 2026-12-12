@@ -34,6 +34,68 @@
     })();
   </script>
 
+  <script>
+    // Extra colour themes + custom theme. Generates the same set of variables as the built-in themes
+    // (light and dark) from an accent colour and a background tint. Runs before first paint.
+    (function () {
+      function h2r(h) { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join(""); var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+      function r2h(r) { return "#" + r.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0"); }).join(""); }
+      function mix(a, b, t) { var A = h2r(a), B = h2r(b); return r2h(A.map(function (v, i) { return v * (1 - t) + B[i] * t; })); }
+      function lum(h) { var c = h2r(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+      function on(bg) { return lum(bg) > 0.42 ? "#0b0b0f" : "#ffffff"; }
+      function soft(h, a) { var c = h2r(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+      function build(id, accent, tint) {
+        var S = 'html[data-palette="' + id + '"]';
+        var modes = {
+          light: { accent: accent, hover: mix(accent, "#000000", 0.18), bg: mix(tint, "#ffffff", 0.9), surface: "#ffffff", s2: mix(tint, "#ffffff", 0.8), s3: mix(tint, "#ffffff", 0.68), soft: 0.12 },
+          dark: { accent: mix(accent, "#ffffff", 0.3), hover: mix(accent, "#ffffff", 0.5), bg: mix(tint, "#000000", 0.9), surface: mix(tint, "#000000", 0.82), s2: mix(tint, "#000000", 0.74), s3: mix(tint, "#000000", 0.64), soft: 0.18 }
+        };
+        var out = "";
+        Object.keys(modes).forEach(function (m) {
+          var v = modes[m], sel = S + '[data-theme="' + m + '"]', dr = sel + " #dryRunModal";
+          out += sel + "{--tint:" + v.accent + ";--tint-hover:" + v.hover + ";--accent:" + v.accent + ";--accent-soft:" + soft(v.accent, v.soft) + ";--bg:" + v.bg + ";--surface:" + v.surface + ";--surface-2:" + v.s2 + ";--surface-3:" + v.s3 + ";}\n";
+          out += sel + " .action-button.primary{color:" + on(v.accent) + ";}\n";
+          out += dr + " .dry-run-modal,"+ dr + " .dry-run-content{background:" + v.bg + ";}\n";
+          out += dr + " .dry-run-header," + dr + " .dry-run-footer," + dr + " .dry-run-table-scroll," + dr + " .dry-run-count{background:" + v.surface + ";}\n";
+          out += dr + " .dry-day-header," + dr + " .dry-time-head{background:" + v.s2 + ";}\n";
+          out += dr + " .dry-run-action{color:" + v.accent + ";}\n";
+          out += dr + " .dry-run-action.primary{background:" + v.accent + ";color:" + on(v.accent) + ";}\n";
+        });
+        return out;
+      }
+      var PRESETS = [
+        { id: "lavender", name: "Lavender", accent: "#7c4dff", tint: "#8e6cff" },
+        { id: "indigo", name: "Indigo", accent: "#3f51b5", tint: "#4a5fd0" },
+        { id: "mint", name: "Mint", accent: "#00a37a", tint: "#17c79a" },
+        { id: "crimson", name: "Crimson", accent: "#c62828", tint: "#d94a4a" },
+        { id: "gold", name: "Gold", accent: "#b8860b", tint: "#d9a82b" },
+        { id: "coral", name: "Coral", accent: "#f2594b", tint: "#ff8a7a" },
+        { id: "slate", name: "Slate", accent: "#546e7a", tint: "#6f8a96" },
+        { id: "graphite", name: "Graphite", accent: "#4b5563", tint: "#6b7280" }
+      ];
+      var css = PRESETS.map(function (p) { return build(p.id, p.accent, p.tint); }).join("\n");
+      var st = document.createElement("style"); st.id = "mee-extra-themes"; st.textContent = css; document.head.appendChild(st);
+
+      var KEY = "mee-roadmap-custom-theme";
+      function loadCustom() {
+        try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && /^#[0-9a-f]{6}$/i.test(o.accent) && /^#[0-9a-f]{6}$/i.test(o.tint)) return o; } catch (e) {}
+        return null;
+      }
+      function applyCustom(accent, tint, persist) {
+        var el = document.getElementById("mee-custom-theme");
+        if (!el) { el = document.createElement("style"); el.id = "mee-custom-theme"; document.head.appendChild(el); }
+        el.textContent = build("custom", accent, tint);
+        if (persist !== false) { try { localStorage.setItem(KEY, JSON.stringify({ accent: accent, tint: tint })); } catch (e) {} }
+      }
+      var saved = loadCustom();
+      if (saved) applyCustom(saved.accent, saved.tint, false);
+      window.__meeThemes = { presets: PRESETS, loadCustom: loadCustom, applyCustom: applyCustom };
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
@@ -127,6 +189,15 @@
     .brand-row { display: flex; flex-direction: column; gap: 12px; }
     .brand-title { margin: 6px 0 0; font-size: 30px; font-weight: 700; letter-spacing: 0.4px; line-height: 1.1; }
     .brand-subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .ramadan-banner { display: none; margin: 4px 0 0 8px; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: "Amiri", "Geeza Pro", "Traditional Arabic", "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif; font-size: 19px; font-weight: 700; line-height: 1.9; color: #0b5d3b; }
+    .ramadan-banner span { white-space: nowrap; }
+    .ramadan-banner .rb-sep { color: #d4a017; font-size: 13px; }
+    html[data-palette="ramadan"] .ramadan-banner { display: flex; }
+    html[data-palette="ramadan"] .title-row { flex-wrap: wrap; }
+        .ramadan-banner .rb-bismillah { font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", "Arabic Typesetting", "Geeza Pro", serif; display: inline-block; font-size: 1.6em; line-height: 1.5; overflow: visible; padding: 0 2px; }
+    html[data-palette="ramadan"][data-theme="dark"] .ramadan-banner { color: #e8c04a; }
+    html[data-palette="ramadan"][data-theme="dark"] .ramadan-banner .rb-sep { color: #b8962f; }
+    @media (max-width: 640px) { .ramadan-banner { margin: 0 0 0 4px; font-size: 15px; gap: 0 7px; line-height: 1.8; } }
 
     /* Summary as an iOS grouped card */
     .metrics {
@@ -1161,8 +1232,8 @@
     #pdfPrintRoot .ramadan-print .pdf-course-legend { border-color: #d4a017; }
   
     /* ===== COLOR THEMES (choose in More > Theme). Light/dark still follows data-theme. ===== */
-    .theme-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
-    .theme-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); padding: 0; }
+    .theme-swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px 6px; }
+    .theme-swatch { width: 100%; max-width: 28px; height: auto; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); padding: 0; }
     .theme-swatch.active { box-shadow: 0 0 0 2px var(--accent); }
 
     html[data-palette="ocean"][data-theme="light"] { --tint: #0a84a8; --tint-hover: #076d8c; --accent: #0a84a8; --accent-soft: rgba(10, 132, 168, 0.12); --bg: #eef7fa; --surface: #ffffff; --surface-2: #e6f2f6; --surface-3: #d3e6ee; }
@@ -1321,8 +1392,9 @@
       <div class="topbar-inner">
         <div class="brand-row">
           <div>
-            <div style="display:flex; align-items:center; gap:6px;">
+            <div class="title-row" style="display:flex; align-items:center; gap:6px;">
               <h1 class="brand-title">MEE-Roadmap</h1>
+              <div class="ramadan-banner" lang="ar" dir="rtl" aria-label="Ramadan greeting"><span class="rb-bismillah">﷽</span><span class="rb-sep">✦</span><span>رَمَضَانُ كَرِيمٌ</span><span class="rb-sep">✦</span><span>اللَّهُ أَكْبَرُ ﷻ</span><span class="rb-sep">✦</span><span>صَلُّوا عَلَى سَيِّدِنَا مُحَمَّدٍ ﷺ</span></div>
               <button class="info-btn" id="tourBtn" type="button" title="How to use MEE-Roadmap" aria-label="How to use MEE-Roadmap" style="margin-left:0; margin-top:6px;"><span class="icon" data-lucide="info"></span></button>
             </div>
             <div class="brand-subtitle">155 CH degree plan · Fall / Spring / Summer terms · Faculty of Engineering, Cairo University</div>
@@ -7520,18 +7592,52 @@ const FINAL_EXAM_ROWS = [
 
 
     (function setupColorThemes() {
+      const EXT = window.__meeThemes || { presets: [], loadCustom: () => null, applyCustom: () => {} };
+      const CUSTOM_DEFAULT = { accent: "#7c4dff", tint: "#7c4dff" };
       const THEMES = [
         { id: "", name: "Classic", css: "#007aff" },
         { id: "ocean", name: "Ocean", css: "#0a84a8" },
         { id: "forest", name: "Forest", css: "#2e7d4f" },
         { id: "sunset", name: "Sunset", css: "#e0692b" },
         { id: "rose", name: "Rose", css: "#c2185b" },
-        { id: "ramadan", name: "Ramadan", css: "linear-gradient(135deg, #0b5d3b 50%, #d4a017 50%)" }
+        { id: "ramadan", name: "Ramadan", css: "linear-gradient(135deg, #0b5d3b 50%, #d4a017 50%)" },
+        ...EXT.presets.map(p => ({ id: p.id, name: p.name, css: p.accent })),
+        { id: "custom", name: "Custom", css: EXT.loadCustom() ? `linear-gradient(135deg, ${EXT.loadCustom().accent} 50%, ${EXT.loadCustom().tint} 50%)` : "conic-gradient(#ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30)" }
       ];
       const host = document.getElementById("themeSwatches");
       const label = document.getElementById("themeLabel");
       if (!host) return;
       const currentId = () => document.documentElement.getAttribute("data-palette") || "";
+      function renderCustomPanel(id) {
+        let panel = document.getElementById("customThemePanel");
+        if (!panel) {
+          panel = document.createElement("div");
+          panel.id = "customThemePanel";
+          panel.style.cssText = "margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--surface-2); display:none; gap:14px; flex-wrap:wrap; align-items:center; font-size:12.5px;";
+          host.insertAdjacentElement("afterend", panel);
+          ["click", "input", "change"].forEach(ev => panel.addEventListener(ev, e => e.stopPropagation()));
+        }
+        if (id !== "custom") { panel.style.display = "none"; return; }
+        const c = EXT.loadCustom() || CUSTOM_DEFAULT;
+        panel.style.display = "flex";
+        panel.innerHTML = `
+          <label style="display:flex;align-items:center;gap:8px;">Accent <input type="color" id="customAccentInput" value="${c.accent}" style="width:38px;height:30px;border:0;padding:0;background:none;"></label>
+          <label style="display:flex;align-items:center;gap:8px;">Background <input type="color" id="customTintInput" value="${c.tint}" style="width:38px;height:30px;border:0;padding:0;background:none;"></label>
+          <button type="button" id="customThemeReset" style="border:0;cursor:pointer;padding:6px 12px;border-radius:999px;background:var(--surface-3);color:var(--accent);font:inherit;font-weight:600;">Reset</button>`;
+        const acc = panel.querySelector("#customAccentInput");
+        const tint = panel.querySelector("#customTintInput");
+        const apply = () => {
+          EXT.applyCustom(acc.value, tint.value);
+          const sw = host.querySelector('[data-palette-id="custom"]');
+          if (sw) sw.style.background = `linear-gradient(135deg, ${acc.value} 50%, ${tint.value} 50%)`;
+        };
+        acc.addEventListener("input", apply);
+        tint.addEventListener("input", apply);
+        panel.querySelector("#customThemeReset").addEventListener("click", () => {
+          acc.value = CUSTOM_DEFAULT.accent; tint.value = CUSTOM_DEFAULT.tint; apply();
+        });
+        apply();
+      }
       function paint() {
         const id = currentId();
         const cur = THEMES.find(t => t.id === id) || THEMES[0];
@@ -7539,9 +7645,14 @@ const FINAL_EXAM_ROWS = [
         host.innerHTML = THEMES.map(t =>
           `<button type="button" class="theme-swatch${t.id === id ? " active" : ""}" data-palette-id="${t.id}" title="${t.name}" aria-label="${t.name} theme" style="background:${t.css}"></button>`
         ).join("");
+        renderCustomPanel(id);
         host.querySelectorAll(".theme-swatch").forEach(btn => btn.addEventListener("click", e => {
           e.stopPropagation();
           const next = btn.dataset.paletteId;
+          if (next === "custom") {
+            const c = EXT.loadCustom() || CUSTOM_DEFAULT;
+            EXT.applyCustom(c.accent, c.tint);
+          }
           if (next) document.documentElement.setAttribute("data-palette", next);
           else document.documentElement.removeAttribute("data-palette");
           try { localStorage.setItem("mee-roadmap-palette", next); } catch (err) {}
