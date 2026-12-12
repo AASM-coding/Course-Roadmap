@@ -1771,6 +1771,14 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
               <option value="unavailable">Not available next term</option>
             </select>
           </label>
+          <label class="elective-filter-field">
+            <span>Offering history</span>
+            <select id="electiveHistoryFilter" class="control">
+              <option value="all">All courses</option>
+              <option value="never">Never opened</option>
+              <option value="beforeTerm">Opened at least a term before</option>
+            </select>
+          </label>
           <button class="action-button" id="resetElectiveFiltersBtn" type="button">Clear filters</button>
         </div>
         <div class="elective-columns">
@@ -3685,6 +3693,65 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       try { return localStorage.getItem(linksKey()) === "1"; } catch (e) { return false; }
     }
 
+    // Per-user display preferences (theme, palette, custom colours, glass, links, friend nicknames, Ramadan view).
+    // Stored inside the account snapshot so they follow the student to every device and browser.
+    function buildPrefsSnapshot() {
+      let mainTheme = null, palette = null, custom = null, glass = null;
+      try {
+        mainTheme = localStorage.getItem("mee-roadmap-theme");
+        palette = localStorage.getItem("mee-roadmap-palette");
+        custom = JSON.parse(localStorage.getItem("mee-roadmap-custom-theme") || "null");
+        glass = localStorage.getItem("cufe_compass_glass");
+      } catch (e) {}
+      return {
+        mainTheme: mainTheme === "light" || mainTheme === "dark" ? mainTheme : null,
+        palette: palette && palette !== "undefined" && palette !== "null" ? palette : null,
+        custom: custom && custom.accent && custom.tint ? { accent: custom.accent, tint: custom.tint } : null,
+        glass: glass !== null && glass !== "" ? glass : null,
+        linksHidden: !!linksHidden(),
+        friendAliases: friendAliases && typeof friendAliases === "object" ? friendAliases : {},
+        ramadan: !!dryRunRamadanMode,
+      };
+    }
+
+    function applyAccountPrefs(p) {
+      if (!p || typeof p !== "object") return;
+      try {
+        if (p.mainTheme === "light" || p.mainTheme === "dark") {
+          if (window.__setMainTheme) window.__setMainTheme(p.mainTheme);
+        }
+        if (p.palette) {
+          document.documentElement.setAttribute("data-palette", p.palette);
+          localStorage.setItem("mee-roadmap-palette", p.palette);
+        } else {
+          document.documentElement.removeAttribute("data-palette");
+          localStorage.removeItem("mee-roadmap-palette");
+        }
+        if (p.custom && p.custom.accent && p.custom.tint && window.__meeThemes) {
+          window.__meeThemes.applyCustom(p.custom.accent, p.custom.tint);
+        }
+        if (p.glass !== null && p.glass !== undefined && p.glass !== "") {
+          const v = Number(p.glass);
+          if (Number.isFinite(v)) {
+            document.documentElement.style.setProperty("--glass-a", String(v / 100));
+            localStorage.setItem("cufe_compass_glass", String(v));
+            const slider = document.getElementById("glassSlider");
+            if (slider) slider.value = v;
+          }
+        }
+        if (typeof p.linksHidden === "boolean") {
+          localStorage.setItem(linksKey(), p.linksHidden ? "1" : "0");
+        }
+        if (p.friendAliases && typeof p.friendAliases === "object") {
+          friendAliases = p.friendAliases;
+          localStorage.setItem(friendAliasesKey(), JSON.stringify(friendAliases));
+        }
+        if (typeof p.ramadan === "boolean") dryRunRamadanMode = p.ramadan;
+      } catch (e) {
+        console.error("Applying account preferences failed:", e);
+      }
+    }
+
     function buildAccountSnapshot() {
       return {
         grades: state.grades,
@@ -3708,6 +3775,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         dryRunRetakes: Array.isArray(state.dryRunRetakes) ? state.dryRunRetakes : [],
         dryRunPlans: Array.isArray(state.dryRunPlans) ? state.dryRunPlans : [],
         profilePhoto: state.profilePhoto || null,
+        prefs: buildPrefsSnapshot(),
       };
     }
 
@@ -3797,6 +3865,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           state.dryRunSelections = Array.isArray(saved.dryRunSelections) ? saved.dryRunSelections : [];
           state.dryRunSubmitted = !!saved.dryRunSubmitted;
           state.profilePhoto = typeof saved.profilePhoto === "string" && saved.profilePhoto.startsWith("data:image/") ? saved.profilePhoto : null;
+          applyAccountPrefs(saved.prefs);
         }
       } catch (e) {}
     }
@@ -4092,18 +4161,28 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
     const electiveExpandedGroups = { E1: false, E2: false, E3: false };
 
+    // A course "opened" when at least one recorded term has students enrolled.
+    function courseOpenedHistory(code) {
+      const entry = typeof COURSE_HISTORY_DATA !== "undefined" ? COURSE_HISTORY_DATA[code] : null;
+      const terms = entry && Array.isArray(entry.terms) ? entry.terms : [];
+      return terms.filter(t => Number(t.total) > 0);
+    }
+
     function renderElectiveModal() {
       const eligibilityFilter = document.getElementById("electiveEligibilityFilter");
       const nextTermFilter = document.getElementById("electiveNextTermFilter");
+      const historyFilter = document.getElementById("electiveHistoryFilter");
       const resetFiltersButton = document.getElementById("resetElectiveFiltersBtn");
       const searchInput = document.getElementById("electiveSearchInput");
 
       if (eligibilityFilter) eligibilityFilter.onchange = () => renderElectiveModal();
       if (nextTermFilter) nextTermFilter.onchange = () => renderElectiveModal();
+      if (historyFilter) historyFilter.onchange = () => renderElectiveModal();
       if (searchInput) searchInput.oninput = () => renderElectiveModal();
       if (resetFiltersButton) resetFiltersButton.onclick = () => {
         eligibilityFilter.value = "all";
         nextTermFilter.value = "all";
+        if (historyFilter) historyFilter.value = "all";
         if (searchInput) searchInput.value = "";
         renderElectiveModal();
       };
@@ -4122,6 +4201,11 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         if (eligibility === "passed" && status !== "passed") return false;
         if (availability === "available" && !inNextTerm) return false;
         if (availability === "unavailable" && inNextTerm) return false;
+
+        const history = historyFilter ? historyFilter.value : "all";
+        const openedBefore = courseOpenedHistory(course.code).length > 0;
+        if (history === "never" && openedBefore) return false;
+        if (history === "beforeTerm" && !openedBefore) return false;
         return true;
       });
 
@@ -4799,6 +4883,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         };
         buttons.forEach((btn) => btn.addEventListener("click", () => {
           window.__setMainTheme(isDark() ? "light" : "dark");
+          saveState();
         }));
         new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         paint();
@@ -4874,6 +4959,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
       document.getElementById("linksToggleBtn").addEventListener("click", () => {
         try { localStorage.setItem(linksKey(), linksHidden() ? "0" : "1"); } catch (e) {}
+        saveState();
         renderAll();
       });
 
@@ -4940,6 +5026,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const v = Number(e.target.value);
         document.documentElement.style.setProperty("--glass-a", String(v / 100));
         try { localStorage.setItem("cufe_compass_glass", String(v)); } catch (err) {}
+        saveState();
       });
 
       // ===== UNIFIED GRAPH MOTION SYSTEM =====
@@ -6571,6 +6658,7 @@ const FINAL_EXAM_ROWS = [
       friendAliases[String(fid)] = clean === friend.friend_username ? "" : clean;
       try { localStorage.setItem(friendAliasesKey(), JSON.stringify(friendAliases)); }
       catch (_) { showToast("Could not save the custom name in this browser."); return; }
+      saveState();
       renderFriendsModal();
     }
 
@@ -7454,6 +7542,7 @@ const FINAL_EXAM_ROWS = [
       const ramadanButton = document.getElementById("dryRunRamadanBtn");
       if (ramadanButton) ramadanButton.onclick = () => {
         dryRunRamadanMode = !dryRunRamadanMode;
+        saveState();
         renderDryRunTable(mode);
       };
 
@@ -8104,10 +8193,10 @@ const FINAL_EXAM_ROWS = [
           const sw = host.querySelector('[data-palette-id="custom"]');
           if (sw) sw.style.background = `linear-gradient(135deg, ${acc.value} 50%, ${tint.value} 50%)`;
         };
-        acc.addEventListener("input", apply);
-        tint.addEventListener("input", apply);
+        acc.addEventListener("input", () => { apply(); saveState(); });
+        tint.addEventListener("input", () => { apply(); saveState(); });
         panel.querySelector("#customThemeReset").addEventListener("click", () => {
-          acc.value = CUSTOM_DEFAULT.accent; tint.value = CUSTOM_DEFAULT.tint; apply();
+          acc.value = CUSTOM_DEFAULT.accent; tint.value = CUSTOM_DEFAULT.tint; apply(); saveState();
         });
         apply();
       }
@@ -8130,6 +8219,7 @@ const FINAL_EXAM_ROWS = [
           else document.documentElement.removeAttribute("data-palette");
           try { localStorage.setItem("mee-roadmap-palette", next); } catch (err) {}
           paint();
+          saveState();
         }));
       }
       paint();
