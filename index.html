@@ -52,7 +52,7 @@
         };
         var out = "";
         Object.keys(modes).forEach(function (m) {
-          var v = modes[m], sel = S + '[data-theme="' + m + '"]', dr = sel + " #dryRunModal";
+          var v = modes[m], sel = S + '[data-theme="' + m + '"]', dr = sel + " :is(#dryRunModal, #dryRunFriendsModal)";
           out += sel + "{--tint:" + v.accent + ";--tint-hover:" + v.hover + ";--accent:" + v.accent + ";--accent-soft:" + soft(v.accent, v.soft) + ";--bg:" + v.bg + ";--surface:" + v.surface + ";--surface-2:" + v.s2 + ";--surface-3:" + v.s3 + ";}\n";
           out += sel + " .action-button.primary{color:" + on(v.accent) + ";}\n";
           out += dr + " .dry-run-modal,"+ dr + " .dry-run-content{background:" + v.bg + ";}\n";
@@ -817,6 +817,47 @@
     .fr-line { padding: 8px 0; border-bottom: 0.5px solid var(--separator); font-size: 14px; }
     .fr-line:last-child { border-bottom: 0; }
     .fr-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; margin: 3px 4px 0 0; }
+    /* Dry Run grid styles scoped to the Friends window */
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-run-table-scroll { background: #1c1c1e; box-shadow: 0 0 0 0.5px #38383a; }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-day { border-right-color: #38383a; }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-day-header { background: #1c1c1e; color: #ffffff; border-bottom-color: #38383a; }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-time-head { background: #161618; border-bottom-color: #38383a; }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-time-head span { color: #8e8e93; }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-day-body { background: repeating-linear-gradient(to bottom, #2c2c2e 0, #2c2c2e 0.5px, #1c1c1e 0.5px, #1c1c1e 26px); }
+#dryRunFriendsModal[data-dry-theme="dark"] .dry-run-course-tag { background: #2c2c2e; color: #f2f2f7; box-shadow: none; }
+html[data-palette="ocean"][data-theme="light"] #dryRunFriendsModal .dry-run-table-scroll { background: #ffffff; }
+html[data-palette="ocean"][data-theme="light"] #dryRunFriendsModal .dry-day-header, html[data-palette="ocean"][data-theme="light"] #dryRunFriendsModal .dry-time-head { background: #e6f2f6; }
+html[data-palette="ocean"][data-theme="dark"] #dryRunFriendsModal .dry-run-table-scroll { background: #0b2130; }
+html[data-palette="ocean"][data-theme="dark"] #dryRunFriendsModal .dry-day-header, html[data-palette="ocean"][data-theme="dark"] #dryRunFriendsModal .dry-time-head { background: #11293a; }
+html[data-palette="forest"][data-theme="light"] #dryRunFriendsModal .dry-run-table-scroll { background: #ffffff; }
+html[data-palette="forest"][data-theme="light"] #dryRunFriendsModal .dry-day-header, html[data-palette="forest"][data-theme="light"] #dryRunFriendsModal .dry-time-head { background: #e5f0e8; }
+html[data-palette="forest"][data-theme="dark"] #dryRunFriendsModal .dry-run-table-scroll { background: #11231a; }
+html[data-palette="forest"][data-theme="dark"] #dryRunFriendsModal .dry-day-header, html[data-palette="forest"][data-theme="dark"] #dryRunFriendsModal .dry-time-head { background: #17301f; }
+html[data-palette="sunset"][data-theme="light"] #dryRunFriendsModal .dry-run-table-scroll { background: #ffffff; }
+html[data-palette="sunset"][data-theme="light"] #dryRunFriendsModal .dry-day-header, html[data-palette="sunset"][data-theme="light"] #dryRunFriendsModal .dry-time-head { background: #fae6d8; }
+html[data-palette="sunset"][data-theme="dark"] #dryRunFriendsModal .dry-run-table-scroll { background: #241510; }
+html[data-palette="sunset"][data-theme="dark"] #dryRunFriendsModal .dry-day-header, html[data-palette="sunset"][data-theme="dark"] #dryRunFriendsModal .dry-time-head { background: #2f1d15; }
+html[data-palette="rose"][data-theme="light"] #dryRunFriendsModal .dry-run-table-scroll { background: #ffffff; }
+html[data-palette="rose"][data-theme="light"] #dryRunFriendsModal .dry-day-header, html[data-palette="rose"][data-theme="light"] #dryRunFriendsModal .dry-time-head { background: #f8e1eb; }
+html[data-palette="rose"][data-theme="dark"] #dryRunFriendsModal .dry-run-table-scroll { background: #241220; }
+html[data-palette="rose"][data-theme="dark"] #dryRunFriendsModal .dry-day-header, html[data-palette="rose"][data-theme="dark"] #dryRunFriendsModal .dry-time-head { background: #2e1829; }
+html[data-palette="ramadan"][data-theme="light"] #dryRunFriendsModal .dry-run-table-scroll { background: #fffdf5; }
+html[data-palette="ramadan"][data-theme="light"] #dryRunFriendsModal .dry-day-header, html[data-palette="ramadan"][data-theme="light"] #dryRunFriendsModal .dry-time-head { background: #f5efd8; }
+html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-run-table-scroll { background: #0e2218; }
+html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-header, html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-time-head { background: #15301f; }
+    /* Friend timetable (same look as Dry Run) */
+    #dryRunFriendsModal .modal.wide { max-width: min(1500px, 98vw); }
+    .friend-tt .dry-run-table-scroll { margin-top: 6px; }
+    .friend-tt .dry-run-grid { display: grid; grid-template-columns: repeat(3, minmax(340px, 1fr)); width: 100%; min-width: 0; column-gap: 14px; row-gap: 14px; align-items: start; }
+    .friend-tt .dry-day { width: auto; min-width: 0; }
+    @media (max-width: 1100px) { .friend-tt .dry-run-grid { grid-template-columns: 1fr; } }
+    .friend-tt .dry-run-block { cursor: default; }
+    .friend-tt .dry-run-block:hover { transform: none; }
+    .friend-tt .dry-run-block.friend-common { background: #ffd24d; border: 2px solid #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,0.35), 0 2px 8px rgba(217,119,6,0.4); color: #3b2300; z-index: 5; }
+    .friend-tt .dry-run-block.friend-common .dry-run-session, .friend-tt .dry-run-block.friend-common .dry-run-name { color: #5a3500; }
+    .friend-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 6px 0 2px; }
+    .friend-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+    .friend-tt .dry-run-course-tag.common { background: #ffd24d !important; color: #3b2300 !important; box-shadow: 0 0 0 1.5px #d97706 !important; }
     #pdfPrintRoot { display: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
@@ -6394,6 +6435,8 @@ const FINAL_EXAM_ROWS = [
     let friendsView = "list"; // "list" | friend id
     let friendsError = "";
     let friendsLoading = false;
+    let friendsShowGaps = false;        // "Your gaps" details on the list view
+    let friendsShowSharedGaps = false;  // "Gaps you share" details on the compare view
 
     function dryRunFavoritePlan() {
       const list = dryRunPlansList();
@@ -6579,6 +6622,9 @@ const FINAL_EXAM_ROWS = [
       const body = document.getElementById("dryRunFriendsBody");
       const title = document.getElementById("dryRunFriendsTitle");
       const sub = document.getElementById("dryRunFriendsSub");
+      const fModal = document.getElementById("dryRunFriendsModal");
+      fModal.setAttribute("data-dry-theme", currentDryRunTheme());
+      fModal.querySelector(".modal").classList.toggle("wide", String(friendsView).startsWith("plan:"));
       if (!supabaseClient || !currentUser) {
         title.textContent = "Friends"; sub.textContent = "";
         body.innerHTML = `<div class="plans-empty">Sign in to your account to connect with friends.</div>`;
@@ -6591,6 +6637,7 @@ const FINAL_EXAM_ROWS = [
       }
       const me = dryRunFavoritePlan();
       const myBlk = me ? friendBlocks(dryRunPlanEntries(me.plan).map(e => e.id)) : [];
+      if (String(friendsView).startsWith("plan:")) { renderFriendPlan(body, title, sub, String(friendsView).slice(5), me); return; }
       if (friendsView !== "list") { renderFriendDetail(body, title, sub, me, myBlk); return; }
 
       title.textContent = "Friends";
@@ -6615,8 +6662,10 @@ const FINAL_EXAM_ROWS = [
         });
         html += `<div class="fr-card"><strong>You can share gaps with ${total.size} of ${friendsList.length} friend${friendsList.length === 1 ? "" : "s"}.</strong>
           <div class="plan-sub">A gap is free time of at least ${FRIEND_MIN_GAP} minutes between two of your classes.</div></div>`;
-        html += `<div class="fr-h">Your gaps</div>`;
-        html += rows.length ? rows.map(({ g, free }) => `<div class="fr-line"><strong>${dayShort(g.day)} ${fmtRange(g.start, g.end)}</strong> <span class="plan-sub">(${Math.round(g.end - g.start)} min)</span><div>${free.length ? free.map(n => `<span class="fr-chip">${escapePdfHtml(n)}</span>`).join("") : `<span class="plan-sub">No friends free</span>`}</div></div>`).join("") : `<div class="plan-sub">Your favorite plan has no gaps.</div>`;
+        html += `<button type="button" class="plan-btn" data-fr-act="toggle-gaps" style="margin-bottom:8px;">${friendsShowGaps ? "Hide my gaps" : "Show my gaps"} (${rows.length})</button>`;
+        if (friendsShowGaps) {
+          html += rows.length ? rows.map(({ g, free }) => `<div class="fr-line"><strong>${dayShort(g.day)} ${fmtRange(g.start, g.end)}</strong> <span class="plan-sub">(${Math.round(g.end - g.start)} min)</span><div>${free.length ? free.map(n => `<span class="fr-chip">${escapePdfHtml(n)}</span>`).join("") : `<span class="plan-sub">No friends free</span>`}</div></div>`).join("") : `<div class="plan-sub">Your favorite plan has no gaps.</div>`;
+        }
       }
 
       html += `<div class="fr-h">Friends (${friendsList.length})</div>`;
@@ -6624,8 +6673,53 @@ const FINAL_EXAM_ROWS = [
         const fp = friendPlans[f.friend_id];
         const meta = fp ? `★ ${escapePdfHtml(fp.plan_name || "Favorite plan")} · ${[...new Set(friendBlocks(fp.block_ids).map(b => b.code))].length} courses` : "No favorite plan shared yet";
         return `<div class="plan-item"><div class="plan-info"><div class="plan-titleline">${escapePdfHtml(f.friend_username)}</div><div class="plan-sub">${meta}</div></div>
-          <div class="plan-actions">${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
+          <div class="plan-actions">${fp ? `<button type="button" class="plan-btn" data-fr-act="view" data-id="${escapePdfHtml(f.friend_id)}">View plan</button>` : ""}${fp && me ? `<button type="button" class="plan-btn" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare</button>` : ""}<button type="button" class="plan-btn danger" data-fr-act="remove" data-id="${escapePdfHtml(f.friend_id)}">Remove</button></div></div>`;
       }).join("") : `<div class="plans-empty">No friends yet.</div>`;
+      body.innerHTML = html;
+    }
+
+    function renderFriendPlan(body, title, sub, fid, me) {
+      const f = friendsList.find(x => String(x.friend_id) === String(fid));
+      const fp = f && friendPlans[f.friend_id];
+      if (!f || !fp) { friendsView = "list"; renderFriendsModal(); return; }
+      const rawBlocks = DRY_RUN_SCHEDULE.filter(e => new Set(fp.block_ids || []).has(e.id));
+      const myIds = new Set(me ? dryRunPlanEntries(me.plan).map(e => e.id) : []);
+      const entries = rawBlocks.map(dryRunDisplayEntry);
+      const common = entries.filter(e => myIds.has(e.id));
+      const courses = new Map();
+      entries.forEach(b => { if (!courses.has(b.code)) courses.set(b.code, b.name || ""); });
+      title.textContent = `${f.friend_username}\u2019s favorite plan`;
+      sub.textContent = `★ ${fp.plan_name || "Favorite plan"} · ${courses.size} courses · ${common.length} block${common.length === 1 ? "" : "s"} in common with you`;
+      let html = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="plan-btn" data-fr-act="back">‹ Back</button>${me ? `<button type="button" class="plan-btn primary" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare details</button>` : ""}</div>`;
+      html += `<div class="friend-legend"><span><i style="background:#99ff99;border:1px solid #1b5e20"></i>${escapePdfHtml(f.friend_username)}\u2019s classes</span><span><i style="background:#ffd24d;border:2px solid #d97706"></i>Same section as yours</span>${me ? "" : `<span>Mark a favorite plan of your own (★) to highlight shared slots.</span>`}</div>`;
+      html += `<div class="friend-tt"><div class="dry-run-table-scroll"><div class="dry-run-grid">`;
+      DRY_RUN_DAYS.forEach(day => {
+        const dayEntries = entries.filter(e => e.day === day);
+        if (day === "Saturday" && !dayEntries.length) return;
+        const rowLayout = assignDryRunRows(dayEntries);
+        const dayLayout = getDryRunDayLayout(dayEntries);
+        const bodyH = Math.max(235, rowLayout.rowCount * 26 + 1);
+        html += `<section class="dry-day" style="--dry-day-width:${dayLayout.width}px;--dry-period-count:${dayLayout.periodCount};"><div class="dry-day-header">${day}</div><div class="dry-time-head">`;
+        for (let k = 0; k <= dayLayout.periodCount; k++) {
+          const minute = DRY_RUN_START_MIN + k * dryRunPeriodMinutes();
+          const edge = k === 0 ? "translateX(0)" : (k === dayLayout.periodCount ? "translateX(-100%)" : "translateX(-50%)");
+          html += `<span class="time-tick" style="left:${(k / dayLayout.periodCount) * 100}%;transform:${edge};"><span class="time-main">${dryRunShortHour(minute)}</span></span>`;
+        }
+        html += `</div><div class="dry-day-body" style="height:${bodyH}px;">`;
+        for (let k = 0; k < rowLayout.rowCount; k++) html += `<div class="dry-slot-row" style="top:${k * 26}px"></div>`;
+        dayEntries.forEach(entry => {
+          const isCommon = myIds.has(entry.id);
+          const tip = `${entry.name} · ${entry.code}${entry.group ? " · Group " + entry.group : ""} · ${entry.session} · ${formatDryRunTime(Math.round(entry.start))}–${formatDryRunTime(Math.round(entry.end))}${isCommon ? " · SAME SECTION AS YOU" : ""}`;
+          html += `<div class="dry-run-block ${dryRunNormalizedSession(entry)} selected ${isCommon ? "friend-common" : ""}" title="${escapePdfHtml(tip)}" style="${dryRunBlockStyle(entry, rowLayout.rowById.get(entry.id) || 0, dayLayout.periodCount)}">
+            <div class="dry-run-code">${escapePdfHtml(entry.code)}</div><div class="dry-run-name">${escapePdfHtml(entry.name || "")}</div><div class="dry-run-session">${escapePdfHtml(entry.session)}</div></div>`;
+        });
+        html += `</div></section>`;
+      });
+      html += `</div></div><div class="dry-run-summary" style="margin-top:8px;">` +
+        [...courses.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => {
+          const isC = common.some(e => e.code === c);
+          return `<span class="dry-run-course-tag ${isC ? "common" : ""}"><strong>${escapePdfHtml(c)}</strong> ${escapePdfHtml(n)}</span>`;
+        }).join("") + `</div></div>`;
       body.innerHTML = html;
     }
 
@@ -6646,8 +6740,10 @@ const FINAL_EXAM_ROWS = [
       html += cmp.sameCourseOther.length ? cmp.sameCourseOther.map(c => `<div class="fr-line"><strong>${escapePdfHtml(c.code)}</strong> <span class="plan-sub">${escapePdfHtml(c.session)}</span><div class="plan-sub">You: ${c.mine.map(blkLabel).join(", ")}<br>${escapePdfHtml(f.friend_username)}: ${c.theirs.map(blkLabel).join(", ")}</div></div>`).join("") : `<div class="plan-sub">None.</div>`;
       html += `<div class="fr-h">Similar time slots · ${cmp.similar.length}</div>`;
       html += cmp.similar.length ? cmp.similar.slice(0, 20).map(({ a, b }) => `<div class="fr-line"><strong>${dayShort(a.day)}</strong> <span class="plan-sub">You: ${escapePdfHtml(a.code)} ${fmtRange(a.start, a.end)}<br>${escapePdfHtml(f.friend_username)}: ${escapePdfHtml(b.code)} ${fmtRange(b.start, b.end)}</span></div>`).join("") + (cmp.similar.length > 20 ? `<div class="plan-sub">+${cmp.similar.length - 20} more</div>` : "") : `<div class="plan-sub">None.</div>`;
-      html += `<div class="fr-h">Gaps you share · ${shared.length}</div>`;
-      html += shared.length ? shared.map(o => `<div class="fr-line"><strong>${dayShort(o.day)} ${fmtRange(o.start, o.end)}</strong> <span class="plan-sub">(${Math.round(o.end - o.start)} min)</span></div>`).join("") : `<div class="plan-sub">No overlapping gaps of ${FRIEND_MIN_GAP}+ minutes.</div>`;
+      html += `<div class="fr-h">Gaps you share</div><button type="button" class="plan-btn" data-fr-act="toggle-shared-gaps">${friendsShowSharedGaps ? "Hide shared gaps" : "Show shared gaps"} (${shared.length})</button>`;
+      if (friendsShowSharedGaps) {
+        html += shared.length ? shared.map(o => `<div class="fr-line"><strong>${dayShort(o.day)} ${fmtRange(o.start, o.end)}</strong> <span class="plan-sub">(${Math.round(o.end - o.start)} min)</span></div>`).join("") : `<div class="plan-sub" style="margin-top:6px;">No overlapping gaps of ${FRIEND_MIN_GAP}+ minutes.</div>`;
+      }
       body.innerHTML = html;
     }
 
@@ -6662,7 +6758,10 @@ const FINAL_EXAM_ROWS = [
       if (!btn || !modal.contains(btn)) return;
       const act = btn.dataset.frAct;
       if (act === "add") { await addFriendByUsername(document.getElementById("friendSearchInput").value); }
-      else if (act === "compare") { friendsView = btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
+      else if (act === "view") { friendsView = "plan:" + btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
+      else if (act === "toggle-gaps") { friendsShowGaps = !friendsShowGaps; renderFriendsModal(); }
+      else if (act === "toggle-shared-gaps") { friendsShowSharedGaps = !friendsShowSharedGaps; renderFriendsModal(); }
+      else if (act === "compare") { friendsShowSharedGaps = false; friendsView = btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
       else if (act === "back") { friendsView = "list"; renderFriendsModal(); }
       else if (act === "remove") {
         if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirm"; btn.classList.add("confirm"); return; }
