@@ -6441,6 +6441,7 @@ const FINAL_EXAM_ROWS = [
     let friendsLoading = false;
     let friendsShowGaps = false;        // "Your gaps" details on the list view
     let friendsShowSharedGaps = false;  // "Gaps you share" details on the compare view
+    let friendsGapsRamadanMode = false; // independent time mode for gap calculations
 
     function dryRunFavoritePlan() {
       const list = dryRunPlansList();
@@ -6478,7 +6479,14 @@ const FINAL_EXAM_ROWS = [
       const set = new Set(ids || []);
       return DRY_RUN_SCHEDULE.filter(e => set.has(e.id)).map(dryRunDisplayEntry);
     }
+    function friendGapBlocks(ids) {
+      const set = new Set(ids || []);
+      return DRY_RUN_SCHEDULE.filter(e => set.has(e.id)).map(e => friendsGapsRamadanMode
+        ? { ...e, start: DRY_RUN_START_MIN + (e.start - DRY_RUN_START_MIN) * 0.75, end: DRY_RUN_START_MIN + (e.end - DRY_RUN_START_MIN) * 0.75 }
+        : e);
+    }
     function fmtT(m) { return formatDryRunTime(Math.round(m)); }
+    function fmtGapRange(a, b) { return `${formatDryRunTime(Math.round(a))} – ${formatDryRunTime(Math.round(b))}`; }
     function fmtRange(a, b) { return `${fmtT(a)} – ${fmtT(b)}`; }
     function dayShort(d) { return String(d).slice(0, 3); }
     function mergedBusy(blocks, day) {
@@ -6679,12 +6687,13 @@ const FINAL_EXAM_ROWS = [
         : `<div class="fr-card">Mark one of your saved plans with ★ in <strong>Loadout plans</strong> so friends can see it and so you can compare.</div>`;
 
       if (me && withPlan.length) {
-        const myGaps = planGaps(myBlk);
+        const myGapBlocks = friendGapBlocks(dryRunPlanEntries(me.plan).map(e => e.id));
+        const myGaps = planGaps(myGapBlocks);
         const total = new Set();
         const rows = myGaps.map(g => {
           const free = [];
           withPlan.forEach(f => {
-            const fb = friendBlocks(friendPlans[f.friend_id].block_ids);
+            const fb = friendGapBlocks(friendPlans[f.friend_id].block_ids);
             const ov = planGaps(fb).map(h => gapOverlap(g, h)).filter(Boolean);
             if (ov.length) { free.push(f.friend_username); total.add(f.friend_id); }
           });
@@ -6692,9 +6701,9 @@ const FINAL_EXAM_ROWS = [
         });
         html += `<div class="fr-card"><strong>You can share gaps with ${total.size} of ${friendsList.length} friend${friendsList.length === 1 ? "" : "s"}.</strong>
           <div class="plan-sub">A gap is free time of at least ${FRIEND_MIN_GAP} minutes between two of your classes.</div></div>`;
-        html += `<button type="button" class="plan-btn" data-fr-act="toggle-gaps" style="margin-bottom:8px;">${friendsShowGaps ? "Hide my gaps" : "Show my gaps"} (${rows.length})</button>`;
+        html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" class="plan-btn" data-fr-act="toggle-gaps">${friendsShowGaps ? "Hide my gaps" : "Show my gaps"} (${rows.length})</button><button type="button" class="plan-btn" data-fr-act="toggle-gap-ramadan">${friendsGapsRamadanMode ? "Standard Times" : "🌙 Ramadan Times"}</button></div>`;
         if (friendsShowGaps) {
-          html += rows.length ? rows.map(({ g, free }) => `<div class="fr-line"><strong>${dayShort(g.day)} ${fmtRange(g.start, g.end)}</strong> <span class="plan-sub">(${Math.round(g.end - g.start)} min)</span><div>${free.length ? free.map(n => `<span class="fr-chip">${escapePdfHtml(n)}</span>`).join("") : `<span class="plan-sub">No friends free</span>`}</div></div>`).join("") : `<div class="plan-sub">Your favorite plan has no gaps.</div>`;
+          html += rows.length ? rows.map(({ g, free }) => `<div class="fr-line"><strong>${dayShort(g.day)} ${fmtGapRange(g.start, g.end)}</strong> <span class="plan-sub">(${Math.round(g.end - g.start)} min)</span><div>${free.length ? free.map(n => `<span class="fr-chip">${escapePdfHtml(n)}</span>`).join("") : `<span class="plan-sub">No friends free</span>`}</div></div>`).join("") : `<div class="plan-sub">Your favorite plan has no gaps.</div>`;
         }
       }
 
@@ -6763,7 +6772,9 @@ const FINAL_EXAM_ROWS = [
       if (!f || !fp || !me) { friendsView = "list"; renderFriendsModal(); return; }
       const theirBlk = friendBlocks(fp.block_ids);
       const cmp = compareWithFriend(myBlk, theirBlk);
-      const shared = sharedGapsWith(planGaps(myBlk), theirBlk);
+      const myGapBlocks = friendGapBlocks(dryRunPlanEntries(me.plan).map(e => e.id));
+      const theirGapBlocks = friendGapBlocks(fp.block_ids);
+      const shared = sharedGapsWith(planGaps(myGapBlocks), theirGapBlocks);
       title.textContent = friendDisplayName(f);
       sub.textContent = `Favorite plan: ${fp.plan_name || "Plan"} · compared with your ★ ${dryRunPlanLabel(me.plan, me.index)}`;
       const together = cmp.together.sort((a, b) => a.code.localeCompare(b.code));
@@ -6774,9 +6785,9 @@ const FINAL_EXAM_ROWS = [
       html += cmp.sameCourseOther.length ? cmp.sameCourseOther.map(c => `<div class="fr-line"><strong>${escapePdfHtml(c.code)}</strong> <span class="plan-sub">${escapePdfHtml(c.session)}</span><div class="plan-sub">You: ${c.mine.map(blkLabel).join(", ")}<br>${escapePdfHtml(f.friend_username)}: ${c.theirs.map(blkLabel).join(", ")}</div></div>`).join("") : `<div class="plan-sub">None.</div>`;
       html += `<div class="fr-h">Similar time slots · ${cmp.similar.length}</div>`;
       html += cmp.similar.length ? cmp.similar.slice(0, 20).map(({ a, b }) => `<div class="fr-line"><strong>${dayShort(a.day)}</strong> <span class="plan-sub">You: ${escapePdfHtml(a.code)} ${fmtRange(a.start, a.end)}<br>${escapePdfHtml(f.friend_username)}: ${escapePdfHtml(b.code)} ${fmtRange(b.start, b.end)}</span></div>`).join("") + (cmp.similar.length > 20 ? `<div class="plan-sub">+${cmp.similar.length - 20} more</div>` : "") : `<div class="plan-sub">None.</div>`;
-      html += `<div class="fr-h">Gaps you share</div><button type="button" class="plan-btn" data-fr-act="toggle-shared-gaps">${friendsShowSharedGaps ? "Hide shared gaps" : "Show shared gaps"} (${shared.length})</button>`;
+      html += `<div class="fr-h">Gaps you share</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" class="plan-btn" data-fr-act="toggle-shared-gaps">${friendsShowSharedGaps ? "Hide shared gaps" : "Show shared gaps"} (${shared.length})</button><button type="button" class="plan-btn" data-fr-act="toggle-gap-ramadan">${friendsGapsRamadanMode ? "Standard Times" : "🌙 Ramadan Times"}</button></div>`;
       if (friendsShowSharedGaps) {
-        html += shared.length ? shared.map(o => `<div class="fr-line"><strong>${dayShort(o.day)} ${fmtRange(o.start, o.end)}</strong> <span class="plan-sub">(${Math.round(o.end - o.start)} min)</span></div>`).join("") : `<div class="plan-sub" style="margin-top:6px;">No overlapping gaps of ${FRIEND_MIN_GAP}+ minutes.</div>`;
+        html += shared.length ? shared.map(o => `<div class="fr-line"><strong>${dayShort(o.day)} ${fmtGapRange(o.start, o.end)}</strong> <span class="plan-sub">(${Math.round(o.end - o.start)} min)</span></div>`).join("") : `<div class="plan-sub" style="margin-top:6px;">No overlapping gaps of ${FRIEND_MIN_GAP}+ minutes.</div>`;
       }
       body.innerHTML = html;
     }
@@ -6795,6 +6806,7 @@ const FINAL_EXAM_ROWS = [
       else if (act === "view") { friendsView = "plan:" + btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
       else if (act === "toggle-gaps") { friendsShowGaps = !friendsShowGaps; renderFriendsModal(); }
       else if (act === "toggle-shared-gaps") { friendsShowSharedGaps = !friendsShowSharedGaps; renderFriendsModal(); }
+      else if (act === "toggle-gap-ramadan") { friendsGapsRamadanMode = !friendsGapsRamadanMode; renderFriendsModal(); }
       else if (act === "compare") { friendsShowSharedGaps = false; friendsView = btn.dataset.id; renderFriendsModal(); document.getElementById("dryRunFriendsBody").scrollTop = 0; }
       else if (act === "back") { friendsView = "list"; renderFriendsModal(); }
       else if (act === "rename") { renameFriend(btn.dataset.id); }
