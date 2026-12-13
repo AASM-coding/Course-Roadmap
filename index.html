@@ -7305,6 +7305,21 @@ const FINAL_EXAM_ROWS = [
         }
       }
 
+      // MDPS374: the tutorial must be the one that starts right after the lecture ends (same day).
+      if (String(entry.code).toUpperCase() === "MDPS374") {
+        const counterpart = sameCourse.find(e => dryRunNormalizedSession(e) !== session);
+        if (counterpart) {
+          const lec = session === "lecture" ? entry : counterpart;
+          const tut = session === "lecture" ? counterpart : entry;
+          if (tut.day !== lec.day || Number(tut.start) !== Number(lec.end)) {
+            return {
+              allowed: false,
+              reason: `MDPS374: the tutorial must be the one right after the lecture (${formatDryRunTime(lec.start)}–${formatDryRunTime(lec.end)} on ${lec.day}).`
+            };
+          }
+        }
+      }
+
       const conflicting = selectedEntries.find(e => dryRunOverlap(e, entry));
       if (conflicting) {
         return {
