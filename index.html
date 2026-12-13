@@ -6389,6 +6389,7 @@ const FINAL_EXAM_ROWS = [
               <div class="plan-titleline"><span>${i + 1}.</span><input class="plan-name" data-plan-name="${i}" maxlength="40" value="${escapePdfHtml(dryRunPlanLabel(plan, i))}" aria-label="Plan ${i + 1} name"><button type="button" class="plan-star ${plan.fav ? "on" : ""}" data-plans-act="fav" data-i="${i}" title="${plan.fav ? "Favorite plan (shared with friends)" : "Mark as favorite"}" aria-label="Toggle favorite">${plan.fav ? "★" : "☆"}</button></div>
               <div class="plan-sub">${entries.length} timetable blocks · ${courses.length} course${courses.length === 1 ? "" : "s"}</div>
               <div class="plan-courses">${courses.length ? courses.map(([code, name]) => `<span><b>${escapePdfHtml(code)}</b>${name ? ` <i>· ${escapePdfHtml(name)}</i>` : ""}</span>`).join("") : `<span><i>Courses no longer in the timetable</i></span>`}</div>
+              ${entries.length ? renderTimetableGrid(entries) : ""}
             </div>
             <div class="plan-actions">
               <button type="button" class="plan-btn" data-plans-act="load" data-i="${i}">Load</button>
@@ -7299,21 +7300,6 @@ const FINAL_EXAM_ROWS = [
             return {
               allowed: false,
               reason: `${entry.code} must use the same group for its lecture and tutorial (Group ${counterpartGroup} is selected).`
-            };
-          }
-        }
-      }
-
-      // MDPS374: the tutorial must be the one that starts right after the lecture ends (same day).
-      if (String(entry.code).toUpperCase() === "MDPS374") {
-        const counterpart = sameCourse.find(e => dryRunNormalizedSession(e) !== session);
-        if (counterpart) {
-          const lec = session === "lecture" ? entry : counterpart;
-          const tut = session === "lecture" ? counterpart : entry;
-          if (tut.day !== lec.day || Number(tut.start) !== Number(lec.end)) {
-            return {
-              allowed: false,
-              reason: `MDPS374: the tutorial must be the one right after the lecture (${formatDryRunTime(lec.start)}–${formatDryRunTime(lec.end)} on ${lec.day}).`
             };
           }
         }
