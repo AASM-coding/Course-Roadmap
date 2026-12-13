@@ -1776,7 +1776,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             <select id="electiveHistoryFilter" class="control">
               <option value="all">All courses</option>
               <option value="never">Never opened</option>
-              <option value="beforeTerm">Opened at least a term before</option>
+              <option value="beforeTerm">Opened at least once</option>
             </select>
           </label>
           <button class="action-button" id="resetElectiveFiltersBtn" type="button">Clear filters</button>
@@ -4170,6 +4170,14 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return terms.filter(t => Number(t.total) > 0);
     }
 
+    // The current term whose offering is recorded in COURSE_HISTORY_DATA.
+    const CURRENT_HISTORY_TERM = "fall 2026";
+    function courseOfferedThisTerm(code) {
+      const entry = typeof COURSE_HISTORY_DATA !== "undefined" ? COURSE_HISTORY_DATA[code] : null;
+      const terms = entry && Array.isArray(entry.terms) ? entry.terms : [];
+      return terms.some(t => String(t.term || "").trim().toLowerCase() === CURRENT_HISTORY_TERM);
+    }
+
     function renderElectiveModal() {
       const eligibilityFilter = document.getElementById("electiveEligibilityFilter");
       const nextTermFilter = document.getElementById("electiveNextTermFilter");
@@ -4206,8 +4214,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
         const history = historyFilter ? historyFilter.value : "all";
         const openedBefore = courseOpenedHistory(course.code).length > 0;
-        if (history === "never" && openedBefore) return false;
-        if (history === "beforeTerm" && !openedBefore) return false;
+        const openedThisTerm = courseOfferedThisTerm(course.code);
+        if (history === "never" && (openedBefore || openedThisTerm)) return false;
+        if (history === "beforeTerm" && !(openedBefore || openedThisTerm)) return false;
         return true;
       });
 
@@ -5631,6 +5640,48 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
     };
 
+    // Compact horizontal weekly strip for one timetable option: days as rows, time runs left to right.
+    function renderTimetableGrid(entries) {
+      const PX_PER_MIN = 0.6;
+      const ROW_H = 20;
+      const toView = m => dryRunRamadanMode ? DRY_RUN_START_MIN + (m - DRY_RUN_START_MIN) * 0.75 : m;
+      // Show every teaching day so free days appear as empty rows; Saturday only when it has classes.
+      const usedDays = new Set(entries.map(e => e.day));
+      const days = DRY_RUN_DAYS.filter(d => d !== "Saturday" || usedDays.has("Saturday"));
+      const lo = Math.min(DRY_RUN_START_MIN, Math.floor(Math.min(...entries.map(e => toView(e.start))) / 60) * 60);
+      const hi = Math.ceil(Math.max(...entries.map(e => toView(e.end))) / 60) * 60;
+      const width = (hi - lo) * PX_PER_MIN;
+
+      const hourLabels = [];
+      for (let t = lo; t <= hi; t += 60) {
+        hourLabels.push(`<span style="position:absolute; left:${(t - lo) * PX_PER_MIN}px; transform:translateX(-50%); white-space:nowrap;">${finderTime(t)}</span>`);
+      }
+
+      const rows = days.map(day => {
+        const blocks = entries.filter(e => e.day === day).map(e => {
+          const left = (toView(e.start) - lo) * PX_PER_MIN;
+          const w = (toView(e.end) - toView(e.start)) * PX_PER_MIN - 2;
+          const isLecture = String(e.session || "").toLowerCase().startsWith("lecture");
+          const title = `${e.code} ${e.session} ${finderTime(e.start)}–${finderTime(e.end)}`;
+          return `<div title="${escapePdfHtml(title)}" style="position:absolute; top:2px; bottom:2px; left:${left}px; width:${w}px; box-sizing:border-box; padding:0 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border-radius:5px; background:#99ff99; border:1px solid #1b5e20; color:#0b3d0b; font-size:9.5px; line-height:${ROW_H - 4}px;">${escapePdfHtml(e.code)} ${isLecture ? "L" : "T"}</div>`;
+        }).join("");
+        return `<div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
+            <div style="width:26px; flex:none; font-size:10px; font-weight:700; color:var(--muted);">${escapePdfHtml(day.slice(0, 3))}</div>
+            <div style="position:relative; height:${ROW_H}px; width:${width}px; flex:none; border-left:1px solid var(--border); background:repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px ${60 * PX_PER_MIN}px);">${blocks}</div>
+          </div>`;
+      }).join("");
+
+      return `
+        <div style="overflow-x:auto; margin-top:6px; padding-bottom:2px;">
+          <div style="display:flex; align-items:flex-end; gap:6px; font-size:9px; color:var(--muted);">
+            <div style="width:26px; flex:none;"></div>
+            <div style="position:relative; height:12px; width:${width}px; flex:none; margin-left:1px;">${hourLabels.join("")}</div>
+          </div>
+          ${rows}
+          <div style="font-size:9px; color:var(--muted); margin-top:3px;">L = lecture · T = tutorial</div>
+        </div>`;
+    }
+
     function renderTimetableResults(out, minCH, maxCH) {
       const el = document.getElementById("pathwayResults");
       if (!out.results.length) {
@@ -5645,19 +5696,12 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         html += `<div class="drawer-note" style="margin-bottom:10px;">The search was stopped early, so some better timetables may be missing.</div>`;
       }
       html += out.results.map((r, index) => {
-        const byDay = new Map();
-        r.entries.forEach(e => { if (!byDay.has(e.day)) byDay.set(e.day, []); byDay.get(e.day).push(e); });
-        const days = [...byDay.keys()].sort((a, b) => (DRY_RUN_DAY_INDEX[a] ?? 9) - (DRY_RUN_DAY_INDEX[b] ?? 9));
-        const dayRows = days.map(day => {
-          const list = byDay.get(day).sort((a, b) => a.start - b.start);
-          return `<div style="margin-top:4px;"><b>${escapePdfHtml(day)}</b>: ${list.map(e => `${finderTime(e.start)}–${finderTime(e.end)} ${escapePdfHtml(e.code)} ${escapePdfHtml(e.session)}`).join(" · ")}</div>`;
-        }).join("");
         const courseBadges = r.courses.map(c => `<span class="course-badge">${escapePdfHtml(c.code)} · ${escapePdfHtml(c.title || "")} · ${c.ch} CH${c.group ? ` (${c.group})` : ""}</span>`).join(" ");
         return `
           <div class="pathway-term-block">
             <div class="pathway-term-title"><span>Option ${index + 1}</span><span>${r.ch} CH · ${r.campusDays} day${r.campusDays === 1 ? "" : "s"} · ${r.idleMinutes} min gaps</span></div>
             <div class="pathway-term-courses">${courseBadges}</div>
-            <div style="margin-top:8px; font-size:13px;">${dayRows}</div>
+            ${renderTimetableGrid(r.entries)}
             <button class="action-button primary" data-finder-option="${index}" type="button" style="margin-top:10px;"><span class="icon" data-lucide="check-circle-2"></span>Use this timetable</button>
           </div>`;
       }).join("");
@@ -7255,6 +7299,21 @@ const FINAL_EXAM_ROWS = [
             return {
               allowed: false,
               reason: `${entry.code} must use the same group for its lecture and tutorial (Group ${counterpartGroup} is selected).`
+            };
+          }
+        }
+      }
+
+      // MDPS374: the tutorial must be the one that starts right after the lecture ends (same day).
+      if (String(entry.code).toUpperCase() === "MDPS374") {
+        const counterpart = sameCourse.find(e => dryRunNormalizedSession(e) !== session);
+        if (counterpart) {
+          const lec = session === "lecture" ? entry : counterpart;
+          const tut = session === "lecture" ? counterpart : entry;
+          if (tut.day !== lec.day || Number(tut.start) !== Number(lec.end)) {
+            return {
+              allowed: false,
+              reason: `MDPS374: the tutorial must be the one right after the lecture (${formatDryRunTime(lec.start)}–${formatDryRunTime(lec.end)} on ${lec.day}).`
             };
           }
         }
