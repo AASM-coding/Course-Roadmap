@@ -2351,6 +2351,36 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return true;
     }
 
+    // Unfilled elective slots (E2 has 5, E3 has 2) appear on the map as normal cards titled "Elective".
+    // They are display-only: they are not in the catalog, so credits and prerequisites ignore them.
+    // Their term can be changed like any course, and the choice is kept under their slot key.
+    function getElectiveSlotPlaceholders() {
+      const slots = [];
+      const make = (code, defaultTerm) => {
+        const saved = state.courseTerms[code];
+        return {
+          code,
+          displayCode: "Elective",
+          title: "Elective",
+          cat: "Elective",
+          ch: 3,
+          prereqs: [],
+          minCredits: 0,
+          term: saved || defaultTerm,
+          placeholder: true
+        };
+      };
+      const e2Terms = ["Y3S", "Y3S", "Y4F", "Y4S", "Y4S"];
+      for (let i = state.selectedElectives.E2.length; i < 5; i++) {
+        slots.push(make(`__E2_SLOT_${i}`, e2Terms[i] || "Y4S"));
+      }
+      const e3Terms = ["Y4F", "Y4S"];
+      for (let i = state.selectedElectives.E3.length; i < 2; i++) {
+        slots.push(make(`__E3_SLOT_${i}`, e3Terms[i] || "Y4S"));
+      }
+      return slots;
+    }
+
     function getFullActiveCatalog() {
       const list = [];
       for (let i = 0; i < BASE_COURSES.length; i++) {
@@ -2743,7 +2773,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       // independent from the Dry Run timetable, so stale positions must never
       // leak across renders.
       for (const key of Object.keys(nodePositions)) delete nodePositions[key];
-      const catalog = getFullActiveCatalog();
+      const catalog = [...getFullActiveCatalog(), ...getElectiveSlotPlaceholders()];
       const grouped = {};
       const termDefs = visibleTermDefs();
 
@@ -2903,7 +2933,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const compactText = document.getElementById("compactBtnText");
       if (compactText) compactText.textContent = state.compactSlots ? "Detailed slots" : "Compact slots";
       buildPositions();
-      const catalog = getFullActiveCatalog();
+      const catalog = [...getFullActiveCatalog(), ...getElectiveSlotPlaceholders()];
       const termDefs = getTermDefinitionList();
 
       catalog.forEach(course => {
@@ -2935,7 +2965,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const nonGpaTag = course.isNonGpa ? '<span style="font-size:7px; font-weight:800; margin-left:3px;">[Pass/Fail]</span>' : '';
         const st = isPassed(course.code) ? "passed" : isFailed(course.code) ? "failed" : getStatus(course);
         const dotLabel = { passed: "Passed", failed: "Failed", ip: "In progress", ready: "Eligible" }[st] || "Locked";
-        top.innerHTML = `<div class="node-code">${course.code} ${nonGpaTag}</div><div class="node-end"><div class="node-ch">${course.ch} CH</div><span class="status-dot status-dot-${st}" title="${dotLabel}"></span></div>`;
+        top.innerHTML = `<div class="node-code">${course.displayCode || course.code} ${nonGpaTag}</div><div class="node-end"><div class="node-ch">${course.ch} CH</div><span class="status-dot status-dot-${st}" title="${dotLabel}"></span></div>`;
 
         const category = document.createElement("div");
         category.className = "node-category " + catClass;
@@ -3045,7 +3075,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           state.pinnedCode = course.code;
           applyPathHighlight(course.code);
           // Open on the next frame so the roadmap gesture/pointer handlers finish first.
-          requestAnimationFrame(() => openDrawer(course.code));
+          if (!course.placeholder) requestAnimationFrame(() => openDrawer(course.code));
         });
 
         nodeLayer.appendChild(node);
