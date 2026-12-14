@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MEE-Roadmap">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="./manifest.webmanifest?v=13">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=13">
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=13">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=13">
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=13">
+  <link rel="manifest" href="./manifest.webmanifest?v=10">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=10">
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=10">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10">
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=10">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>MEE-Roadmap</title>
@@ -6478,42 +6478,6 @@ const FINAL_EXAM_ROWS = [
         .replace(/'/g, "&#39;");
     }
 
-    // Home Screen / installed PWA printing only. Keep the normal browser print
-    // path unchanged; standalone apps use a separate print document.
-    function isInstalledHomeApp() {
-      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
-        || window.navigator.standalone === true;
-    }
-
-    function launchHomeAppPrint(root) {
-      const printWindow = window.open("", "_blank");
-      if (!printWindow) {
-        // If iOS blocks the new window, fall back to the app's native print call.
-        window.print();
-        return;
-      }
-      const head = Array.from(document.head.children)
-        .filter(el => ["STYLE", "LINK", "META", "TITLE"].includes(el.tagName))
-        .map(el => el.outerHTML).join("");
-      printWindow.document.open();
-      printWindow.document.write(`<!DOCTYPE html><html><head>${head}</head><body><div id="pdfPrintRoot">${root.innerHTML}</div></body></html>`);
-      printWindow.document.close();
-      printWindow.addEventListener("afterprint", () => {
-        window.dispatchEvent(new Event("afterprint"));
-      }, { once: true });
-      const doPrint = () => {
-        try { printWindow.focus(); printWindow.print(); }
-        catch (err) { console.warn("Home app print dialog could not be opened:", err); }
-      };
-      if (printWindow.document.readyState === "complete") setTimeout(doPrint, 300);
-      else printWindow.addEventListener("load", () => setTimeout(doPrint, 300), { once: true });
-    }
-
-    function runPrintForCurrentApp(root) {
-      if (isInstalledHomeApp()) launchHomeAppPrint(root);
-      else window.print(); // Browser printing remains exactly as before.
-    }
-
     function openPrintView(title, subtitle, bodyHtml, orientation = "portrait") {
       const root = document.getElementById("pdfPrintRoot");
       if (!root) return;
@@ -6536,7 +6500,7 @@ const FINAL_EXAM_ROWS = [
         window.removeEventListener("afterprint", cleanup);
       };
       window.addEventListener("afterprint", cleanup);
-      runPrintForCurrentApp(root);
+      window.print();
     }
 
     function dryRunPrintTimetableHtml(entries) {
@@ -7072,7 +7036,7 @@ const FINAL_EXAM_ROWS = [
         window.removeEventListener("afterprint", cleanup);
       };
       window.addEventListener("afterprint", cleanup);
-      runPrintForCurrentApp(root);
+      window.print();
     }
 
     // ===== Favorite plan sync + Friends (compare plans, shared courses, gaps) =====
