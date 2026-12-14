@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MEE-Roadmap">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -561,7 +561,7 @@
       background: var(--bg); color: var(--text);
       border-radius: 14px 14px 0 0;
       box-shadow: var(--shadow-lg);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: 0;
       position: relative;
     }
     .modal::before {
@@ -1479,40 +1479,46 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .action-button { padding-left: 9px; padding-right: 9px; }
     }
 
-    /* ===== MOBILE FULLSCREEN & SAFE-AREA EXPANSION (v5) ===== */
+    /* ===== MOBILE FULLSCREEN EDGE-TO-EDGE FIX (v7) ===== */
     @media (max-width: 850px) {
-      html, body {
-        width: 100% !important;
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        min-height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        min-height: 100lvh !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .app-shell {
-        width: 100% !important;
-        height: 100% !important;
-        min-height: 100% !important;
-        padding-bottom: 0 !important;
-      }
-      #dryRunModal {
+      html,
+      body {
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
         width: 100% !important;
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        max-height: none !important;
+        height: var(--app-full-h, 100vh) !important;
+        min-height: var(--app-full-h, 100vh) !important;
+        margin: 0 !important;
         padding: 0 !important;
+        overflow: hidden !important;
       }
-      #dryRunModal .dry-run-modal {
+      .app-shell,
+      #dryRunModal,
+      #dryRunModal .dry-run-modal,
+      #electiveModal,
+      #electiveModal .modal,
+      #graduationModal,
+      #graduationModal .graduation-sheet {
         width: 100% !important;
-        height: 100% !important;
+        height: var(--app-full-h, 100vh) !important;
+        min-height: var(--app-full-h, 100vh) !important;
         max-height: none !important;
+        padding-bottom: 0 !important;
         border-radius: 0 !important;
+      }
+      #dryRunModal,
+      .modal-backdrop,
+      #electiveModal,
+      #graduationModal {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+        height: var(--app-full-h, 100vh) !important;
+        padding: 0 !important;
       }
       #dryRunModal .dry-run-header {
         padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 6px !important;
@@ -1522,8 +1528,13 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         min-height: 0 !important;
         padding: 6px 8px !important;
       }
+      #dryRunModal .dry-run-footer,
+      .modal-footer,
+      .plans-footer {
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        background: var(--surface) !important;
+      }
       #dryRunModal .dry-run-footer {
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 6px !important;
         flex-wrap: nowrap !important;
       }
@@ -1538,9 +1549,38 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         font-size: 13px !important;
         white-space: nowrap !important;
       }
+      .modal {
+        padding-bottom: 0 !important;
+        background: var(--surface) !important;
+      }
     }
   </style>
 
+  <script>
+    (function () {
+      function syncAppFullHeight() {
+        if (window.innerWidth > 850) {
+          document.documentElement.style.removeProperty("--app-full-h");
+          return;
+        }
+        var isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches));
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var screenLong = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var screenShort = Math.min(window.screen.height || 0, window.screen.width || 0);
+        var target = window.innerHeight;
+        if (isStandalone) {
+          target = Math.max(target, isPortrait ? screenLong : screenShort);
+        }
+        document.documentElement.style.setProperty("--app-full-h", target + "px");
+      }
+      syncAppFullHeight();
+      window.addEventListener("resize", syncAppFullHeight);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(syncAppFullHeight, 120);
+      });
+    })();
+  </script>
 </head>
 
 <body>
