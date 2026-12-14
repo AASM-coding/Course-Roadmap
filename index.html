@@ -807,6 +807,55 @@
     }
     .plan-star { border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; padding: 0 2px; color: var(--muted); }
     .plan-star.on { color: #f5b301; }
+    .cmp-wrap { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
+    .cmp-summary { font-size: 13.5px; line-height: 1.45; color: var(--text); padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+    .cmp-block-title { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .cmp-sec { display: flex; flex-direction: column; gap: 6px; }
+    .cmp-sec-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .cmp-sec-title span { font-size: 12px; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 8px; }
+    .cmp-hint { font-size: 12.5px; color: var(--muted); }
+    .cmp-row { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 0.5px solid var(--separator); font-size: 13px; }
+    /* High-contrast pastel colors for course comparison sections (light and dark themes). */
+    .cmp-same-list.same-slots .cmp-row { background: #e4f6e9; border: 1px solid #9acdaa; color: #173d25; }
+    .cmp-same-list.same-slots .cmp-row span { color: #315d40; }
+    .cmp-same-list.some-plans .cmp-row { background: #f0eaff; border: 1px solid #c8b5ef; color: #38245f; }
+    .cmp-same-list.some-plans .cmp-row span, .cmp-same-list.some-plans .cmp-row .cmp-hint { color: #604b83; }
+    .cmp-table-scroll.cmp-diff-table { background: #e8f3ff; border-color: #9fc5ed; }
+    .cmp-table-scroll.cmp-diff-table .cmp-table th, .cmp-table-scroll.cmp-diff-table .cmp-table td { background: #e8f3ff; color: #183b5c; border-color: #bfd7ef; }
+    .cmp-table-scroll.cmp-diff-table .cmp-table thead th { background: #d4e9ff; color: #123553; }
+    .cmp-table-scroll.cmp-diff-table .cmp-table .cmp-course-name span { color: #42627f; }
+    .cmp-table-scroll.cmp-unique-table { background: #fff0df; border-color: #e8c39b; }
+    .cmp-table-scroll.cmp-unique-table .cmp-table th, .cmp-table-scroll.cmp-unique-table .cmp-table td { background: #fff0df; color: #593719; border-color: #efd2b2; }
+    .cmp-table-scroll.cmp-unique-table .cmp-table thead th { background: #ffe2c2; color: #4b2c12; }
+    .cmp-table-scroll.cmp-unique-table .cmp-table .cmp-course-name span { color: #805b39; }
+    .cmp-table-scroll.cmp-unique-table .cmp-table td.off { color: #8b765f; }
+    .cmp-head b { font-weight: 700; }
+    .cmp-head i { font-style: normal; color: var(--muted); }
+    .cmp-line { margin-top: 3px; font-size: 12.5px; color: var(--text); }
+    .cmp-line span { display: inline-block; min-width: 110px; font-weight: 600; color: var(--muted); }
+    .cmp-line.off { font-style: italic; color: var(--muted); }
+    .cmp-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); }
+    .cmp-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+    .cmp-legend .sw.all { background: #ffd54a; border: 2px solid #b8860b; }
+    .cmp-legend .sw.some { background: #9fd3ff; border: 1px solid #1565c0; }
+    .cmp-tt { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 0.5px solid var(--separator); }
+    .cmp-tt-title { font-size: 15px; font-weight: 700; }
+    .cmp-tt-title span { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+    .cmp-setup-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 15px; font-weight: 600; }
+    .cmp-setup-row select { width: auto; min-width: 80px; }
+    .cmp-pick-item { align-items: center; }
+    .cmp-table-scroll { width: 100%; overflow-x: auto; border: 0.5px solid var(--separator); border-radius: 12px; background: var(--surface); }
+    .cmp-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; }
+    .cmp-table th, .cmp-table td { padding: 10px 11px; text-align: left; vertical-align: top; border-bottom: 0.5px solid var(--separator); }
+    .cmp-table thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+    .cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
+    .cmp-table .cmp-course-name { min-width: 150px; white-space: nowrap; }
+    .cmp-table .cmp-course-name span { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; white-space: normal; }
+    .cmp-table td { min-width: 145px; }
+    .cmp-table td.off { color: var(--muted); font-style: italic; }
+    .cmp-same-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; }
+    .cmp-same-list .cmp-row span { color: var(--muted); }
+
     #dryRunFriendsModal { z-index: 140; }
     #dryRunFriendsModal .modal { max-width: 680px; width: 100%; }
     #dryRunFriendsModal .modal-body { padding: 8px 18px 18px; }
@@ -1480,18 +1529,30 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
           <button class="action-button primary" id="dryRunBtn" type="button" title="Open Dry Run timetable">
             <span class="icon" data-lucide="calendar-clock"></span>Dry Run
           </button>
+          <button class="action-button primary" id="topLoadoutPlansBtn" type="button" title="Open saved Loadout plans">
+            <span class="icon" data-lucide="layers"></span>Loadout plans
+          </button>
           <button class="action-button" id="quickPasteBtn" type="button" title="Import grades">
             <span class="icon" data-lucide="clipboard-list"></span>Import grades
           </button>
           <button class="action-button" id="electivesBtn" type="button">
             <span class="icon" data-lucide="list-checks"></span>Electives
           </button>
-          <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
-            <span class="icon" data-lucide="flag"></span>Critical courses
-          </button>
           <button class="action-button primary" id="topFriendsBtn" type="button" title="Friends">
             <span class="icon" data-lucide="users"></span>Friends
           </button>
+          <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
+            <span class="icon" data-lucide="flag"></span>Critical courses
+          </button>
+          <button class="action-button" id="statusBtn" type="button" title="Filter by status" aria-haspopup="true" aria-expanded="false"><span class="icon" data-lucide="filter"></span><span class="btn-label" id="statusBtnLabel">Filter</span></button>
+          <div class="more-menu" id="statusMenu" role="menu">
+            <button class="more-item status-opt selected" data-value="all" type="button" role="menuitem">All</button>
+            <button class="more-item status-opt" data-value="passed" type="button" role="menuitem">Passed</button>
+            <button class="more-item status-opt" data-value="ready" type="button" role="menuitem">Eligible</button>
+            <button class="more-item status-opt" data-value="eligibleAvailable" type="button" role="menuitem">Eligible &amp; available next term</button>
+            <button class="more-item status-opt" data-value="locked" type="button" role="menuitem">Locked</button>
+          </div>
+          <input type="hidden" id="statusFilter" value="all">
           <button class="action-button" id="toolsBtn" type="button" title="Map" aria-haspopup="true" aria-expanded="false">
             <span class="icon" data-lucide="map"></span><span class="btn-label">Map</span>
           </button>
@@ -1515,28 +1576,20 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
               <input type="checkbox" id="hideEmptySummerCb"> Hide empty last-year summer
             </label>
           </div>
-          <button class="action-button" id="statusBtn" type="button" title="Filter by status" aria-haspopup="true" aria-expanded="false"><span class="icon" data-lucide="filter"></span><span class="btn-label" id="statusBtnLabel">Filter</span></button>
-          <div class="more-menu" id="statusMenu" role="menu">
-            <button class="more-item status-opt selected" data-value="all" type="button" role="menuitem">All</button>
-            <button class="more-item status-opt" data-value="passed" type="button" role="menuitem">Passed</button>
-            <button class="more-item status-opt" data-value="ready" type="button" role="menuitem">Eligible</button>
-            <button class="more-item status-opt" data-value="eligibleAvailable" type="button" role="menuitem">Eligible &amp; available next term</button>
-            <button class="more-item status-opt" data-value="locked" type="button" role="menuitem">Locked</button>
-          </div>
-          <input type="hidden" id="statusFilter" value="all">
-          <button class="action-button icon-only" id="fitMapBtn" type="button" title="Fit map to screen" aria-label="Fit map to screen">
+
+          <button class="action-button" id="fitMapBtn" type="button" title="Fit map to screen" aria-label="Fit map to screen">
             <span class="icon" data-lucide="maximize"></span>
           </button>
           <div class="search-toggle" id="searchToggle">
             <button class="action-button" id="searchToggleBtn" type="button" title="Search courses" aria-expanded="false"><span class="icon" data-lucide="search"></span></button>
             <input id="searchInput" class="control search-control" type="search" placeholder="Search a course code or title" autocomplete="off" aria-label="Search courses">
           </div>
-          <button class="action-button icon-only" id="mainThemeBtn" type="button" title="Switch to dark mode" aria-label="Switch to dark mode">
+          <button class="action-button" id="mainThemeBtn" type="button" title="Switch mode" aria-label="Switch mode">
             <span class="icon" data-lucide="moon" id="mainThemeIcon"></span>
           </button>
           <div class="more-wrap">
             <button class="action-button" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false">
-              <span class="icon" data-lucide="ellipsis"></span>More
+              <span class="icon" data-lucide="ellipsis"></span>
             </button>
             <div class="more-menu" id="moreMenu" role="menu">
                 <button class="more-item" id="finalExamsBtn" type="button" role="menuitem">
@@ -5680,8 +5733,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     }
 
     // Compact horizontal weekly strip for one timetable option: days as rows, time runs left to right.
-    function renderTimetableGrid(entries) {
+    function renderTimetableGrid(entries, opts = {}) {
       const PX_PER_MIN = 0.6;
+      const blockStyleOf = e => (opts.styleFor ? opts.styleFor(e) : "background:#99ff99; border:1px solid #1b5e20; color:#0b3d0b;");
       const ROW_H = 20;
       const toView = m => dryRunRamadanMode ? DRY_RUN_START_MIN + (m - DRY_RUN_START_MIN) * 0.75 : m;
       // Show every teaching day so free days appear as empty rows; Saturday only when it has classes.
@@ -5702,7 +5756,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           const w = (toView(e.end) - toView(e.start)) * PX_PER_MIN - 2;
           const isLecture = String(e.session || "").toLowerCase().startsWith("lecture");
           const title = `${e.code} ${e.session} ${finderTime(e.start)}–${finderTime(e.end)}`;
-          return `<div title="${escapePdfHtml(title)}" style="position:absolute; top:2px; bottom:2px; left:${left}px; width:${w}px; box-sizing:border-box; padding:0 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border-radius:5px; background:#99ff99; border:1px solid #1b5e20; color:#0b3d0b; font-size:9.5px; line-height:${ROW_H - 4}px;">${escapePdfHtml(e.code)} ${isLecture ? "L" : "T"}</div>`;
+          return `<div title="${escapePdfHtml(title)}" style="position:absolute; top:2px; bottom:2px; left:${left}px; width:${w}px; box-sizing:border-box; padding:0 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border-radius:5px; ${blockStyleOf(e)} font-size:9.5px; line-height:${ROW_H - 4}px;">${escapePdfHtml(e.code)} ${isLecture ? "L" : "T"}</div>`;
         }).join("");
         return `<div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
             <div style="width:26px; flex:none; font-size:10px; font-weight:700; color:var(--muted);">${escapePdfHtml(day.slice(0, 3))}</div>
@@ -6403,6 +6457,7 @@ const FINAL_EXAM_ROWS = [
 
     function openDryRunPlans() {
       dryRunPlansDeleteIdx = null;
+      dryRunPlansView = "list";
       document.getElementById("dryRunPlansModal").classList.add("open");
       renderDryRunPlansModal();
     }
@@ -6411,6 +6466,8 @@ const FINAL_EXAM_ROWS = [
     }
 
     function renderDryRunPlansModal() {
+      if (dryRunPlansView !== "list") { renderDryRunCompare(); return; }
+      setPlansHeader("Loadout plans", "Save up to 10 timetable loadouts, load any plan, or select several plans to print one per page.");
       const body = document.getElementById("dryRunPlansBody");
       const footer = document.getElementById("dryRunPlansFooter");
       const plans = dryRunPlansList();
@@ -6439,11 +6496,15 @@ const FINAL_EXAM_ROWS = [
       }
       const n = dryRunPlansPick.size;
       footer.innerHTML = `<span>${n} plan${n === 1 ? "" : "s"} selected for printing</span>
-        <button type="button" class="plan-btn primary" data-plans-act="print" ${n ? "" : "disabled"}><span class="icon" data-lucide="printer"></span>Print selected plans</button>`;
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="plan-btn" data-plans-act="compare-open" ${plans.length < 2 ? "disabled" : ""}><span class="icon" data-lucide="git-compare"></span>Compare plans</button>
+          <button type="button" class="plan-btn primary" data-plans-act="print" ${n ? "" : "disabled"}><span class="icon" data-lucide="printer"></span>Print selected plans</button>
+        </div>`;
       if (window.lucide) lucide.createIcons();
     }
 
     function dryRunPlansAction(act, i) {
+      if (act === "compare-open") { dryRunPlansView = "cmp-setup"; renderDryRunCompare(); return; }
       const plans = dryRunPlansList();
       if (act === "print") {
         printDryRunPlans([...dryRunPlansPick]); // order they were ticked
@@ -6554,6 +6615,231 @@ const FINAL_EXAM_ROWS = [
         const i = Number(pick.dataset.planPick);
         if (pick.checked) dryRunPlansPick.add(i); else dryRunPlansPick.delete(i);
         renderDryRunPlansModal();
+      }
+    });
+
+    // ===== Compare saved loadout plans =====
+    let dryRunPlansView = "list";      // "list" | "cmp-setup" | "cmp-results"
+    let dryRunComparePick = [];        // plan indices picked for comparing, in tick order
+    let dryRunCompareRun = [];         // plan indices in the comparison on screen
+
+    const CMP_STYLE_ALL = "background:#ffd54a; border:2px solid #b8860b; color:#3d2b00; font-weight:700;";
+    const CMP_STYLE_SOME = "background:#9fd3ff; border:1px solid #1565c0; color:#0b2e59;";
+
+    function setPlansHeader(title, sub) {
+      document.getElementById("dryRunPlansTitle").textContent = title;
+      const s = document.querySelector("#dryRunPlansModal .modal-subtitle");
+      if (s) s.textContent = sub;
+    }
+    function cmpSlotKey(e) {
+      return [e.code, e.session, e.day, e.start, e.end, e.group || ""].join("|");
+    }
+    function cmpSlotText(e) {
+      const kind = String(e.session || "").toLowerCase().startsWith("lecture") ? "Lec" : "Tut";
+      return `${kind} ${e.group || "all"} ${String(e.day).slice(0, 3)} ${finderTime(e.start)}`;
+    }
+    function cmpBuildData(indices) {
+      const plans = dryRunPlansList();
+      const N = indices.length;
+      const items = indices.map(i => ({ label: dryRunPlanLabel(plans[i], i), entries: dryRunPlanEntries(plans[i]) }));
+
+      // How many compared plans contain each exact lecture/tutorial slot.
+      const slotCount = new Map();
+      items.forEach(it => new Set(it.entries.map(cmpSlotKey)).forEach(k => slotCount.set(k, (slotCount.get(k) || 0) + 1)));
+
+      // Per course: which plans take it, and with which sections.
+      const courses = new Map();
+      items.forEach((it, pi) => {
+        it.entries.forEach(e => {
+          if (!courses.has(e.code)) courses.set(e.code, { code: e.code, name: e.name || "", per: Array(N).fill(null) });
+          const c = courses.get(e.code);
+          if (!c.per[pi]) c.per[pi] = { keys: new Set(), texts: new Set() };
+          c.per[pi].keys.add(cmpSlotKey(e));
+          c.per[pi].texts.add(cmpSlotText(e));
+        });
+      });
+      const groups = { same: [], diff: [], some: [], unique: [] };
+      [...courses.values()].sort((a, b) => a.code.localeCompare(b.code)).forEach(c => {
+        const present = c.per.filter(Boolean).length;
+        if (present === N) {
+          const sigs = c.per.map(p => [...p.keys].sort().join(";"));
+          (sigs.every(s => s === sigs[0]) ? groups.same : groups.diff).push(c);
+        } else if (present >= 2) groups.some.push(c);
+        else groups.unique.push(c);
+      });
+      return { items, N, slotCount, groups };
+    }
+
+    function renderDryRunCompareSetup() {
+      const body = document.getElementById("dryRunPlansBody");
+      const footer = document.getElementById("dryRunPlansFooter");
+      const plans = dryRunPlansList();
+      setPlansHeader("Compare plans", "Select any two or more plans to compare.");
+      if (plans.length < 2) {
+        body.innerHTML = `<div class="plans-empty">Save at least two plans to compare them.</div>`;
+        footer.innerHTML = `<span></span><button type="button" class="plan-btn" data-cmp-act="back">Back</button>`;
+        return;
+      }
+      const maxN = Math.min(plans.length, DRY_RUN_PLAN_MAX);
+      dryRunComparePick = [...new Set(dryRunComparePick.filter(i => i < plans.length))];
+      body.innerHTML = `
+        <div class="cmp-hint">Select the plans you want. You can compare any number of plans, as long as you select at least two.</div>
+        ${plans.map((plan, i) => {
+          const at = dryRunComparePick.indexOf(i);
+          const nCourses = dryRunPlanCourses(plan).length;
+          const nBlocks = dryRunPlanEntries(plan).length;
+          return `<div class="plan-item cmp-pick-item">
+            <input type="checkbox" data-cmp-pick="${i}" ${at >= 0 ? "checked" : ""} aria-label="Compare plan ${i + 1}">
+            <div class="plan-info">
+              <div class="plan-titleline"><span>${i + 1}.</span>&nbsp;${escapePdfHtml(dryRunPlanLabel(plan, i))}${at >= 0 ? `&nbsp;<span class="plan-order">${at + 1}</span>` : ""}</div>
+              <div class="plan-sub">${nBlocks} timetable blocks · ${nCourses} course${nCourses === 1 ? "" : "s"}</div>
+            </div>
+          </div>`;
+        }).join("")}`;
+      const ready = dryRunComparePick.length >= 2;
+      footer.innerHTML = `<span>${dryRunComparePick.length} plan${dryRunComparePick.length === 1 ? "" : "s"} selected</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="plan-btn" data-cmp-act="back">Back</button>
+          <button type="button" class="plan-btn primary" data-cmp-act="run" ${ready ? "" : "disabled"}>Compare ${dryRunComparePick.length} plans</button>
+        </div>`;
+    }
+
+    function renderDryRunCompareResults() {
+      const body = document.getElementById("dryRunPlansBody");
+      const footer = document.getElementById("dryRunPlansFooter");
+      const d = cmpBuildData(dryRunCompareRun);
+      const N = d.N;
+      const { same, diff, some, unique } = d.groups;
+      const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      setPlansHeader("Comparison", `${N} plans compared`);
+
+      const slotList = p => p ? [...p.texts].sort().join(" · ") : "—";
+      const table = (list, mode) => {
+        if (!list.length) return "";
+        const headings = d.items.map(it => `<th>${escapePdfHtml(it.label)}</th>`).join("");
+        const rows = list.map(c => `<tr>
+          <th class="cmp-course-name"><b>${escapePdfHtml(c.code)}</b>${c.name ? `<span>${escapePdfHtml(c.name)}</span>` : ""}</th>
+          ${c.per.map(p => `<td class="${p ? "" : "off"}">${mode === "unique" && !p ? "Not in this plan" : escapePdfHtml(slotList(p))}</td>`).join("")}
+        </tr>`).join("");
+        return `<div class="cmp-table-scroll ${mode === "unique" ? "cmp-unique-table" : "cmp-diff-table"}"><table class="cmp-table"><thead><tr><th>Course</th>${headings}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      };
+      const section = (title, hint, content, count) => count
+        ? `<div class="cmp-sec"><div class="cmp-sec-title">${title} <span>${count}</span></div><div class="cmp-hint">${hint}</div>${content}</div>`
+        : "";
+      const sameList = same.length ? `<div class="cmp-same-list same-slots">${same.map(c => `<div class="cmp-row"><b>${escapePdfHtml(c.code)}</b>${c.name ? ` <span>· ${escapePdfHtml(c.name)}</span>` : ""}</div>`).join("")}</div>` : "";
+      const someList = some.length ? `<div class="cmp-same-list some-plans">${some.map(c => {
+        const labels = c.per.map((p, i) => p ? d.items[i].label : null).filter(Boolean);
+        return `<div class="cmp-row"><b>${escapePdfHtml(c.code)}</b>${c.name ? ` <span>· ${escapePdfHtml(c.name)}</span>` : ""}<div class="cmp-hint">In: ${labels.map(escapePdfHtml).join(", ")}</div></div>`;
+      }).join("")}</div>` : "";
+
+      const tt = d.items.map(it => {
+        const codesN = new Set(it.entries.map(e => e.code)).size;
+        const grid = it.entries.length
+          ? renderTimetableGrid(it.entries, {
+              styleFor: e => {
+                const k = d.slotCount.get(cmpSlotKey(e)) || 0;
+                return k >= N ? CMP_STYLE_ALL : k >= 2 ? CMP_STYLE_SOME : "background:#99ff99; border:1px solid #1b5e20; color:#0b3d0b;";
+              }
+            })
+          : `<div class="cmp-hint">No timetable blocks.</div>`;
+        return `<div class="cmp-tt"><div class="cmp-tt-title">${escapePdfHtml(it.label)}<span>${plural(codesN, "course")} · ${it.entries.length} blocks</span></div>${grid}</div>`;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="cmp-wrap">
+          <div class="cmp-block-title">Timetables</div>
+          <div class="cmp-legend"><span><span class="sw all"></span>Same lecture or tutorial slot in every compared plan</span><span><span class="sw some"></span>In some compared plans</span><span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;background:#99ff99;border:1px solid #1b5e20;"></span>Unique slot</span></div>
+          ${tt}
+          <div class="cmp-block-title">Course comparison</div>
+          ${section("Same course, same slots", "These courses have identical slots in every plan.", sameList, same.length)}
+          ${section("Same course, different slots", "Compare the selected lecture and tutorial slots across all plans.", table(diff, "diff"), diff.length)}
+          ${section("In some plans", "These courses appear in at least two, but not all, compared plans.", someList, some.length)}
+          ${section("Only in one plan", "Each column shows whether the course is included in that plan.", table(unique, "unique"), unique.length)}
+          ${!same.length && !diff.length && !some.length && !unique.length ? `<div class="cmp-hint">None of the compared plans has any courses.</div>` : ""}
+        </div>`;
+      footer.innerHTML = `<span>${N} plans compared</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="plan-btn" data-cmp-act="print"><span class="icon" data-lucide="printer"></span> Print comparison</button>
+          <button type="button" class="plan-btn" data-cmp-act="change">Change plans</button>
+          <button type="button" class="plan-btn primary" data-cmp-act="back">Done</button>
+        </div>`;
+    }
+
+    function printDryRunComparison() {
+      const body = document.getElementById("dryRunPlansBody");
+      const content = body && body.querySelector(".cmp-wrap");
+      if (!content) { showToast("Run a comparison first."); return; }
+      const labels = dryRunCompareRun.map(i => {
+        const plans = dryRunPlansList();
+        return plans[i] ? dryRunPlanLabel(plans[i], i) : `Plan ${i + 1}`;
+      });
+      const printHtml = `<style>
+        #pdfPrintRoot .cmp-wrap { gap: 9px; font-size: 9px; }
+        #pdfPrintRoot .cmp-same-list.same-slots .cmp-row { background: #e4f6e9 !important; color: #173d25 !important; border-color: #9acdaa !important; }
+        #pdfPrintRoot .cmp-same-list.same-slots .cmp-row span { color: #315d40 !important; }
+        #pdfPrintRoot .cmp-same-list.some-plans .cmp-row { background: #f0eaff !important; color: #38245f !important; border-color: #c8b5ef !important; }
+        #pdfPrintRoot .cmp-same-list.some-plans .cmp-row span, #pdfPrintRoot .cmp-same-list.some-plans .cmp-row .cmp-hint { color: #604b83 !important; }
+        #pdfPrintRoot .cmp-table-scroll.cmp-diff-table .cmp-table th, #pdfPrintRoot .cmp-table-scroll.cmp-diff-table .cmp-table td { background: #e8f3ff !important; color: #183b5c !important; border-color: #bfd7ef !important; }
+        #pdfPrintRoot .cmp-table-scroll.cmp-diff-table .cmp-table thead th { background: #d4e9ff !important; color: #123553 !important; }
+        #pdfPrintRoot .cmp-table-scroll.cmp-unique-table .cmp-table th, #pdfPrintRoot .cmp-table-scroll.cmp-unique-table .cmp-table td { background: #fff0df !important; color: #593719 !important; border-color: #efd2b2 !important; }
+        #pdfPrintRoot .cmp-table-scroll.cmp-unique-table .cmp-table thead th { background: #ffe2c2 !important; color: #4b2c12 !important; }
+        #pdfPrintRoot .cmp-block-title { font-size: 12px; margin-top: 2px; }
+        #pdfPrintRoot .cmp-legend, #pdfPrintRoot .cmp-hint { font-size: 8px; }
+        #pdfPrintRoot .cmp-tt { padding-top: 5px; gap: 2px; }
+        #pdfPrintRoot .cmp-tt-title { font-size: 10px; }
+        #pdfPrintRoot .cmp-tt-title span { font-size: 8px; }
+        #pdfPrintRoot .cmp-summary { font-size: 9px; padding: 5px 7px; }
+        #pdfPrintRoot .cmp-table-scroll { overflow: visible; border: 0; }
+        #pdfPrintRoot .cmp-table { min-width: 0; table-layout: fixed; font-size: 8px; }
+        #pdfPrintRoot .cmp-table th, #pdfPrintRoot .cmp-table td { padding: 4px; overflow-wrap: anywhere; }
+        #pdfPrintRoot .cmp-table .cmp-course-name { min-width: 85px; white-space: normal; }
+        #pdfPrintRoot .cmp-table td { min-width: 0; }
+        #pdfPrintRoot .cmp-same-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+        #pdfPrintRoot .cmp-row { padding: 4px 6px; font-size: 8px; }
+        #pdfPrintRoot .cmp-sec { break-inside: avoid; }
+        #pdfPrintRoot .cmp-wrap { width: 100%; max-width: 100%; }
+        #pdfPrintRoot .cmp-tt, #pdfPrintRoot .cmp-table-scroll { width: 100%; max-width: 100%; }
+        #pdfPrintRoot .cmp-table { width: 100%; }
+      </style>${content.outerHTML}`;
+      openPrintPages([{
+        title: "Timetable Comparison",
+        subtitle: `${dryRunCompareRun.length} plans · ${labels.join(" vs ")}`,
+        html: printHtml
+      }], "portrait");
+    }
+
+    function renderDryRunCompare() {
+      if (dryRunPlansView === "cmp-results") renderDryRunCompareResults();
+      else renderDryRunCompareSetup();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener("click", (e) => {
+      const modal = document.getElementById("dryRunPlansModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      const btn = e.target.closest && e.target.closest("[data-cmp-act]");
+      if (!btn || !modal.contains(btn)) return;
+      const act = btn.dataset.cmpAct;
+      if (act === "back") { dryRunPlansView = "list"; renderDryRunPlansModal(); }
+      else if (act === "change") { dryRunPlansView = "cmp-setup"; renderDryRunCompare(); }
+      else if (act === "print") { printDryRunComparison(); }
+      else if (act === "run") {
+        if (dryRunComparePick.length < 2) return;
+        dryRunCompareRun = dryRunComparePick.slice();
+        dryRunPlansView = "cmp-results";
+        renderDryRunCompare();
+      }
+    });
+    document.addEventListener("change", (e) => {
+      const pick = e.target.closest && e.target.closest("[data-cmp-pick]");
+      if (pick) {
+        const i = Number(pick.dataset.cmpPick);
+        if (pick.checked) {
+          dryRunComparePick.push(i);
+        } else {
+          dryRunComparePick = dryRunComparePick.filter(x => x !== i);
+        }
+        renderDryRunCompare();
       }
     });
 
@@ -7008,6 +7294,7 @@ const FINAL_EXAM_ROWS = [
     }
 
     document.addEventListener("click", (e) => {
+      if (e.target.closest("#topLoadoutPlansBtn")) { openDryRunPlans(); return; }
       if (e.target.closest("#topFriendsBtn")) openFriends();
     });
     document.addEventListener("click", async (e) => {
