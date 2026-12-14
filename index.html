@@ -1859,6 +1859,11 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       <div class="modal-body">
         <div id="finalExamList"></div>
       </div>
+      <div class="modal-footer">
+        <button class="action-button primary" id="printFinalExamsBtn" type="button">
+          <span class="icon" data-lucide="printer"></span>Print / save PDF
+        </button>
+      </div>
     </div>
   </div>
 
@@ -4787,6 +4792,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         document.getElementById("finalExamModal").classList.remove("open");
       });
 
+      document.getElementById("printFinalExamsBtn").addEventListener("click", () => {
+        printFinalExams();
+      });
+
       document.getElementById("hideEmptySummerCb").addEventListener("change", (e) => {
         state.hideEmptyFinalSummer = e.target.checked;
         saveState();
@@ -6281,6 +6290,64 @@ const FINAL_EXAM_ROWS = [
     function getCurrentFallTermDef() {
       const startYear = Number(state.startYear) || 2024;
       return getTermDefinitionList().find(t => !t.isSummer && t.season === "Fall" && startYear + (t.year - 1) === 2026) || null;
+    }
+
+    function getFinalExamsData() {
+      const term = getCurrentFallTermDef();
+      if (!term) return { term: null, matched: [], missing: [] };
+      const examByCode = new Map(FINAL_EXAM_ROWS.map(r => [r[0], r]));
+      const courses = getFullActiveCatalog().filter(c => c.term === term.id);
+      const matched = [];
+      const missing = [];
+      courses.forEach(c => {
+        const row = examByCode.get(c.code);
+        if (row) matched.push({ course: c, row });
+        else missing.push(c.code);
+      });
+      matched.sort((a, b) => a.row[1] - b.row[1]);
+      return { term, matched, missing };
+    }
+
+    function printFinalExams() {
+      const { term, matched, missing } = getFinalExamsData();
+      if (!term) {
+        showToast("Your plan has no Fall 2026 term to print.");
+        return;
+      }
+      if (!matched.length) {
+        showToast("No Fall 2026 final exams matched your current-term courses.");
+        return;
+      }
+      const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      });
+      const rowsHtml = matched.map(({ course, row }) => `<tr>
+        <td><strong>${escapePdfHtml(course.code)}</strong></td>
+        <td>${escapePdfHtml(course.title)}</td>
+        <td>${escapePdfHtml(fmtDate(FINAL_EXAM_DATES[row[1]]))}</td>
+        <td>${escapePdfHtml(row[2])} – ${escapePdfHtml(row[3])}</td>
+        <td>${escapePdfHtml(row[4])}</td>
+      </tr>`).join("");
+      const missingNote = missing.length
+        ? `<div class="pdf-note">No exam listed for: ${escapePdfHtml(missing.join(", "))}</div>`
+        : "";
+      const studentLabel = currentUser && currentUser.username ? ` · ${currentUser.username}` : "";
+      openPrintPages([{
+        title: "Final Exams Timetable",
+        subtitle: `Fall 2026 (${term.title})${studentLabel} · ${matched.length} exam${matched.length === 1 ? "" : "s"}`,
+        html: `<table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Course Title</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>${missingNote}`
+      }], "portrait");
     }
 
     function renderFinalExams() {
