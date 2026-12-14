@@ -1478,6 +1478,41 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .action-row { gap: 5px; }
       .action-button { padding-left: 9px; padding-right: 9px; }
     }
+
+    /* ===== MOBILE FULLSCREEN & SAFE-AREA TIGHTENING ===== */
+    @media (max-width: 680px) {
+      #dryRunModal {
+        height: 100dvh;
+      }
+      #dryRunModal .dry-run-modal {
+        height: 100dvh;
+      }
+      #dryRunModal .dry-run-header {
+        padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+      }
+      #dryRunModal .dry-run-content {
+        padding: 8px 8px 6px;
+      }
+      #dryRunModal .dry-run-footer {
+        padding: 8px 12px calc(6px + min(env(safe-area-inset-bottom, 0px), 14px));
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      #dryRunModal .dry-run-footer-left,
+      #dryRunModal .dry-run-footer-right {
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      #dryRunModal .dry-run-action {
+        min-height: 34px;
+        padding: 6px 11px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .app-shell {
+        padding-bottom: min(env(safe-area-inset-bottom, 0px), 14px);
+      }
+    }
   </style>
 
 </head>
