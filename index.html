@@ -1558,13 +1558,13 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         white-space: nowrap !important;
       }
 
-      /* Installed Home Screen app only: expand into the full physical screen height */
+      /* Installed Home Screen app only: pin strictly to the visible viewport (no overshoot past bottom edge) */
       html.is-standalone,
-      html.is-standalone body {
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        min-height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        min-height: 100lvh !important;
+      html.is-standalone body,
+      html.is-standalone .app-shell {
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
       }
       html.is-standalone #accountGate,
       html.is-standalone .modal-backdrop,
@@ -1575,15 +1575,23 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         top: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        max-height: none !important;
+        bottom: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+      }
+      html.is-standalone .modal {
+        max-height: 92% !important;
       }
       html.is-standalone .drawer {
-        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
-        height: calc(92% + env(safe-area-inset-top, 0px)) !important;
-        max-height: 100lvh !important;
+        bottom: 0 !important;
+        height: 92% !important;
+        max-height: 92% !important;
+      }
+      html.is-standalone .modal-footer,
+      html.is-standalone .plans-footer,
+      html.is-standalone #electiveModal .modal-footer,
+      html.is-standalone #dryRunModal .dry-run-footer {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
       }
     }
   </style>
