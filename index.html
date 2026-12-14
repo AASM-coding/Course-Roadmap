@@ -2284,14 +2284,14 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       { code: "MEES482", title: "Graduation Project-2", ch: 3, defaultTerm: "Y4S", prereqs: ["MEES481"], cat: "Discipline" }
     ];
 
-    // Graduation Project 1: the course-number level must be 1xx or 2xx,
-    // and AA has separately confirmed MDPS374 as a prerequisite.
+    // Graduation Project 1: the course-number level must be 1xx or 2xx.
+    // MDPS374 is mentioned only in an informational note, not enforced as a prerequisite.
     const graduationProject1 = BASE_COURSES.find(c => c.code === "MEES481");
     if (graduationProject1) {
       const level12Codes = BASE_COURSES
         .filter(c => c.code !== "MEES481" && /^[12]/.test(c.code.replace(/^[A-Z]+/i, "")))
         .map(c => c.code);
-      graduationProject1.prereqs = [...new Set([...(graduationProject1.prereqs || []), ...level12Codes, "MDPS374"])];
+      graduationProject1.prereqs = [...new Set([...(graduationProject1.prereqs || []), ...level12Codes])];
       graduationProject1.prereqNote = "AA says MDPS374 is one of the prerequisites for Graduation Project 1.";
     }
 
