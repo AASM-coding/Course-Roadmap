@@ -1479,38 +1479,53 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .action-button { padding-left: 9px; padding-right: 9px; }
     }
 
-    /* ===== MOBILE FULLSCREEN & SAFE-AREA TIGHTENING ===== */
-    @media (max-width: 680px) {
+    /* ===== MOBILE FULLSCREEN & SAFE-AREA TIGHTENING (v4) ===== */
+    @media (max-width: 850px) {
+      /* On iOS standalone PWAs with black-translucent status bar, 100dvh stops
+         short of the bottom edge by safe-area-inset-top; inset: 0 / 100% fills
+         the full physical screen edge-to-edge. */
+      html, body, .app-shell {
+        height: 100% !important;
+        min-height: 100% !important;
+        padding-bottom: 0 !important;
+      }
       #dryRunModal {
-        height: 100dvh;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        padding: 0 !important;
       }
       #dryRunModal .dry-run-modal {
-        height: 100dvh;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        border-radius: 0 !important;
       }
       #dryRunModal .dry-run-header {
-        padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+        padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 6px !important;
       }
       #dryRunModal .dry-run-content {
-        padding: 8px 8px 6px;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        padding: 6px 8px !important;
       }
       #dryRunModal .dry-run-footer {
-        padding: 8px 12px calc(6px + min(env(safe-area-inset-bottom, 0px), 14px));
-        gap: 6px;
-        flex-wrap: nowrap;
+        padding: 8px 12px 10px !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
       }
       #dryRunModal .dry-run-footer-left,
       #dryRunModal .dry-run-footer-right {
-        gap: 6px;
-        flex-wrap: nowrap;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
       }
       #dryRunModal .dry-run-action {
-        min-height: 34px;
-        padding: 6px 11px;
-        font-size: 13px;
-        white-space: nowrap;
-      }
-      .app-shell {
-        padding-bottom: min(env(safe-area-inset-bottom, 0px), 14px);
+        min-height: 34px !important;
+        padding: 6px 11px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
       }
     }
   </style>
