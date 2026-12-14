@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MEE-Roadmap">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>MEE-Roadmap</title>
@@ -995,6 +1001,17 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .drawer.open { transform: translate3d(0, 0, 0); }
       .drawer-inner { padding-top: 22px; }
       .dry-day { min-width: 465px; width: 465px; }
+    }
+    /* Installed mobile app polish. These rules only affect phone-sized screens. */
+    @media (max-width: 850px) {
+      html, body { min-height: 100%; height: 100%; height: 100dvh; overscroll-behavior: none; }
+      .app-shell { min-height: 100%; height: 100%; height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .workspace { min-height: 0; }
+      button, .action-button, .more-item, .control, select { touch-action: manipulation; }
+      input, select, textarea { font-size: 16px; } /* Prevent iOS focus zoom. */
+    }
+    @media (display-mode: standalone) {
+      html, body { overscroll-behavior-y: none; }
     }
     [hidden] { display: none !important; }
     /* ===== Toolbar menu, preview, timetable ===== */
@@ -8662,6 +8679,14 @@ const FINAL_EXAM_ROWS = [
     setupCriticalUI();
     setupRulesUI();
     init();
+
+    // Progressive Web App: standalone install + conservative same-origin shell cache.
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+          .catch(err => console.warn("MEE-Roadmap offline shell registration failed:", err));
+      });
+    }
   </script>
 </body>
 
