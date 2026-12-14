@@ -1479,24 +1479,16 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .action-button { padding-left: 9px; padding-right: 9px; }
     }
 
-    /* ===== MOBILE FULLSCREEN & SAFE-AREA EXPANSION — SITE-WIDE (v6) ===== */
+    /* ===== MOBILE FULLSCREEN & SAFE-AREA EXPANSION — BROWSER VS STANDALONE (v7) ===== */
     @media (max-width: 850px) {
-      html, body {
+      /* Browser tabs (Safari / Chrome with visible address bar): fit cleanly to dynamic viewport */
+      html, body, .app-shell {
         width: 100% !important;
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        min-height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        min-height: 100lvh !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
         margin: 0 !important;
         padding: 0 !important;
       }
-      .app-shell {
-        width: 100% !important;
-        height: 100% !important;
-        min-height: 100% !important;
-        padding-bottom: 0 !important;
-      }
-      /* Expand all fixed overlays, bottom sheets, modals, drawers, and account gate to the full physical bottom edge */
       #accountGate,
       .modal-backdrop,
       .dry-run-backdrop,
@@ -1504,14 +1496,10 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       .history-modal-backdrop,
       .drawer-backdrop {
         position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+        inset: 0 !important;
         width: 100% !important;
-        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
-        height: 100lvh !important;
-        max-height: none !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
       }
       #dryRunModal,
       #electiveModal,
@@ -1528,6 +1516,7 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         padding-bottom: 0 !important;
       }
       .modal {
+        max-height: 92dvh !important;
         padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
       }
       .modal-footer,
@@ -1536,13 +1525,11 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       }
       .drawer {
         top: auto !important;
-        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
-        height: calc(92% + env(safe-area-inset-top, 0px)) !important;
-        max-height: 100lvh !important;
+        bottom: 0 !important;
+        height: 92dvh !important;
+        max-height: 92dvh !important;
       }
-      .drawer-inner {
-        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
-      }
+      .drawer-inner,
       .graduation-content {
         padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
       }
@@ -1570,9 +1557,51 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         font-size: 13px !important;
         white-space: nowrap !important;
       }
+
+      /* Installed Home Screen app only: expand into the full physical screen height */
+      html.is-standalone,
+      html.is-standalone body {
+        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
+        height: 100lvh !important;
+        min-height: calc(100% + env(safe-area-inset-top, 0px)) !important;
+        min-height: 100lvh !important;
+      }
+      html.is-standalone #accountGate,
+      html.is-standalone .modal-backdrop,
+      html.is-standalone .dry-run-backdrop,
+      html.is-standalone .graduation-backdrop,
+      html.is-standalone .history-modal-backdrop,
+      html.is-standalone .drawer-backdrop {
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+        height: calc(100% + env(safe-area-inset-top, 0px)) !important;
+        height: 100lvh !important;
+        max-height: none !important;
+      }
+      html.is-standalone .drawer {
+        bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+        height: calc(92% + env(safe-area-inset-top, 0px)) !important;
+        max-height: 100lvh !important;
+      }
     }
   </style>
 
+  <script>
+    (function () {
+      function updateStandalone() {
+        var standalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        document.documentElement.classList.toggle("is-standalone", !!standalone);
+      }
+      updateStandalone();
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(display-mode: standalone)");
+        if (mq.addEventListener) mq.addEventListener("change", updateStandalone);
+      }
+    })();
+  </script>
 </head>
 
 <body>
