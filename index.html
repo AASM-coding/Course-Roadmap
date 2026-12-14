@@ -5640,6 +5640,15 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
     };
 
+    function formatGapMinutes(total) {
+      const m = Math.round(Number(total) || 0);
+      const h = Math.floor(m / 60);
+      const rest = m % 60;
+      if (!h) return `${rest} min`;
+      const hrs = `${h} hr${h === 1 ? "" : "s"}`;
+      return rest ? `${hrs} ${rest} min` : hrs;
+    }
+
     // Compact horizontal weekly strip for one timetable option: days as rows, time runs left to right.
     function renderTimetableGrid(entries) {
       const PX_PER_MIN = 0.6;
@@ -5699,7 +5708,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const courseBadges = r.courses.map(c => `<span class="course-badge">${escapePdfHtml(c.code)} · ${escapePdfHtml(c.title || "")} · ${c.ch} CH${c.group ? ` (${c.group})` : ""}</span>`).join(" ");
         return `
           <div class="pathway-term-block">
-            <div class="pathway-term-title"><span>Option ${index + 1}</span><span>${r.ch} CH · ${r.campusDays} day${r.campusDays === 1 ? "" : "s"} · ${r.idleMinutes} min gaps</span></div>
+            <div class="pathway-term-title"><span>Option ${index + 1}</span><span>${r.ch} CH · ${r.campusDays} day${r.campusDays === 1 ? "" : "s"} · ${formatGapMinutes(r.idleMinutes)} gaps</span></div>
             <div class="pathway-term-courses">${courseBadges}</div>
             ${renderTimetableGrid(r.entries)}
             <button class="action-button primary" data-finder-option="${index}" type="button" style="margin-top:10px;"><span class="icon" data-lucide="check-circle-2"></span>Use this timetable</button>
@@ -7473,6 +7482,11 @@ const FINAL_EXAM_ROWS = [
     // A non-GENS course is pending when exactly one session (lecture OR tutorial)
     // is selected. The most recently clicked course is treated as the active
     // decision; unfinished selections from earlier courses get a red border.
+    // Courses that have a tutorial in the schedule; lecture-only courses (e.g. MEES280) need no pairing.
+    function dryRunCourseHasTutorial(code) {
+      return DRY_RUN_SCHEDULE.some(e => e.code === code && dryRunNormalizedSession(e) === "tutorial");
+    }
+
     function dryRunPendingCourseIds(selectedEntries) {
       const counts = new Map();
       (selectedEntries || []).forEach(entry => {
@@ -7480,7 +7494,7 @@ const FINAL_EXAM_ROWS = [
       });
       const pending = new Set();
       counts.forEach((count, code) => {
-        if (count === 1 && !dryRunIsGENS(code)) pending.add(code);
+        if (count === 1 && !dryRunIsGENS(code) && dryRunCourseHasTutorial(code)) pending.add(code);
       });
       return pending;
     }
