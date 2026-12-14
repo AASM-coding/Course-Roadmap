@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MEE-Roadmap">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="./manifest.webmanifest?v=10">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=10">
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=10">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10">
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=10">
+  <link rel="manifest" href="./manifest.webmanifest?v=11">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=11">
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=11">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=11">
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=11">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>MEE-Roadmap</title>
@@ -1678,8 +1678,8 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
           <button class="action-button primary" id="dryRunBtn" type="button" title="Open Dry Run timetable">
             <span class="icon" data-lucide="calendar-clock"></span>Dry Run
           </button>
-          <button class="action-button primary" id="topLoadoutPlansBtn" type="button" title="Open saved Loadout plans">
-            <span class="icon" data-lucide="layers"></span>Loadout plans
+          <button class="action-button primary" id="topLoadoutPlansBtn" type="button" title="Open Saved plans">
+            <span class="icon" data-lucide="layers"></span>Saved plans
           </button>
           <button class="action-button" id="quickPasteBtn" type="button" title="Import grades">
             <span class="icon" data-lucide="clipboard-list"></span>Import grades
@@ -2128,8 +2128,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dryRunPlansTitle">
       <div class="modal-header">
         <div>
-          <div class="modal-title" id="dryRunPlansTitle">Loadout plans</div>
-          <div class="modal-subtitle">Save up to 10 timetable loadouts, load any plan, or select several plans to print one per page.</div>
+          <div class="modal-title" id="dryRunPlansTitle">Saved plans</div>
+          <div class="modal-subtitle">Save up to 10 timetable plans, load any plan, or select several plans to print one per page.</div>
         </div>
         <button class="drawer-close" id="closeDryRunPlansBtn" type="button" aria-label="Close"><span class="icon" data-lucide="x"></span></button>
       </div>
@@ -2153,7 +2153,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dryRunSaveNameTitle">
       <div class="modal-header">
         <div>
-          <div class="modal-title" id="dryRunSaveNameTitle">Save loadout</div>
+          <div class="modal-title" id="dryRunSaveNameTitle">Save plan</div>
           <div class="modal-subtitle" id="dryRunSaveNameSub"></div>
         </div>
       </div>
@@ -6478,6 +6478,25 @@ const FINAL_EXAM_ROWS = [
         .replace(/'/g, "&#39;");
     }
 
+    // Print in a separate browser document. Installed iOS Home Screen apps may
+    // ignore window.print() in standalone mode, while the browser tab can print.
+    function launchPrintDocument(root) {
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) { window.print(); return; }
+      const head = Array.from(document.head.children)
+        .filter(el => ["STYLE", "LINK", "META", "TITLE"].includes(el.tagName))
+        .map(el => el.outerHTML).join("\\n");
+      printWindow.document.open();
+      printWindow.document.write(`<!DOCTYPE html><html><head>${head}</head><body><div id="pdfPrintRoot">${root.innerHTML}</div></body></html>`);
+      printWindow.document.close();
+      const doPrint = () => {
+        try { printWindow.focus(); printWindow.print(); }
+        catch (err) { console.warn("Print dialog could not be opened:", err); }
+      };
+      if (printWindow.document.readyState === "complete") setTimeout(doPrint, 250);
+      else printWindow.addEventListener("load", () => setTimeout(doPrint, 250), { once: true });
+    }
+
     function openPrintView(title, subtitle, bodyHtml, orientation = "portrait") {
       const root = document.getElementById("pdfPrintRoot");
       if (!root) return;
@@ -6500,7 +6519,7 @@ const FINAL_EXAM_ROWS = [
         window.removeEventListener("afterprint", cleanup);
       };
       window.addEventListener("afterprint", cleanup);
-      window.print();
+      launchPrintDocument(root);
     }
 
     function dryRunPrintTimetableHtml(entries) {
@@ -6616,7 +6635,7 @@ const FINAL_EXAM_ROWS = [
 
     function renderDryRunPlansModal() {
       if (dryRunPlansView !== "list") { renderDryRunCompare(); return; }
-      setPlansHeader("Loadout plans", "Save up to 10 timetable loadouts, load any plan, or select several plans to print one per page.");
+      setPlansHeader("Saved plans", "Save up to 10 timetable plans, load any plan, or select several plans to print one per page.");
       const body = document.getElementById("dryRunPlansBody");
       const footer = document.getElementById("dryRunPlansFooter");
       const plans = dryRunPlansList();
@@ -6696,7 +6715,7 @@ const FINAL_EXAM_ROWS = [
     // "Save" button: ask for a name, then store the current loadout.
     function openDryRunSaveDialog() {
       const sel = getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
-      if (!sel.length) { showToast("Select at least one timetable block before saving a loadout."); return; }
+      if (!sel.length) { showToast("Select at least one timetable block before saving a plan."); return; }
       const plans = dryRunPlansList();
       const full = plans.length >= DRY_RUN_PLAN_MAX;
       document.getElementById("dryRunSaveNameSub").textContent = full
@@ -7036,7 +7055,7 @@ const FINAL_EXAM_ROWS = [
         window.removeEventListener("afterprint", cleanup);
       };
       window.addEventListener("afterprint", cleanup);
-      window.print();
+      launchPrintDocument(root);
     }
 
     // ===== Favorite plan sync + Friends (compare plans, shared courses, gaps) =====
@@ -7334,7 +7353,7 @@ const FINAL_EXAM_ROWS = [
       let html = `<div class="fr-add"><input id="friendSearchInput" maxlength="32" placeholder="Search by username" autocapitalize="none" spellcheck="false"><button type="button" class="plan-btn primary" data-fr-act="add">Add</button></div>`;
       html += me
         ? `<div class="plan-sub" style="margin-bottom:8px;">Your favorite plan: <strong>★ ${escapePdfHtml(dryRunPlanLabel(me.plan, me.index))}</strong></div>`
-        : `<div class="fr-card">Mark one of your saved plans with ★ in <strong>Loadout plans</strong> so friends can see it and so you can compare.</div>`;
+        : `<div class="fr-card">Mark one of your saved plans with ★ in <strong>Saved plans</strong> so friends can see it and so you can compare.</div>`;
 
       if (me && withPlan.length) {
         const myGapBlocks = friendGapBlocks(dryRunPlanEntries(me.plan).map(e => e.id));
@@ -7642,8 +7661,8 @@ const FINAL_EXAM_ROWS = [
     function dryRunRetakeControls() {
       const toggle0 = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
       const toggle = (state.dryRunSubmitted ? "" : toggle0) +
-        `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current loadout">Save</button>` +
-        `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Loadout plans</button>` +
+        `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current plan">Save</button>` +
+        `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">Saved plans</button>` +
         `<button type="button" id="dryRunFriendsBtn" class="plan-pill" style="background:#30b36b;box-shadow:0 1px 2px rgba(48,179,107,0.4);">Friends</button>`;
       if (state.dryRunSubmitted || !dryRunRetakePanelOpen) return toggle;
       const chosen = new Set(dryRunRetakeChoices());
