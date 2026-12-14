@@ -2284,6 +2284,17 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       { code: "MEES482", title: "Graduation Project-2", ch: 3, defaultTerm: "Y4S", prereqs: ["MEES481"], cat: "Discipline" }
     ];
 
+    // Graduation Project 1: the course-number level must be 1xx or 2xx,
+    // and AA has separately confirmed MDPS374 as a prerequisite.
+    const graduationProject1 = BASE_COURSES.find(c => c.code === "MEES481");
+    if (graduationProject1) {
+      const level12Codes = BASE_COURSES
+        .filter(c => c.code !== "MEES481" && /^[12]/.test(c.code.replace(/^[A-Z]+/i, "")))
+        .map(c => c.code);
+      graduationProject1.prereqs = [...new Set([...(graduationProject1.prereqs || []), ...level12Codes, "MDPS374"])];
+      graduationProject1.prereqNote = "AA says MDPS374 is one of the prerequisites for Graduation Project 1.";
+    }
+
     // Elective group limits, counted in courses (not credit hours).
     // Change them here only; every rule reads from this object.
     const ELECTIVE_GROUP_LIMITS = { E1: 1, E2: 5, E3: 2 };
@@ -3570,6 +3581,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             ${course.prereqs.length === 0 && !course.minCredits ? '<span class="drawer-note">No prerequisites.</span>' : prerequisiteBadges}
           </div>
           ${course.minCredits ? `<div class="drawer-note" style="margin-top:6px; color:${currentCompleted >= course.minCredits ? '#34d399' : '#fb7185'};">Current Completed Credits: ${currentCompleted} / ${course.minCredits} CH required. <em>Requires Academic Advisor (AA) approval to register under threshold.</em></div>` : ''}
+          ${course.prereqNote ? `<div class="drawer-note" style="margin-top:6px; color:#fbbf24;">${escapePdfHtml(course.prereqNote)}</div>` : ''}
           ${extraTrainingNote}
         </div>
         ${getCourseHistoryMarkup(code, course.title)}
@@ -6569,7 +6581,7 @@ const FINAL_EXAM_ROWS = [
       }
 
       const html = dryRunPrintTimetableHtml(entries);
-      openPrintView(dryRunRamadanMode ? "MEE-Roadmap - Saved Dry Run Schedule (Ramadan Times)" : "MEE-Roadmap - Saved Dry Run Schedule", `${entries.length} selected timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`, html, "portrait");
+      openPrintView(dryRunRamadanMode ? "MEE-Roadmap - Saved Dry Run Schedule (Ramadan Times)" : "MEE-Roadmap - Saved Dry Run Schedule", `${new Set(entries.map(e => e.code)).size} courses · ${dryRunCreditHours(entries)} credit hours · ${entries.length} timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`, html, "portrait");
     }
 
     // ===== Dry Run saved plans: up to 10 named, saved timetables =====
@@ -6891,7 +6903,7 @@ const FINAL_EXAM_ROWS = [
               }
             })
           : `<div class="cmp-hint">No timetable blocks.</div>`;
-        return `<div class="cmp-tt"><div class="cmp-tt-title">${escapePdfHtml(it.label)}<span>${plural(codesN, "course")} · ${it.entries.length} blocks</span></div>${grid}</div>`;
+        return `<div class="cmp-tt"><div class="cmp-tt-title">${escapePdfHtml(it.label)}<span>${plural(codesN, "course")} · ${dryRunCreditHours(it.entries)} CH · ${it.entries.length} blocks</span></div>${grid}</div>`;
       }).join("");
 
       body.innerHTML = `
@@ -6952,7 +6964,7 @@ const FINAL_EXAM_ROWS = [
       </style>${content.outerHTML}`;
       openPrintPages([{
         title: "Timetable Comparison",
-        subtitle: `${dryRunCompareRun.length} plans · ${labels.join(" vs ")}`,
+        subtitle: `${dryRunCompareRun.map((i, n) => { const plan = dryRunPlansList()[i]; const entries = plan ? dryRunPlanEntries(plan) : []; return `${labels[n]}: ${dryRunCreditHours(entries)} CH`; }).join(" · ")}`,
         html: printHtml
       }], "portrait");
     }
@@ -7004,7 +7016,7 @@ const FINAL_EXAM_ROWS = [
         const codes = [...new Set(entries.map(e => e.code))];
         pages.push({
           title: `Plan ${i + 1}: ${dryRunPlanLabel(plan, i)}`,
-          subtitle: `${codes.length} course${codes.length === 1 ? "" : "s"} · ${entries.length} timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`,
+          subtitle: `${codes.length} course${codes.length === 1 ? "" : "s"} · ${dryRunCreditHours(entries)} credit hours · ${entries.length} timetable blocks${dryRunRamadanMode ? " · Ramadan Times" : ""}`,
           html: dryRunPrintTimetableHtml(entries)
         });
       });
@@ -7965,6 +7977,26 @@ const FINAL_EXAM_ROWS = [
       return pending;
     }
 
+    function dryRunCreditHours(entries) {
+      const catalog = new Map(getFullActiveCatalog().map(c => [c.code, c]));
+      getAllElectivePoolCourses().forEach(c => { if (!catalog.has(c.code)) catalog.set(c.code, c); });
+      return [...new Set((entries || []).map(e => e.code))].reduce((sum, code) => {
+        const course = catalog.get(code);
+        return sum + (course ? Number(course.ch) || 0 : 0);
+      }, 0);
+    }
+
+    function dryRunGpaCreditCap() {
+      const data = getGpaData();
+      const gpa = Number(data.gpa) || 0;
+      if (!(data.gradedCredits > 0)) return { maxCh: 21, gpa, label: "No graded credits yet · default maximum 21 CH" };
+      if (gpa >= 3) return { maxCh: 21, gpa, label: `cGPA ${gpa.toFixed(2)} · maximum 21 CH` };
+      if (gpa >= 2.5) return { maxCh: 19, gpa, label: `cGPA ${gpa.toFixed(2)} · maximum 19 CH` };
+      if (gpa >= 2) return { maxCh: 18, gpa, label: `cGPA ${gpa.toFixed(2)} · maximum 18 CH` };
+      if (gpa >= 1.5) return { maxCh: 14, gpa, label: `cGPA ${gpa.toFixed(2)} · maximum 14 CH` };
+      return { maxCh: 12, gpa, label: `cGPA ${gpa.toFixed(2)} · maximum 12 CH` };
+    }
+
     function renderDryRunTable(mode = "select") {
       const content = document.getElementById("dryRunContent");
       const footer = document.getElementById("dryRunFooter");
@@ -8036,8 +8068,15 @@ const FINAL_EXAM_ROWS = [
       }
 
       const courseSet = new Set(entries.map(e => e.code));
+      const creditCap = dryRunGpaCreditCap();
+      const selectedCreditHours = dryRunCreditHours(selectedEntries);
       let html = `
         <div class="dry-run-statusbar">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;padding:3px 2px;font-size:12px;font-weight:700;">
+            <span style="padding:5px 9px;border-radius:999px;background:rgba(88,86,214,.12);">Selected: ${selectedCreditHours} CH</span>
+            <span style="padding:5px 9px;border-radius:999px;background:rgba(16,185,129,.12);">GPA limit: ${creditCap.maxCh} CH</span>
+            <span style="font-size:11px;font-weight:500;opacity:.8;">${escapePdfHtml(creditCap.label)}</span>
+          </div>
           ${mode === "select" ? `<button type="button" id="dryRunPathwayBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#5856d6;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(88,86,214,0.35);">Timetable finder</button>` : ""}<button type="button" id="dryRunRamadanBtn" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:${dryRunRamadanMode ? '#0b5d3b' : '#d4a017'};color:${dryRunRamadanMode ? '#e8c04a' : '#0b5d3b'};font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,0.12);"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>${dryRunRamadanMode ? 'Standard Times' : 'Ramadan Times'}</button>
           ${mode === "select" ? dryRunHideControls() : ""}
           ${dryRunRetakeControls()}
