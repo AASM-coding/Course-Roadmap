@@ -2291,8 +2291,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const level12Codes = BASE_COURSES
         .filter(c => c.code !== "MEES481" && /^[12]/.test(c.code.replace(/^[A-Z]+/i, "")))
         .map(c => c.code);
-      graduationProject1.prereqs = [...new Set([...(graduationProject1.prereqs || []), ...level12Codes])];
-      graduationProject1.prereqNote = "AA says MDPS374 is one of the prerequisites for Graduation Project 1.";
+      // MDPS374 is NOT an enforced prerequisite for Graduation Project 1.
+      // Keep the AA statement informational only; both courses may be planned in the same term.
+      graduationProject1.prereqs = [...new Set([...(graduationProject1.prereqs || []).filter(code => code !== "MDPS374"), ...level12Codes])];
+      graduationProject1.prereqNote = "Informational note: AA says MDPS374 is one of the prerequisites for Graduation Project 1. This is not enforced by the planner.";
     }
 
     // Elective group limits, counted in courses (not credit hours).
@@ -2853,7 +2855,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       const catalog = getFullActiveCatalog();
       const res = [];
       for (let i = 0; i < catalog.length; i++) {
-        if (catalog[i].prereqs.includes(code)) res.push(catalog[i].code);
+        if (catalog[i].prereqs.includes(code) && !(code === "MDPS374" && catalog[i].code === "MEES481")) res.push(catalog[i].code);
       }
       // Include every elective in the pool, even ones not picked in the planner.
       getAllElectivePoolCourses().forEach(c => {
