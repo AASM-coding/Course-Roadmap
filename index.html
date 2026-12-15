@@ -7460,7 +7460,10 @@ const FINAL_EXAM_ROWS = [
       html += `</div></div><div class="dry-run-summary" style="margin-top:8px;">` +
         [...courses.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => {
           const isC = common.some(e => e.code === c);
-          return `<span class="dry-run-course-tag ${isC ? "common" : ""}"><strong>${escapePdfHtml(c)}</strong> ${escapePdfHtml(n)}</span>`;
+          const tagTone = isC ? "" : (myCodes.has(c)
+            ? "background:#bfdbfe !important;color:#0b2a6b !important;box-shadow:0 0 0 1px #1d4ed8 !important;"
+            : "");
+          return `<span class="dry-run-course-tag ${isC ? "common" : ""}" style="${tagTone}"><strong>${escapePdfHtml(c)}</strong> ${escapePdfHtml(n)}</span>`;
         }).join("") + `</div></div>`;
       body.innerHTML = html;
     }
