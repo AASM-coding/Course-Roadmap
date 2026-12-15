@@ -1109,6 +1109,8 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
       max-width: 100%;
       white-space: normal;
     }
+    .prereq-passed-tick { color: #34d399; font-weight: 800; margin-right: 4px; }
+    .prereq-course-badge.prereq-passed { opacity: 0.85; }
     .prereq-course-name {
       font-weight: 400;
       opacity: 0.82;
@@ -3531,7 +3533,10 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
 
       const currentCompleted = getCompletedCredits();
       const reqText = course.reqDesc || (course.minCredits ? `${course.minCredits} Credits + AA Approval` : 'None');
-      const prerequisiteBadges = course.prereqs.map(p => {
+      // Not-yet-passed prerequisites first, then the passed ones (each group keeps its original order).
+      const orderedPrereqs = [...course.prereqs].sort((a, b) => Number(isPassed(a)) - Number(isPassed(b)));
+      const prerequisiteBadges = orderedPrereqs.map(p => {
+        const prerequisitePassed = isPassed(p);
         const prerequisiteCourse = map[p] ||
           (typeof getAllElectivePoolCourses === "function"
             ? getAllElectivePoolCourses().find(c => c.code === p)
@@ -3539,7 +3544,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const prerequisiteName = prerequisiteCourse
           ? (prerequisiteCourse.title || prerequisiteCourse.name || "")
           : "";
-        return `<span class="course-badge prereq-course-badge"><strong>${escapePdfHtml(p)}</strong>${prerequisiteName ? `<span class="prereq-course-name"> · ${escapePdfHtml(prerequisiteName)}</span>` : ""}</span>`;
+        const passedTick = prerequisitePassed ? `<span class="prereq-passed-tick" aria-label="Passed" title="Passed">✓</span>` : "";
+        return `<span class="course-badge prereq-course-badge${prerequisitePassed ? " prereq-passed" : ""}">${passedTick}<strong>${escapePdfHtml(p)}</strong>${prerequisiteName ? `<span class="prereq-course-name"> · ${escapePdfHtml(prerequisiteName)}</span>` : ""}</span>`;
       }).join("");
 
       let extraTrainingNote = "";
@@ -8156,15 +8162,15 @@ const FINAL_EXAM_ROWS = [
           const enrolledText = Number.isFinite(entry.enrolled) ? entry.enrolled : 0;
           const waitingText = Number.isFinite(entry.waiting) ? entry.waiting : 0;
           const classSizeText = Number.isFinite(entry.classSize) && entry.classSize > 0 ? ` · Class size: ${entry.classSize}` : "";
-          const hoverText = isDisabled
-            ? `${selectionRule.reason}${groupText}`
-            : `${entry.name} · ${entry.code}${groupText} · ${entry.session} · ${formatDryRunTime(entry.start)}–${formatDryRunTime(entry.end)} · Enrolled: ${enrolledText} · Waiting: ${waitingText}${classSizeText}${statusText}${isClosed ? " · CLOSED GROUP" : ""}${entry.location ? ` · ${entry.location}` : ""}${entry.date ? ` · ${entry.date}` : ""}${isPathway ? " · Suggested Pathway" : ""}`;
+          // Hover always shows the block's full details; a blocked block also says why it cannot be chosen.
+          const hoverDetails = `${entry.name} · ${entry.code}${groupText} · ${entry.session} · ${formatDryRunTime(entry.start)}–${formatDryRunTime(entry.end)} · Enrolled: ${enrolledText} · Waiting: ${waitingText}${classSizeText}${statusText}${isClosed ? " · CLOSED GROUP" : ""}${entry.location ? ` · ${entry.location}` : ""}${entry.date ? ` · ${entry.date}` : ""}${isPathway ? " · Suggested Pathway" : ""}`;
+          const hoverText = isDisabled ? `${hoverDetails} · Cannot choose: ${selectionRule.reason}` : hoverDetails;
           html += `
             <div class="dry-run-block ${sessionClass} ${isSelected ? "selected" : ""} ${isPendingDecision ? "pending-decision" : ""} ${isAlternativeCourse ? "alternative-course" : ""} ${isMatchingCounterpart ? "matching-counterpart" : ""} ${isPathway ? "pathway" : ""} ${isDisabled ? "disabled" : ""}"
                  data-dry-id="${entry.id}"
-                 title="${hoverText}"
+                 title="${escapePdfHtml(hoverText)}"
                  style="${dryRunBlockStyle(entry, rowLayout.rowById.get(entry.id) || 0, dayLayout.periodCount)}"
-                 aria-label="${hoverText}">
+                 aria-label="${escapePdfHtml(hoverText)}">
               <div class="dry-run-code">${entry.code}${isClosed ? '<span class="dry-run-closed-asterisk" aria-label="Closed group">*</span>' : ""}</div>
               <div class="dry-run-name">${entry.name}</div>
               <div class="dry-run-session">${entry.session}</div>
