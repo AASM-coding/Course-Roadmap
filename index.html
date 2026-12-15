@@ -2293,7 +2293,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     const graduationProject1 = BASE_COURSES.find(c => c.code === "MEES481");
     if (graduationProject1) {
       const level12Codes = BASE_COURSES
-        .filter(c => c.code !== "MEES481" && /^[12]/.test(c.code.replace(/^[A-Z]+/i, "")))
+        .filter(c => c.code !== "MEES481" && /^[12]/.test(c.code.replace(/^[A-Z]+/i, "")) && !/micro/i.test(c.title || ""))
         .map(c => c.code);
       // MDPS374 is NOT an enforced prerequisite for Graduation Project 1.
       // Keep the AA statement informational only; both courses may be planned in the same term.
@@ -7411,6 +7411,13 @@ const FINAL_EXAM_ROWS = [
       body.innerHTML = html;
     }
 
+    // Colour tone of a friend block: gold = exact same section, blue = same course at another time, grey = other.
+    function friendBlockTone(sameSection, sameCourse) {
+      if (sameSection) return "background:#ffd24d;border:2px solid #d97706;color:#3b2300;";
+      if (sameCourse) return "background:#bfdbfe;border:1px solid #1d4ed8;color:#0b2a6b;";
+      return "background:#99ff99;border:1px solid #1b5e20;color:#0b3d0b;";
+    }
+
     function renderFriendPlan(body, title, sub, fid, me) {
       const f = friendsList.find(x => String(x.friend_id) === String(fid));
       const fp = f && friendPlans[f.friend_id];
@@ -7419,12 +7426,14 @@ const FINAL_EXAM_ROWS = [
       const myIds = new Set(me ? dryRunPlanEntries(me.plan).map(e => e.id) : []);
       const entries = rawBlocks.map(dryRunDisplayEntry);
       const common = entries.filter(e => myIds.has(e.id));
+      const myCodes = new Set(me ? dryRunPlanEntries(me.plan).map(e => e.code) : []);
       const courses = new Map();
       entries.forEach(b => { if (!courses.has(b.code)) courses.set(b.code, b.name || ""); });
       title.textContent = `${f.friend_username}\u2019s favorite plan`;
-      sub.textContent = `★ ${fp.plan_name || "Favorite plan"} · ${courses.size} courses · ${common.length} block${common.length === 1 ? "" : "s"} in common with you`;
+      const commonCourseCount = [...courses.keys()].filter(c => myCodes.has(c)).length;
+      sub.textContent = `★ ${fp.plan_name || "Favorite plan"} · ${courses.size} courses · ${commonCourseCount} course${commonCourseCount === 1 ? "" : "s"} in common · ${common.length} block${common.length === 1 ? "" : "s"} in the same section`;
       let html = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="plan-btn" data-fr-act="back">‹ Back</button>${me ? `<button type="button" class="plan-btn primary" data-fr-act="compare" data-id="${escapePdfHtml(f.friend_id)}">Compare details</button>` : ""}</div>`;
-      html += `<div class="friend-legend"><span><i style="background:#99ff99;border:1px solid #1b5e20"></i>${escapePdfHtml(f.friend_username)}\u2019s classes</span><span><i style="background:#ffd24d;border:2px solid #d97706"></i>Same section as yours</span>${me ? "" : `<span>Mark a favorite plan of your own (★) to highlight shared slots.</span>`}</div>`;
+      html += `<div class="friend-legend"><span><i style="background:#ffd24d;border:2px solid #d97706"></i>Same section as yours</span><span><i style="background:#bfdbfe;border:1px solid #1d4ed8"></i>Same course, different time</span><span><i style="background:#99ff99;border:1px solid #1b5e20"></i>Different courses</span>${me ? "" : `<span>Mark a favorite plan of your own (★) to highlight shared slots.</span>`}</div>`;
       html += `<div class="friend-tt"><div class="dry-run-table-scroll"><div class="dry-run-grid">`;
       DRY_RUN_DAYS.forEach(day => {
         const dayEntries = entries.filter(e => e.day === day);
@@ -7443,7 +7452,7 @@ const FINAL_EXAM_ROWS = [
         dayEntries.forEach(entry => {
           const isCommon = myIds.has(entry.id);
           const tip = `${entry.name} · ${entry.code}${entry.group ? " · Group " + entry.group : ""} · ${entry.session} · ${formatDryRunTime(Math.round(entry.start))}–${formatDryRunTime(Math.round(entry.end))}${isCommon ? " · SAME SECTION AS YOU" : ""}`;
-          html += `<div class="dry-run-block ${dryRunNormalizedSession(entry)} selected ${isCommon ? "friend-common" : ""}" title="${escapePdfHtml(tip)}" style="${dryRunBlockStyle(entry, rowLayout.rowById.get(entry.id) || 0, dayLayout.periodCount)}">
+          html += `<div class="dry-run-block ${dryRunNormalizedSession(entry)} selected ${isCommon ? "friend-common" : ""}" title="${escapePdfHtml(tip)}" style="${dryRunBlockStyle(entry, rowLayout.rowById.get(entry.id) || 0, dayLayout.periodCount)};${friendBlockTone(isCommon, myCodes.has(entry.code))}">
             <div class="dry-run-code">${escapePdfHtml(entry.code)}</div><div class="dry-run-name">${escapePdfHtml(entry.name || "")}</div><div class="dry-run-session">${escapePdfHtml(entry.session)}</div></div>`;
         });
         html += `</div></section>`;
