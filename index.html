@@ -5669,7 +5669,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     // Searches combinations of eligible, open courses with one lecture/tutorial pairing each.
     // Hard rules: credit hours between the minimum and maximum, no clashes, group-consistent
     // pairing, elective group limits, and every must-have course is included.
-    // Ranking: fewest campus days, then fewest idle minutes, then fewest credit hours.
+    // Ranking: fewest campus days, then fewest idle minutes (10-min changeovers excluded), then fewest credit hours.
     const TIMETABLE_FINDER_RESULTS = 10;
     const TIMETABLE_FINDER_NODE_LIMIT = 2000000;
     let finderMustCodes = new Set();
@@ -5701,6 +5701,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     }
 
     // Timetable quality: campus days used, then idle minutes between classes on each day.
+    // The 10-minute changeover between lectures is not counted as a gap.
+    const FINDER_CHANGEOVER_MINUTES = 10;
     function timetableQuality(entries) {
       const byDay = new Map();
       entries.forEach(e => {
@@ -5711,7 +5713,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       byDay.forEach(list => {
         list.sort((a, b) => a.start - b.start);
         for (let i = 1; i < list.length; i++) {
-          idleMinutes += Math.max(0, list[i].start - list[i - 1].end);
+          const raw = list[i].start - list[i - 1].end;
+          idleMinutes += Math.max(0, raw - FINDER_CHANGEOVER_MINUTES);
         }
       });
       return { campusDays: byDay.size, idleMinutes };
@@ -5898,10 +5901,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     function formatGapMinutes(total) {
       const m = Math.round(Number(total) || 0);
       const h = Math.floor(m / 60);
-      const rest = m % 60;
-      if (!h) return `${rest} min`;
-      const hrs = `${h} hr${h === 1 ? "" : "s"}`;
-      return rest ? `${hrs} ${rest} min` : hrs;
+      if (!h) return `${m} min`;
+      return `${h} hr${h === 1 ? "" : "s"}`;
     }
 
     // Compact horizontal weekly strip for one timetable option: days as rows, time runs left to right.

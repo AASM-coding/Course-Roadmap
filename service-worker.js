@@ -1,4 +1,4 @@
-const CACHE_NAME = "mee-roadmap-shell-v11";
+const CACHE_NAME = "mee-roadmap-shell-v12";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"];
 
 self.addEventListener("install", event => {
