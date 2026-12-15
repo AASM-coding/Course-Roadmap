@@ -7771,6 +7771,12 @@ const FINAL_EXAM_ROWS = [
       return String(code || "").toUpperCase().startsWith("CMPS");
     }
 
+    // Only MTHS courses and MDPS374 must use the same group for lecture and tutorial.
+    function dryRunRequiresSameGroup(code) {
+      const normalizedCode = String(code || "").toUpperCase();
+      return normalizedCode.startsWith("MTHS") || normalizedCode === "MDPS374";
+    }
+
     function dryRunIsGroupIndependentTutorialCourse(code) {
       const normalizedCode = String(code || "").toUpperCase();
       return dryRunIsCMPS(normalizedCode) || DRY_RUN_GROUP_INDEPENDENT_TUTORIAL_CODES.has(normalizedCode);
@@ -7798,7 +7804,7 @@ const FINAL_EXAM_ROWS = [
 
       // For grouped courses with timetable group numbers, the lecture and tutorial
       // must belong to the same group unless the course is group-independent.
-      if (!dryRunIsGroupIndependentTutorialCourse(entry.code) && dryRunCourseHasGroups(entry.code)) {
+      if (dryRunRequiresSameGroup(entry.code) && dryRunCourseHasGroups(entry.code)) {
         const counterpartSession = session === "lecture" ? "tutorial" : "lecture";
         const counterpart = sameCourse.find(e => dryRunNormalizedSession(e) === counterpartSession);
         if (counterpart) {
@@ -7959,7 +7965,7 @@ const FINAL_EXAM_ROWS = [
 
         const selectedSession = dryRunNormalizedSession(selected);
         const counterpartSession = selectedSession === "lecture" ? "tutorial" : "lecture";
-        const hasGroups = !dryRunIsGroupIndependentTutorialCourse(selected.code) && dryRunCourseHasGroups(selected.code);
+        const hasGroups = dryRunRequiresSameGroup(selected.code) && dryRunCourseHasGroups(selected.code);
         const selectedGroup = String(selected.group ?? "").trim();
 
         DRY_RUN_SCHEDULE.forEach(candidate => {
@@ -8281,7 +8287,7 @@ const FINAL_EXAM_ROWS = [
           showToast(`${code}: choose only 1 tutorial.`);
           return;
         }
-        if (!dryRunIsGroupIndependentTutorialCourse(code) && dryRunCourseHasGroups(code) && lectures.length && tutorials.length) {
+        if (dryRunRequiresSameGroup(code) && dryRunCourseHasGroups(code) && lectures.length && tutorials.length) {
           const lg = String(lectures[0].group ?? "").trim();
           const tg = String(tutorials[0].group ?? "").trim();
           if (lg !== tg) {
