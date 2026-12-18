@@ -1683,14 +1683,14 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
           <button class="action-button primary" id="topLoadoutPlansBtn" type="button" title="Open saved saved plans">
             <span class="icon" data-lucide="layers"></span>saved plans
           </button>
+          <button class="action-button primary" id="topFriendsBtn" type="button" title="Friends">
+            <span class="icon" data-lucide="users"></span>Friends
+          </button>
           <button class="action-button" id="quickPasteBtn" type="button" title="Import grades">
             <span class="icon" data-lucide="clipboard-list"></span>Import grades
           </button>
           <button class="action-button" id="electivesBtn" type="button">
             <span class="icon" data-lucide="list-checks"></span>Electives
-          </button>
-          <button class="action-button primary" id="topFriendsBtn" type="button" title="Friends">
-            <span class="icon" data-lucide="users"></span>Friends
           </button>
           <button class="action-button" id="criticalBtn" type="button" title="Critical courses">
             <span class="icon" data-lucide="flag"></span>Critical courses
@@ -5101,6 +5101,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       document.body.appendChild(document.getElementById("toolsMenu"));
 
       document.getElementById("dryRunContent").addEventListener("click", (e) => {
+        if (e.target.closest("#dryRunFavStarBtn")) { dryRunToggleFavoriteFromChoices(); return; }
         if (e.target.closest("#dryRunSaveLoadoutBtn")) { openDryRunSaveDialog(); return; }
         if (e.target.closest("#dryRunPlansBtn")) { openDryRunPlans(); return; }
         if (e.target.closest("#dryRunFriendsBtn")) { openFriends(); return; }
@@ -6770,6 +6771,44 @@ const FINAL_EXAM_ROWS = [
       showToast(`Saved as ${dryRunPlanLabel(plan, idx)}.`);
     }
 
+    // Star: is the current selection exactly the favorite plan?
+    function dryRunFavIsCurrent() {
+      const fav = dryRunFavoritePlan();
+      const sel = (state.dryRunSelections || []).slice();
+      if (!fav || !sel.length || sel.length !== fav.plan.ids.length) return false;
+      const favSet = new Set(fav.plan.ids);
+      return sel.every(id => favSet.has(id));
+    }
+
+    // Star: make the current choices the favorite plan.
+    function dryRunToggleFavoriteFromChoices() {
+      const sel = getDryRunSelectedEntries(DRY_RUN_SCHEDULE);
+      if (!sel.length) { showToast("Select at least one timetable block first."); return; }
+      const ids = sel.map(e => e.id);
+      const plans = dryRunPlansList();
+      const fav = dryRunFavoritePlan();
+      if (fav && dryRunFavIsCurrent()) { showToast("These choices are already your favorite plan."); return; }
+
+      const matchIdx = plans.findIndex(p => p.ids.length === ids.length && p.ids.every(id => ids.includes(id)));
+      if (matchIdx >= 0) {
+        plans.forEach(p => { p.fav = false; });
+        plans[matchIdx].fav = true;
+        showToast(`${dryRunPlanLabel(plans[matchIdx], matchIdx)} is now your favorite plan.`);
+      } else if (plans.length < DRY_RUN_PLAN_MAX) {
+        plans.forEach(p => { p.fav = false; });
+        plans.push({ name: "Favorite", ids, fav: true });
+        showToast("Saved as your favorite plan.");
+      } else {
+        const idx = fav ? fav.index : 0;
+        plans[idx].ids = ids;
+        plans.forEach(p => { p.fav = false; });
+        plans[idx].fav = true;
+        showToast(`${dryRunPlanLabel(plans[idx], idx)} updated to your current choices.`);
+      }
+      dryRunPlansStore(plans);
+      renderDryRunTable("select");
+    }
+
     document.addEventListener("click", (e) => {
       const saveModal = document.getElementById("dryRunSaveNameModal");
       if (saveModal && saveModal.classList.contains("open")) {
@@ -7693,7 +7732,9 @@ const FINAL_EXAM_ROWS = [
 
     function dryRunRetakeControls() {
       const toggle0 = `<button type="button" id="dryRunRetakeToggle" style="border:0;cursor:pointer;padding:5px 12px;border-radius:999px;background:#34c759;color:#fff;font-size:12px;font-weight:600;font-family:inherit;box-shadow:0 1px 2px rgba(52,199,89,0.35);">${dryRunRetakePanelOpen ? "Done retaking" : "Retake"}</button>`;
-      const toggle = (state.dryRunSubmitted ? "" : toggle0) +
+      const favOn = dryRunFavIsCurrent();
+      const starBtn = `<button type="button" id="dryRunFavStarBtn" class="plan-pill" aria-pressed="${favOn ? "true" : "false"}" title="${favOn ? "Current choices are your favorite plan" : "Make current choices my favorite plan"}" style="background:#f5b301;color:#1c1c1e;box-shadow:0 1px 2px rgba(245,179,1,0.4);">${favOn ? "★" : "☆"}</button>`;
+      const toggle = (state.dryRunSubmitted ? "" : toggle0) + starBtn +
         `<button type="button" id="dryRunSaveLoadoutBtn" class="plan-pill" style="background:#007aff;box-shadow:0 1px 2px rgba(0,122,255,0.35);" title="Save current loadout">Save</button>` +
         `<button type="button" id="dryRunPlansBtn" class="plan-pill" style="background:#8b5cf6;box-shadow:0 1px 2px rgba(139,92,246,0.4);">saved plans</button>` +
         `<button type="button" id="dryRunFriendsBtn" class="plan-pill" style="background:#30b36b;box-shadow:0 1px 2px rgba(48,179,107,0.4);">Friends</button>`;
@@ -7838,20 +7879,7 @@ const FINAL_EXAM_ROWS = [
         }
       }
 
-      // MDPS374: the tutorial must be the one that starts right after the lecture ends (same day).
-      if (String(entry.code).toUpperCase() === "MDPS374") {
-        const counterpart = sameCourse.find(e => dryRunNormalizedSession(e) !== session);
-        if (counterpart) {
-          const lec = session === "lecture" ? entry : counterpart;
-          const tut = session === "lecture" ? counterpart : entry;
-          if (tut.day !== lec.day || Number(tut.start) !== Number(lec.end)) {
-            return {
-              allowed: false,
-              reason: `MDPS374: the tutorial must be the one right after the lecture (${formatDryRunTime(lec.start)}–${formatDryRunTime(lec.end)} on ${lec.day}).`
-            };
-          }
-        }
-      }
+      // MDPS374: lecture and tutorial must share a group (checked above); timing is not restricted.
 
       const conflicting = selectedEntries.find(e => dryRunOverlap(e, entry));
       if (conflicting) {
