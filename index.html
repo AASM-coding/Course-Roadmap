@@ -5210,11 +5210,9 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           const maxGrade = maxTotal == null ? null : assessmentLetter(maxTotal);
           const minTotal = ready ? (hasFinal ? total : Math.max(60, coursework+required)) : null;
           const minGrade = minTotal == null ? null : assessmentLetter(minTotal);
-          let status = !ready ? "Waiting for coursework marks" : !hasFinal ? "Final exam pending" : passed ? "Passed" : (r.final < 16 ? "Final minimum not met" : "Below 60 overall");
-          const statusColor = !ready || !hasFinal ? "var(--muted)" : passed ? "var(--success)" : "#ff453a";
           const gradeText = actual ? `${actual.letter} · ${actual.points.toFixed(2)} GP` : ready ? `${minGrade.letter} – ${maxGrade.letter}` : "Pending";
           return `<article class="assessment-course">
-            <div class="assessment-course-head"><div><div class="assessment-course-code">${r.code}</div><div class="assessment-course-name">${escapePdfHtml(r.name || r.code)}</div></div><span class="assessment-status" style="color:${statusColor}">${status}</span></div>
+            <div class="assessment-course-head"><div><div class="assessment-course-code">${r.code}</div><div class="assessment-course-name">${escapePdfHtml(r.name || r.code)}</div></div></div>
             <div class="assessment-metrics">
               <div class="assessment-metric"><small>Midterm</small><strong>${hasMid ? `${r.midterm}/20` : "Not uploaded"}</strong></div>
               <div class="assessment-metric"><small>Daily work</small><strong>${hasDaily ? `${r.daily}/40` : "Not uploaded"}</strong></div>
@@ -5222,7 +5220,6 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
             <div class="assessment-range">
               ${ready ? `<span><b>Lost coursework:</b> ${60-coursework}/60</span><span><b>Required final:</b> ${required}/40 (${(required/40*100).toFixed(1)}%)</span>` : `<span>Enter both midterm and daily work to calculate the passing target.</span>`}
               <span><b>${actual ? "Achieved grade" : "Possible grade"}:</b> ${gradeText}</span>
-              ${ready ? `<span><b>Highest grade:</b> ${maxGrade.letter} (${maxGrade.points.toFixed(2)})</span>` : ""}
             </div>
           </article>`;
         }).join("");
