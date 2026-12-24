@@ -587,10 +587,17 @@
     .tour-path { margin-top: 3px; color: var(--accent, #0a84ff); font-weight: 600; font-size: 13px; }
     .tour-body { margin-top: 6px; color: var(--text, inherit); font-size: 14px; line-height: 1.55; }
     .modal-body { padding: 14px 16px; overflow: auto; -webkit-overflow-scrolling: touch; }
-    /* Classwork uses the same natural-height modal sizing as Critical courses. */
-    #classworkPage { z-index: 115; }
-    #classworkPage .modal { width: min(680px, 100vw); max-width: 680px; }
-    #classworkPage #assessmentPasteArea { min-height: 76px; max-height: 42vh; resize: vertical; transition: height .12s ease; }
+    /* Classwork opens as a full-window workspace. */
+    #classworkPage { z-index: 115; align-items: stretch; justify-content: stretch; padding: 0; }
+    #classworkPage .modal {
+      width: 100%; max-width: none !important; height: 100vh; height: 100dvh;
+      max-height: none; min-height: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #classworkPage .modal::before { display: none; }
+    #classworkPage .modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    #classworkPage .modal-body > div { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #classworkPage #assessmentPasteArea { min-height: 76px; max-height: 24vh; resize: vertical; transition: height .12s ease; }
+    #classworkPage #assessmentResults { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
     #assessmentResults .assessment-course { background: var(--surface); border: 1px solid var(--separator); border-radius: 14px; padding: 13px; margin-top: 10px; }
     #assessmentResults .assessment-course-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
     #assessmentResults .assessment-course-code { font-weight:800; font-size:14px; }
