@@ -587,6 +587,23 @@
     .tour-path { margin-top: 3px; color: var(--accent, #0a84ff); font-weight: 600; font-size: 13px; }
     .tour-body { margin-top: 6px; color: var(--text, inherit); font-size: 14px; line-height: 1.55; }
     .modal-body { padding: 14px 16px; overflow: auto; -webkit-overflow-scrolling: touch; }
+    /* Classwork uses the same natural-height modal sizing as Critical courses. */
+    #classworkPage { z-index: 115; }
+    #classworkPage .modal { width: min(680px, 100vw); max-width: 680px; }
+    #classworkPage #assessmentPasteArea { min-height: 76px; max-height: 42vh; resize: vertical; transition: height .12s ease; }
+    #assessmentResults .assessment-course { background: var(--surface); border: 1px solid var(--separator); border-radius: 14px; padding: 13px; margin-top: 10px; }
+    #assessmentResults .assessment-course-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    #assessmentResults .assessment-course-code { font-weight:800; font-size:14px; }
+    #assessmentResults .assessment-course-name { color:var(--muted); font-size:12px; margin-top:2px; }
+    #assessmentResults .assessment-status { font-size:11px; font-weight:700; border-radius:999px; padding:5px 8px; background:var(--surface-2); white-space:nowrap; }
+    #assessmentResults .assessment-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+    #assessmentResults .assessment-metric { background:var(--surface-2); border-radius:10px; padding:9px 10px; min-width:0; }
+    #assessmentResults .assessment-metric small { display:block; color:var(--muted); font-size:11px; }
+    #assessmentResults .assessment-metric strong { display:block; font-size:16px; margin-top:2px; }
+    #assessmentResults .assessment-grade-track { height:8px; border-radius:99px; background:var(--surface-3); overflow:hidden; margin-top:10px; }
+    #assessmentResults .assessment-grade-fill { height:100%; border-radius:99px; background:var(--accent); }
+    #assessmentResults .assessment-range { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    #assessmentResults .assessment-range span { background:var(--surface-2); border-radius:8px; padding:6px 8px; font-size:12px; }
     .modal-footer { border-top: 0.5px solid var(--separator); padding: 12px 16px; background: var(--surface); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
     .modal-body textarea { width: 100%; border: 0; border-radius: 12px; background: var(--surface); color: var(--text); padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; outline: none; }
@@ -1743,6 +1760,9 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
               <span class="icon" data-lucide="ellipsis"></span>
             </button>
             <div class="more-menu" id="moreMenu" role="menu">
+                <button class="more-item" id="importClassworkBtn" type="button" role="menuitem">
+                  <span class="icon" data-lucide="calculator"></span>Import classwork
+                </button>
                 <button class="more-item" id="finalExamsBtn" type="button" role="menuitem">
                   <span class="icon" data-lucide="calendar-days"></span>Final exams
                 </button>
@@ -1924,6 +1944,7 @@ html[data-palette="ramadan"][data-theme="dark"] #dryRunFriendsModal .dry-day-hea
         <textarea id="gradePasteArea" rows="8" placeholder="Fall-2026
 CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         <div id="importPreview" class="import-preview" hidden></div>
+
       </div>
       <div class="modal-footer">
         <button class="action-button primary" id="applyPastedGradesBtn" type="button">
@@ -1937,6 +1958,32 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- IMPORT CLASSWORK: modal popup -->
+  <div class="modal-backdrop" id="classworkPage" aria-label="Import classwork">
+    <section class="modal" style="max-width:680px;" role="dialog" aria-modal="true" aria-labelledby="classworkPageTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="classworkPageTitle">Import classwork</div>
+          <div class="modal-subtitle">Analyze your assessment marks, passing requirements, possible grades and GPA/CGPA ranges.</div>
+        </div>
+        <button class="drawer-close" id="closeClassworkPage" type="button" aria-label="Back to roadmap"><span class="icon" data-lucide="x"></span></button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Paste classwork grades</div>
+          <p class="modal-subtitle" style="margin-bottom:12px;">Copy the table directly from the college website or Excel. The paste area grows as you enter more rows.</p>
+          <textarea id="assessmentPasteArea" rows="3" placeholder="Subject Code\tSubject Name\tMidterm\tDaily Work\tFinal\nCMPS102\tProgramming Techniques\t15\t26\t0"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="action-button primary" id="analyzeAssessmentBtn" type="button"><span class="icon" data-lucide="calculator"></span>Analyze classwork</button>
+            <button class="action-button" id="clearAssessmentBtn" type="button">Clear saved classwork</button>
+          </div>
+          <p class="modal-subtitle" style="margin-top:10px;font-size:12px;">Passing rules: at least 60/100 overall and at least 16/40 in the final. A Midterm or Final value of 0 means it has not been uploaded and is treated as missing. Daily Work 0 is a real score.</p>
+          <div id="assessmentResults" class="import-preview" hidden style="margin-top:18px;"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- ELECTIVE PLANNER -->
@@ -2374,6 +2421,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
     const state = {
       grades: {},
       gradeAttempts: {},
+      assessmentGrades: {},
       manualPass: {},
       courseTerms: {},
       totalYears: 4,
@@ -3880,6 +3928,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return {
         grades: {},
         gradeAttempts: {},
+        assessmentGrades: {},
         manualPass: {},
         courseTerms: {},
         totalYears: 4,
@@ -4010,6 +4059,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
       return {
         grades: state.grades,
         gradeAttempts: state.gradeAttempts,
+        assessmentGrades: state.assessmentGrades || {},
         manualPass: state.manualPass,
         courseTerms: state.courseTerms,
         totalYears: state.totalYears,
@@ -4086,6 +4136,7 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         if (saved) {
           state.grades = saved.grades || {};
           state.gradeAttempts = saved.gradeAttempts || {};
+          state.assessmentGrades = saved.assessmentGrades && typeof saved.assessmentGrades === "object" ? saved.assessmentGrades : {};
           state.manualPass = saved.manualPass || {};
           state.courseTerms = saved.courseTerms || {};
           dryRunOverrideSchedule = (Array.isArray(saved.dryRunSchedule) && saved.dryRunScheduleVersion === DRY_RUN_DATA_VERSION) ? saved.dryRunSchedule : null;
@@ -4153,7 +4204,8 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
           Object.keys(localSnapshot.courseTerms || {}).length ||
           Object.keys(localSnapshot.manualPass || {}).length ||
           (localSnapshot.dryRunSelections || []).length ||
-          (localSnapshot.willingList || []).length;
+          (localSnapshot.willingList || []).length ||
+          Object.keys(localSnapshot.assessmentGrades || {}).length;
         if (hasLocalData) saveState();
         return;
       }
@@ -4839,6 +4891,16 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         document.getElementById("pasteModal").classList.add("open");
       });
 
+      document.getElementById("importClassworkBtn").addEventListener("click", () => {
+        const page = document.getElementById("classworkPage");
+        page.classList.add("open");
+        if (Object.keys(state.assessmentGrades || {}).length) renderAssessmentResults(Object.values(state.assessmentGrades));
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById("closeClassworkPage").addEventListener("click", () => {
+        document.getElementById("classworkPage").classList.remove("open");
+      });
+
       document.getElementById("finalExamsBtn").addEventListener("click", () => {
         renderFinalExams();
         document.getElementById("finalExamModal").classList.add("open");
@@ -5056,6 +5118,138 @@ CMPS102: UNKNOWN, GENS207: UNKNOWN ..."></textarea>
         const electiveNote = result.electives ? ` ${result.electives} elective(s) added to your map.` : "";
         const movedNote = result.moved ? ` ${result.moved} planned course(s) moved to the next available term.` : "";
         showToast(`Applied ${result.applied} grades; ${result.placed} courses placed in their terms.${electiveNote}${movedNote}`);
+      });
+
+      // Assessment-grade calculator. Assessment marks are stored separately from
+      // final letter grades, so they never alter course completion or the official GPA.
+      const ASSESSMENT_GRADE_SCALE = [
+        { min: 97, letter: "A+", points: 4.00 }, { min: 93, letter: "A", points: 4.00 },
+        { min: 89, letter: "A-", points: 3.70 }, { min: 84, letter: "B+", points: 3.30 },
+        { min: 80, letter: "B", points: 3.00 }, { min: 76, letter: "B-", points: 2.70 },
+        { min: 73, letter: "C+", points: 2.30 }, { min: 70, letter: "C", points: 2.00 },
+        { min: 67, letter: "C-", points: 1.70 }, { min: 64, letter: "D+", points: 1.30 },
+        { min: 60, letter: "D", points: 1.00 }, { min: 0, letter: "F", points: 0.00 }
+      ];
+      function assessmentLetter(total) {
+        const row = ASSESSMENT_GRADE_SCALE.find(x => total >= x.min);
+        return row || ASSESSMENT_GRADE_SCALE[ASSESSMENT_GRADE_SCALE.length - 1];
+      }
+      function parseAssessmentPaste(raw) {
+        const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const parsed = [];
+        lines.forEach(line => {
+          const cells = line.includes("\t") ? line.split("\t") : line.split(/\s{2,}/);
+          const code = (cells[0] || "").trim().toUpperCase();
+          if (!/^[A-Z]{4}\d{3}$/.test(code)) return; // ignores header and unrelated text
+          const nums = cells.slice(2).map(v => {
+            const m = String(v).replace(/%/g, "").match(/-?\d+(?:\.\d+)?/);
+            return m ? Number(m[0]) : null;
+          });
+          const midterm = nums[0] == null ? null : nums[0];
+          const daily = nums[1] == null ? null : nums[1];
+          const final = nums[2] == null ? null : nums[2];
+          if ((midterm != null && (midterm < 0 || midterm > 20)) || (daily != null && (daily < 0 || daily > 40)) || (final != null && (final < 0 || final > 40))) return;
+          const course = getCourseMap()[code] || getAllElectivePoolCourses().find(c => c.code === code);
+          parsed.push({ code, name: (cells[1] || course?.title || code).trim(), midterm: midterm === 0 ? null : midterm, daily, final: final === 0 ? null : final, credits: Number(course?.ch) || 0 });
+        });
+        return parsed;
+      }
+      function getAssessmentBaseGpaStats(assessmentCodes) {
+        let qp = 0, ch = 0;
+        const catalog = getFullActiveCatalog();
+        catalog.forEach(course => {
+          if (assessmentCodes.has(course.code) || course.isNonGpa) return;
+          const grade = getGrade(course.code);
+          if (Object.prototype.hasOwnProperty.call(LETTER_POINTS, grade)) {
+            const credits = Number(course.ch) || 0;
+            qp += LETTER_POINTS[grade] * credits;
+            ch += credits;
+          }
+        });
+        return { qp, ch };
+      }
+      function renderAssessmentResults(rows) {
+        const box = document.getElementById("assessmentResults");
+        if (!rows.length) { box.hidden = true; showToast("No valid course rows found. Paste the complete table including course codes."); return; }
+        const ordered = rows.slice().sort((a,b) => {
+          const ra = a.midterm == null || a.daily == null ? 999 : Math.max(16, 60-a.midterm-a.daily);
+          const rb = b.midterm == null || b.daily == null ? 999 : Math.max(16, 60-b.midterm-b.daily);
+          return rb-ra;
+        });
+        const codes = new Set(rows.map(r => r.code));
+        const base = getAssessmentBaseGpaStats(codes);
+        let complete = 0;
+        const eligibleRows = rows.filter(r => r.midterm != null && r.daily != null && r.credits > 0);
+        const lowQp = eligibleRows.reduce((sum,r) => {
+          const pts = r.final != null ? assessmentLetter(r.midterm+r.daily+r.final).points : assessmentLetter(Math.max(60, r.midterm+r.daily+Math.max(16,60-r.midterm-r.daily))).points;
+          return sum + pts*r.credits;
+        }, 0);
+        const highQp = eligibleRows.reduce((sum,r) => sum + assessmentLetter(r.midterm+r.daily+(r.final != null ? r.final : 40)).points*r.credits, 0);
+        const assessedCredits = eligibleRows.reduce((sum,r)=>sum+r.credits,0);
+        const semesterLow = assessedCredits ? lowQp/assessedCredits : null;
+        const semesterHigh = assessedCredits ? highQp/assessedCredits : null;
+        const cgpaLow = base.ch+assessedCredits ? (base.qp+lowQp)/(base.ch+assessedCredits) : null;
+        const cgpaHigh = base.ch+assessedCredits ? (base.qp+highQp)/(base.ch+assessedCredits) : null;
+        const cards = ordered.map(r => {
+          const hasMid = r.midterm != null, hasDaily = r.daily != null, hasFinal = r.final != null;
+          const coursework = (hasMid ? r.midterm : 0) + (hasDaily ? r.daily : 0);
+          const ready = hasMid && hasDaily;
+          const required = ready ? Math.max(16, 60-coursework) : null;
+          const total = ready && hasFinal ? coursework+r.final : null;
+          const actual = total == null ? null : assessmentLetter(total);
+          const passed = actual && r.final >= 16 && total >= 60;
+          if (hasFinal && ready) complete++;
+          const maxTotal = ready ? coursework + (hasFinal ? r.final : 40) : null;
+          const maxGrade = maxTotal == null ? null : assessmentLetter(maxTotal);
+          const minTotal = ready ? (hasFinal ? total : Math.max(60, coursework+required)) : null;
+          const minGrade = minTotal == null ? null : assessmentLetter(minTotal);
+          let status = !ready ? "Waiting for coursework marks" : !hasFinal ? "Final exam pending" : passed ? "Passed" : (r.final < 16 ? "Final minimum not met" : "Below 60 overall");
+          const statusColor = !ready || !hasFinal ? "var(--muted)" : passed ? "var(--success)" : "#ff453a";
+          const gradeText = actual ? `${actual.letter} · ${actual.points.toFixed(2)} GP` : ready ? `${minGrade.letter} – ${maxGrade.letter}` : "Pending";
+          return `<article class="assessment-course">
+            <div class="assessment-course-head"><div><div class="assessment-course-code">${r.code}</div><div class="assessment-course-name">${escapePdfHtml(r.name || r.code)}</div></div><span class="assessment-status" style="color:${statusColor}">${status}</span></div>
+            <div class="assessment-metrics">
+              <div class="assessment-metric"><small>Midterm</small><strong>${hasMid ? `${r.midterm}/20` : "Not uploaded"}</strong></div>
+              <div class="assessment-metric"><small>Daily work</small><strong>${hasDaily ? `${r.daily}/40` : "Not uploaded"}</strong></div>
+            </div>
+            <div class="assessment-range">
+              ${ready ? `<span><b>Lost coursework:</b> ${60-coursework}/60</span><span><b>Required final:</b> ${required}/40 (${(required/40*100).toFixed(1)}%)</span>` : `<span>Enter both midterm and daily work to calculate the passing target.</span>`}
+              <span><b>${actual ? "Achieved grade" : "Possible grade"}:</b> ${gradeText}</span>
+              ${ready ? `<span><b>Highest grade:</b> ${maxGrade.letter} (${maxGrade.points.toFixed(2)})</span>` : ""}
+            </div>
+          </article>`;
+        }).join("");
+        box.innerHTML = `<div style="font-weight:800;margin-bottom:8px;">Classwork analysis · ${rows.length} courses</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">
+            <div class="metric-card"><small>Possible semester GPA</small><strong>${semesterLow == null ? "—" : semesterLow.toFixed(2)} – ${semesterHigh.toFixed(2)}</strong></div>
+            <div class="metric-card"><small>Projected CGPA range</small><strong>${cgpaLow == null ? "—" : cgpaLow.toFixed(2)} – ${cgpaHigh.toFixed(2)}</strong></div>
+            <div class="metric-card"><small>Finals recorded</small><strong>${complete}/${rows.length}</strong></div>
+          </div>
+          <div class="modal-subtitle" style="margin-bottom:8px;">Courses are ranked from most critical to safest. GPA estimates use planner credit hours and your supplied grade scale. Pending final exams are treated as possible outcomes, not actual grades.</div>
+          ${cards}`;
+        box.hidden = false;
+      }
+      const assessmentPasteArea = document.getElementById("assessmentPasteArea");
+      assessmentPasteArea.addEventListener("input", () => {
+        assessmentPasteArea.style.height = "auto";
+        assessmentPasteArea.style.height = Math.min(assessmentPasteArea.scrollHeight, Math.floor(window.innerHeight * 0.42)) + "px";
+      });
+
+      document.getElementById("analyzeAssessmentBtn").addEventListener("click", () => {
+        const raw = document.getElementById("assessmentPasteArea").value;
+        const parsed = parseAssessmentPaste(raw);
+        if (!parsed.length) { renderAssessmentResults([]); return; }
+        parsed.forEach(r => { state.assessmentGrades[r.code] = r; });
+        saveState();
+        renderAssessmentResults(Object.values(state.assessmentGrades));
+        showToast(`Analyzed ${parsed.length} assessment records. Saved to your account.`);
+      });
+      document.getElementById("clearAssessmentBtn").addEventListener("click", () => {
+        document.getElementById("assessmentPasteArea").value = "";
+        state.assessmentGrades = {};
+        saveState();
+        document.getElementById("assessmentResults").hidden = true;
+        showToast("Assessment records cleared.");
       });
 
       document.getElementById("undoImportBtn").addEventListener("click", () => {
